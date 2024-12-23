@@ -1,3 +1,4 @@
+import { memo, PropsWithChildren } from 'react';
 import {
   TouchableOpacity,
   Text,
@@ -5,7 +6,6 @@ import {
   TextStyle,
   TouchableOpacityProps,
 } from 'react-native';
-import { PropsWithChildren } from 'react';
 
 // Interfaces
 import { ButtonSize, ButtonVariant } from '@/interfaces';
@@ -24,36 +24,39 @@ type ButtonProps = PropsWithChildren<TouchableOpacityProps> & {
   textStyle?: StyleProp<TextStyle>;
 };
 
-export const Button = ({
-  children,
-  disabled = false,
-  variant = 'primary',
-  size = 'default',
-  style,
-  textStyle,
-  onPress,
-  ...rest
-}: ButtonProps) => {
-  return (
-    <TouchableOpacity
-      style={[
-        buttonBaseStyles,
-        buttonStyles[variant].button,
-        buttonSizes[size].button,
-        style,
-        disabled && disabledButtonStyle,
-      ]}
-      onPress={onPress}
-      disabled={disabled}
-      {...rest}>
-      <Text
-        style={[
-          buttonStyles[variant].title,
-          buttonSizes[size].title,
-          textStyle,
-        ]}>
-        {children}
-      </Text>
-    </TouchableOpacity>
-  );
-};
+export const Button = memo(
+  ({
+    children,
+    disabled = false,
+    variant = 'primary',
+    size = 'default',
+    style,
+    textStyle,
+    onPress,
+    ...rest
+  }: ButtonProps) => {
+    const buttonStyle = [
+      buttonBaseStyles,
+      buttonStyles[variant].button,
+      buttonSizes[size].button,
+      style,
+      disabled && disabledButtonStyle,
+    ];
+
+    const labelStyle = [
+      buttonStyles[variant].title,
+      buttonSizes[size].title,
+      textStyle,
+    ];
+
+    return (
+      <TouchableOpacity
+        style={buttonStyle}
+        onPress={onPress}
+        disabled={disabled}
+        {...rest}>
+        <Text style={labelStyle}>{children}</Text>
+      </TouchableOpacity>
+    );
+  },
+);
