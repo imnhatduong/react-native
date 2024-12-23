@@ -1,24 +1,59 @@
+import {
+  TouchableOpacity,
+  Text,
+  StyleProp,
+  TextStyle,
+  TouchableOpacityProps,
+} from 'react-native';
 import { PropsWithChildren } from 'react';
-import { Pressable, PressableProps, Text, StyleSheet } from 'react-native';
+
+// Interfaces
+import { ButtonSize, ButtonVariant } from '@/interfaces';
+
+// Styles
+import {
+  buttonBaseStyles,
+  buttonSizes,
+  buttonStyles,
+  disabledButtonStyle,
+} from './styles';
+
+type ButtonProps = PropsWithChildren<TouchableOpacityProps> & {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  textStyle?: StyleProp<TextStyle>;
+};
 
 export const Button = ({
   children,
+  disabled = false,
+  variant = 'primary',
+  size = 'default',
+  style,
+  textStyle,
+  onPress,
   ...rest
-}: PropsWithChildren<PressableProps>) => {
+}: ButtonProps) => {
   return (
-    <Pressable style={styles.button} {...rest}>
-      <Text style={styles.text}>{children}</Text>
-    </Pressable>
+    <TouchableOpacity
+      style={[
+        buttonBaseStyles,
+        buttonStyles[variant].button,
+        buttonSizes[size].button,
+        style,
+        disabled && disabledButtonStyle,
+      ]}
+      onPress={onPress}
+      disabled={disabled}
+      {...rest}>
+      <Text
+        style={[
+          buttonStyles[variant].title,
+          buttonSizes[size].title,
+          textStyle,
+        ]}>
+        {children}
+      </Text>
+    </TouchableOpacity>
   );
 };
-
-const styles = StyleSheet.create({
-  button: {
-    backgroundColor: 'blue',
-    padding: 10,
-  },
-  text: {
-    color: 'white',
-    textAlign: 'center',
-  },
-});
