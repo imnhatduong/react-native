@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 import Config from 'react-native-config';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 // Components
-import { Button } from '@/components';
+import { Button, Text } from '@/components';
 
 // Constants
 import { SCREENS } from '@/constants';
