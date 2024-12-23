@@ -23,23 +23,26 @@ export const fontsFamily = {
 
 export const fontSizes = {
   xxs: 10,
-  base: 12,
-  xs: 14,
+  xs: 12,
+  base: 14,
   sm: 16,
   md: 18,
   lg: 20,
   xl: 22,
   xxl: 24,
   '3xl': 30,
+  '4xl': 36,
 };
 
 export const lineHeights = {
   xxs: 14,
-  base: 16,
-  xs: 20,
-  sm: 22,
+  base: 19,
+  xs: 15,
+  sm: 20,
   md: 25,
   lg: 27,
-  xl: 35,
-  xxl: 45,
+  xl: 30,
+  xxl: 35,
+  '3xl': 38,
+  '4xl': 45,
 };

@@ -1,0 +1,22 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Text should render properly 1`] = `
+<Text
+  style={
+    [
+      {
+        "color": "#808080",
+        "fontFamily": "NunitoSans-Light",
+      },
+      {
+        "fontSize": 14,
+        "lineHeight": 19,
+      },
+      undefined,
+      {},
+    ]
+  }
+>
+  Hello World!
+</Text>
+`;
