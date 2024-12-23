@@ -6,7 +6,7 @@ exports[`Button should render properly 1`] = `
     {
       "busy": undefined,
       "checked": undefined,
-      "disabled": undefined,
+      "disabled": false,
       "expanded": undefined,
       "selected": undefined,
     }
@@ -21,10 +21,8 @@ exports[`Button should render properly 1`] = `
   }
   accessible={true}
   collapsable={false}
-  focusable={true}
-  onBlur={[Function]}
+  focusable={false}
   onClick={[Function]}
-  onFocus={[Function]}
   onResponderGrant={[Function]}
   onResponderMove={[Function]}
   onResponderRelease={[Function]}
@@ -33,17 +31,28 @@ exports[`Button should render properly 1`] = `
   onStartShouldSetResponder={[Function]}
   style={
     {
-      "backgroundColor": "blue",
-      "padding": 10,
+      "alignItems": "center",
+      "backgroundColor": "#242424",
+      "borderRadius": 8,
+      "justifyContent": "center",
+      "opacity": 1,
+      "padding": 12,
     }
   }
 >
   <Text
     style={
-      {
-        "color": "white",
-        "textAlign": "center",
-      }
+      [
+        {
+          "color": "#FFFFFF",
+          "fontFamily": "NunitoSans-SemiBold",
+        },
+        {
+          "fontSize": 18,
+          "lineHeight": 25,
+        },
+        undefined,
+      ]
     }
   >
     Press me
