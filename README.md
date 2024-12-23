@@ -1,93 +1,191 @@
-# react-native-training
+# React Native Practice One
 
+![Next.js Training Plan Overview](https://lh7-rt.googleusercontent.com/docsz/AD_4nXd1XW2rQN8FeKs6NfZ_Dh-bXsGY-uE1Qfdos-f7jmRjuSWdOZ0xWZet2GDuK3LvXxXd3em1JkmN3VyfrOWLm-mm8CZ9ZKuerJSRwVF8L9Ir8SM7xBsVbUo10PMS_lrx0xr5PO4nxbtAR9_KEXY2C8CphHI?key=ULzQfxtlUV4dL8_d7VlWDQ)
+www.agilityio.com
 
+Native Practice One
 
-## Getting started
+23Th Dec 2025
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Overview
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- This document is React Native practice improvement plan focusing on the latest version of React Native, followed by the React Native training plan.
+- Refer design here: [Furniture Shopping](<https://www.figma.com/design/P2RYt2uLYGySkWTllqxAZP/Furniture-Shopping---Minimal-UI-Kit-(Community)?node-id=1-32&p=f&t=NYqSyfKjRJkh95Kj-0>).
 
-## Add your files
+## Timeline
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+- 10 working days
+
+## Targets
+
+- Be able to setting up the development environment
+- Get familiar and understand the core building blocks of React Native and get the point of how to build a mobile application with them
+- Understand navigation in React Native application
+- Get familiar with the way to debug a React Native application
+
+### Technical Stack
+
+- React Native [0.74.1]
+- React [^18]
+- Node [v22.6.0]
+- Yarn [v1.22.21]
+- Typescript [^5]
+- Storybook
+
+## Getting Started
+
+To get started with this practice, follow the instructions below.
+
+### Prerequisites
+
+Ensure sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/set-up-your-environment) instructions till "Creating a new application" step, before proceeding.
+
+- **Notes**: If you previously installed a global react-native-cli package, please remove it as it may cause unexpected issues.
+  ```bash
+  npm uninstall -g react-native-cli @react-native-community/cli
+  ```
+
+### Installation
+
+1. **Clone the repository:**
+   ```bash
+   git@gitlab.asoft-python.com:nhat.duong/react-native-training.git
+   ```
+   and
+   ```bash
+   git checkout react-native-practice-one
+   ```
+2. **Install dependencies:**
+
+   ```bash
+   yarn install
+   ```
+
+   **Additional step for iOS**
+
+   ```bash
+   npx pod-install
+   ```
+
+   - If you are having trouble with iOS, try to reinstall the dependencies by running:
+
+     1. `cd ios` to navigate to the `ios` folder.
+
+     2. `bundle install` to install **Bundler**
+     3. `bundle exec pod install` to install the iOS dependencies managed by CocoaPods.
+
+3. **Run the application:**
+
+   ```bash
+   yarn android
+   # or
+   yarn ios
+   ```
+
+## Features
+
+- **Linting & Formatting:** ESLint and Prettier for code quality.
+- **Testing:** Setup with Jest and React Native Testing Library.
+- **Storybook:** Storybook configured.
+
+## Folder Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.asoft-python.com/nhat.duong/react-native-training.git
-git branch -M main
-git push -uf origin main
+react-native-template
+├── .storybook             # Storybook configuration
+├── android                # Android-specific files
+├── ios                    # iOS-specific files
+├── src
+│   ├── assets         # Assets (images, fonts, etc.)
+│   ├── components         # Reusable components with unit tests and storybook
+│   ├── configs            # Configuration files for various services and settings
+│   ├── constants          # Constant values used throughout the app
+│   ├── hooks              # Custom hooks
+│   ├── interfaces         # TypeScript interfaces and types
+│   ├── navigation         # Navigation configuration
+│   ├── screens            # Screen components
+│   ├── services           # API services
+│   └── utils              # Utility functions
+├── .eslintrc.js           # ESLint configuration
+├── .prettierrc            # Prettier configuration
+├── app.json               # App configuration
+├── App.tsx                # Main App component
+├── babel.config.js        # Babel configuration
+├── index.js               # App entry point
+├── jest-setup.ts          # Jest additional setup
+├── jest.config.js         # Jest configuration
+├── metro.config.js        # Metro configuration
+├── package.json           # Project dependencies
+├── react-native.config.js # Custom configuration for React Native CLI
+├── test-utils             # Setup custom render for testing library
+└── tsconfig.json          # TypeScript configuration file
 ```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.asoft-python.com/nhat.duong/react-native-training/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Running on Android
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```bash
+yarn android
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Running on iOS
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```bash
+yarn ios
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+To run on specific simulator
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```bash
+yarn ios --simulator "iPhone 15 Pro"
+```
 
-## License
-For open source projects, say how it is licensed.
+### Open Storybook
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- Open the Developer Menu: Once your app is running on the simulator or device, open the developer menu with following commands or shake on real device.
+  - iOS: Press `Cmd` + `D`
+  - Android: Press `Cmd` + `M` or `Ctrl` + `M`
+- Select `Toggle Storybook`
+
+### Environment
+
+- Create an `.env` file in the root directory with environment values.
+
+**Notes**: Run `npx pod-install` every when add/update new environment values to let iOS update the latest values.
+
+### Unit test
+
+- The project is configured with `@testing-library/react-native` for unit testing.
+- A custom render function is set up in the `test-utils.tsx` file.
+- If you add a new provider to the project, include it in the customRender function to make it available for unit tests.
+
+### Debugging
+
+- From React Native `v0.74.0` onwards, Flipper has been removed from the default React Native template. This change means that developers will need to adopt alternative tools for debugging and performance monitoring. Recommended alternatives include: [Reactotron](https://docs.infinite.red/reactotron/), [React Devtools](https://reactnative.dev/docs/react-devtools), [Native Debuggers](https://reactnative.dev/docs/native-debugging)
+
+### Building for Release
+
+- [Android](https://reactnative.dev/docs/signed-apk-android)
+- [iOS](https://reactnative.dev/docs/publishing-to-app-store)
+
+## Maintainers
+
+### Team size
+
+- 1 Developer: [Nhat Duong Cong](mailto:nhat.duong@asnet.com.vn)
+
+- GitLab: [@nhat.duong](https://gitlab.asoft-python.com/nhat.duong)
+
+- Slack: nhat.duong
+
+### Responsibilities
+
+- Reviewing and merging pull requests.
+- Managing and responding to issues.
+- Updating project documentation.
+- Ensuring the project is up-to-date with the latest standards and practices.
+
+### Availability
+
+Nhat is typically available during weekdays and aims to respond to issues and pull requests within 48 hours. For urgent matters, please email directly.
