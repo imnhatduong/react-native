@@ -1,9 +1,9 @@
+import { memo, PropsWithChildren } from 'react';
 import {
   Text as RNText,
   TextProps as RNTextProps,
   ColorValue,
 } from 'react-native';
-import { PropsWithChildren } from 'react';
 
 // Interfaces
 import { TextSize, TextVariant } from '@/interfaces';
@@ -17,24 +17,26 @@ type TextProps = PropsWithChildren<RNTextProps> & {
   color?: ColorValue;
 };
 
-export const Text = ({
-  children,
-  style,
-  variant = 'default',
-  size = 'base',
-  color,
-  ...rest
-}: TextProps) => {
-  return (
-    <RNText
-      style={[
-        textVariant[variant],
-        textSizes[size],
-        style,
-        { ...(color && { color }) },
-      ]}
-      {...rest}>
-      {children}
-    </RNText>
-  );
-};
+export const Text = memo(
+  ({
+    children,
+    style,
+    variant = 'default',
+    size = 'base',
+    color,
+    ...rest
+  }: TextProps) => {
+    const textStyle = [
+      textVariant[variant],
+      textSizes[size],
+      style,
+      { ...(color && { color }) },
+    ];
+
+    return (
+      <RNText style={textStyle} {...rest}>
+        {children}
+      </RNText>
+    );
+  },
+);
