@@ -1,21 +1,21 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import Config from 'react-native-config';
 import { StyleSheet, View } from 'react-native';
 
 // Components
-import { Button, Text } from '@/components';
+import { Button, Text, Input, Switch } from '@/components';
 
 // Constants
 import { SCREENS } from '@/constants';
 
 // Interfaces
 import { AppStackScreenProps } from '@/interfaces';
-import { Input } from '@/components/Input';
-import { ArrowDownIcon } from '@/assets/icons';
 
 type LoginScreenProps = AppStackScreenProps<typeof SCREENS.LOGIN>;
 
 export const LoginScreen = ({ navigation }: LoginScreenProps) => {
+  const [isEnabled, setIsEnabled] = useState(false);
+
   const handleRegister = useCallback(() => {
     navigation.navigate(SCREENS.REGISTER);
   }, [navigation]);
@@ -25,15 +25,7 @@ export const LoginScreen = ({ navigation }: LoginScreenProps) => {
       <Text>{`We are running on ${Config.ENVIRONMENT}`}</Text>
       <Button onPress={handleRegister}>Register</Button>
 
-      <Input label="Search" variant="primary" icon={<ArrowDownIcon />} />
-
-      <Input label="Search" icon={<ArrowDownIcon />} />
-
-      <Input disabled label="Email" placeholder="Enter your email" />
-
-      <Input label="Password" secureTextEntry />
-
-      <Input label="Password" errorMessage="{passwordError}" secureTextEntry />
+      <Switch value={isEnabled} onValueChange={setIsEnabled} />
 
       <Input label="Search" variant="blur" />
     </View>
