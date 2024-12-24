@@ -34,9 +34,17 @@ exports[`Button should render properly 1`] = `
       "alignItems": "center",
       "backgroundColor": "#242424",
       "borderRadius": 8,
+      "elevation": 12,
       "justifyContent": "center",
       "opacity": 1,
       "padding": 12,
+      "shadowColor": "#303030",
+      "shadowOffset": {
+        "height": 8,
+        "width": 0,
+      },
+      "shadowOpacity": 0.3,
+      "shadowRadius": 30,
     }
   }
 >

@@ -97,4 +97,12 @@ export const buttonBaseStyles: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
   borderRadius: 8,
+  shadowColor: colors.shadow.primary,
+  shadowOffset: {
+    width: 0,
+    height: 8,
+  },
+  shadowOpacity: 0.3,
+  shadowRadius: 30,
+  elevation: 12,
 };
