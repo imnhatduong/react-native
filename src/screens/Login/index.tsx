@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import Config from 'react-native-config';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Image } from 'react-native';
 
 // Components
 import { Button, Text, Input, Switch, Checkbox } from '@/components';
@@ -11,6 +11,8 @@ import { SCREENS } from '@/constants';
 // Interfaces
 import { AppStackScreenProps } from '@/interfaces';
 import { ShoppingBagIcon } from '@/assets/icons';
+
+const ActiveCard = require('@/assets/images/ActiveCard.png');
 
 type LoginScreenProps = AppStackScreenProps<typeof SCREENS.LOGIN>;
 
@@ -25,6 +27,8 @@ export const LoginScreen = ({ navigation }: LoginScreenProps) => {
     <View style={styles.container}>
       <Text>{`We are running on ${Config.ENVIRONMENT}`}</Text>
       <Button onPress={handleRegister}>Register</Button>
+
+      <Image source={ActiveCard} />
 
       <ShoppingBagIcon />
 
