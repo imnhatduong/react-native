@@ -10,6 +10,7 @@ import { SCREENS } from '@/constants';
 
 // Interfaces
 import { AppStackScreenProps } from '@/interfaces';
+import { ShoppingBagIcon } from '@/assets/icons';
 
 type LoginScreenProps = AppStackScreenProps<typeof SCREENS.LOGIN>;
 
@@ -24,6 +25,8 @@ export const LoginScreen = ({ navigation }: LoginScreenProps) => {
     <View style={styles.container}>
       <Text>{`We are running on ${Config.ENVIRONMENT}`}</Text>
       <Button onPress={handleRegister}>Register</Button>
+
+      <ShoppingBagIcon />
 
       <Checkbox value={isEnabled} onValueChange={setIsEnabled} />
 
