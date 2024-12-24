@@ -3,7 +3,7 @@ import Config from 'react-native-config';
 import { StyleSheet, View, Image } from 'react-native';
 
 // Components
-import { Button, Text, Input, Switch, Checkbox } from '@/components';
+import { Button, Text, Input, Switch, Checkbox, Quantity } from '@/components';
 
 // Constants
 import { SCREENS } from '@/constants';
@@ -29,6 +29,12 @@ export const LoginScreen = ({ navigation }: LoginScreenProps) => {
       <Button onPress={handleRegister}>Register</Button>
 
       <Image source={ActiveCard} />
+
+      <Quantity
+        value={0}
+        onValueChange={value => console.log(value)}
+        maxQuantity={100}
+      />
 
       <ShoppingBagIcon />
 

@@ -22,6 +22,11 @@ export const textVariant: Record<TextVariant, TextStyle> = StyleSheet.create({
     color: colors.text.primary,
   },
 
+  label: {
+    fontFamily: fontsFamily.semiBold,
+    color: colors.text.primary,
+  },
+
   default: {
     fontFamily: fontsFamily.light,
     color: colors.text.secondary,
