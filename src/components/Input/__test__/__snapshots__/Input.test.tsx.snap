@@ -1,0 +1,83 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Input should render properly 1`] = `
+<View
+  style={
+    {
+      "gap": 4,
+      "width": "100%",
+    }
+  }
+>
+  <View
+    style={
+      [
+        {
+          "borderColor": "#DBDBDB",
+          "borderRadius": 4,
+          "borderWidth": 1,
+          "position": "relative",
+        },
+        {
+          "backgroundColor": "#FFFFFF",
+          "gap": 8,
+          "paddingHorizontal": 16,
+          "paddingRight": 60,
+          "paddingVertical": 10,
+        },
+        {},
+        {},
+      ]
+    }
+  >
+    <Text
+      style={
+        [
+          {
+            "color": "#808080",
+            "fontFamily": "NunitoSans-Light",
+          },
+          {
+            "fontSize": 14,
+            "lineHeight": 19,
+          },
+          [
+            {
+              "fontFamily": "NunitoSans-Regular",
+            },
+            {
+              "color": "#808080",
+              "fontSize": 12,
+              "lineHeight": 16,
+            },
+            {},
+          ],
+          {},
+        ]
+      }
+    >
+      Username
+    </Text>
+    <TextInput
+      editable={true}
+      style={
+        [
+          {
+            "color": "#242424",
+            "fontFamily": "NunitoSans-SemiBold",
+            "fontSize": 16,
+          },
+          {
+            "color": "#242424",
+            "fontFamily": "NunitoSans-SemiBold",
+            "padding": 0,
+          },
+          {},
+          undefined,
+        ]
+      }
+      testID="input"
+    />
+  </View>
+</View>
+`;
