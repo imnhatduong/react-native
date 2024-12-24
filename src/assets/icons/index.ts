@@ -16,3 +16,5 @@ export * from './TrashIcon';
 export * from './XCircleIcon';
 export * from './LogoutIcon';
 export * from './ShoppingBagIcon';
+export * from './SmallPlusIcon';
+export * from './SmallLineIcon';

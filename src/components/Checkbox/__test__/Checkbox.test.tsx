@@ -2,6 +2,11 @@ import { render, fireEvent, act, screen } from 'test-utils';
 import { Checkbox } from '../index';
 
 describe('Checkbox', () => {
+  it('should render properly', () => {
+    const { toJSON } = render(<Checkbox />);
+    expect(toJSON()).toMatchSnapshot();
+  });
+
   it('renders correctly with default props', () => {
     render(<Checkbox />);
     const checkbox = screen.getByTestId('checkbox');

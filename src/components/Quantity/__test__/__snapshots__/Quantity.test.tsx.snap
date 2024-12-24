@@ -1,0 +1,123 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Quantity should render properly 1`] = `
+<View
+  style={
+    {
+      "alignItems": "center",
+      "flexDirection": "row",
+    }
+  }
+  testID="quantity"
+>
+  <View
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onClick={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      {
+        "alignItems": "center",
+        "backgroundColor": "#E0E0E0",
+        "borderRadius": 6,
+        "height": 30,
+        "justifyContent": "center",
+        "opacity": 1,
+        "width": 30,
+      }
+    }
+    testID="increase-button"
+  >
+    <SmallPlusIcon />
+  </View>
+  <Text
+    style={
+      [
+        {
+          "color": "#242424",
+          "fontFamily": "NunitoSans-SemiBold",
+        },
+        {
+          "fontSize": 18,
+          "lineHeight": 25,
+        },
+        {
+          "letterSpacing": 0.5,
+          "paddingHorizontal": 15,
+          "textAlign": "center",
+        },
+        {},
+      ]
+    }
+  >
+    00
+  </Text>
+  <View
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": true,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onClick={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      {
+        "alignItems": "center",
+        "backgroundColor": "#999999",
+        "borderRadius": 6,
+        "color": "#808080",
+        "height": 30,
+        "justifyContent": "center",
+        "opacity": 1,
+        "width": 30,
+      }
+    }
+    testID="decrease-button"
+  >
+    <SmallLineIcon />
+  </View>
+</View>
+`;
