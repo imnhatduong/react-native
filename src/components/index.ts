@@ -2,3 +2,4 @@ export * from './Button';
 export * from './Text';
 export * from './Input';
 export * from './Switch';
+export * from './Checkbox';
