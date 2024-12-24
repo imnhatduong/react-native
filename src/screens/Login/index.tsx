@@ -3,7 +3,7 @@ import Config from 'react-native-config';
 import { StyleSheet, View } from 'react-native';
 
 // Components
-import { Button, Text, Input, Switch } from '@/components';
+import { Button, Text, Input, Switch, Checkbox } from '@/components';
 
 // Constants
 import { SCREENS } from '@/constants';
@@ -24,6 +24,8 @@ export const LoginScreen = ({ navigation }: LoginScreenProps) => {
     <View style={styles.container}>
       <Text>{`We are running on ${Config.ENVIRONMENT}`}</Text>
       <Button onPress={handleRegister}>Register</Button>
+
+      <Checkbox value={isEnabled} onValueChange={setIsEnabled} />
 
       <Switch value={isEnabled} onValueChange={setIsEnabled} />
 
