@@ -17,18 +17,18 @@ import {
 import { SCREENS } from '@/constants';
 
 // Interfaces
-import { AppStackScreenProps } from '@/interfaces';
+import { AuthStackScreenProps } from '@/interfaces';
 import { ShoppingBagIcon } from '@/assets/icons';
 
 const ActiveCard = require('@/assets/images/ActiveCard.png');
 
-type LoginScreenProps = AppStackScreenProps<typeof SCREENS.LOGIN>;
+type LoginScreenProps = AuthStackScreenProps<typeof SCREENS.LOGIN>;
 
 export const LoginScreen = ({ navigation }: LoginScreenProps) => {
   const [isEnabled, setIsEnabled] = useState(false);
 
   const handleRegister = useCallback(() => {
-    navigation.navigate(SCREENS.REGISTER);
+    navigation.navigate(SCREENS.SIGNUP);
   }, [navigation]);
 
   return (
