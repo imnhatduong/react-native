@@ -11,11 +11,11 @@ import { TextSize, TextVariant } from '@/interfaces';
 // Styles
 import { textSizes, textVariant } from './styles';
 
-type TextProps = PropsWithChildren<RNTextProps> & {
+interface TextProps extends PropsWithChildren<RNTextProps> {
   variant?: TextVariant;
   size?: TextSize;
   color?: ColorValue;
-};
+}
 
 export const Text = memo(
   ({

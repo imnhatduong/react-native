@@ -18,11 +18,11 @@ import {
   disabledButtonStyle,
 } from './styles';
 
-type ButtonProps = PropsWithChildren<TouchableOpacityProps> & {
+interface ButtonProps extends PropsWithChildren<TouchableOpacityProps> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   textStyle?: StyleProp<TextStyle>;
-};
+}
 
 export const Button = memo(
   ({
