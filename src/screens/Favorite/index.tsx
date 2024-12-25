@@ -7,11 +7,13 @@ import { Button } from '@/components';
 import { SCREENS } from '@/constants';
 
 // Interfaces
-import { AppStackScreenProps } from '@/interfaces';
+import { BottomTabScreenNavigationProps } from '@/interfaces';
 
-type RegisterScreenProps = AppStackScreenProps<typeof SCREENS.REGISTER>;
+type FavoriteScreenProps = BottomTabScreenNavigationProps<
+  typeof SCREENS.FAVORITE
+>;
 
-export const RegisterScreen = ({ navigation }: RegisterScreenProps) => {
+export const FavoriteScreen = ({ navigation }: FavoriteScreenProps) => {
   return (
     <View style={styles.container}>
       <Button onPress={navigation.goBack}>Back to Login</Button>
