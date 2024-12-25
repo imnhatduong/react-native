@@ -3,7 +3,15 @@ import Config from 'react-native-config';
 import { StyleSheet, View, Image } from 'react-native';
 
 // Components
-import { Button, Text, Input, Switch, Checkbox, Quantity } from '@/components';
+import {
+  Button,
+  Text,
+  Input,
+  Switch,
+  Checkbox,
+  Quantity,
+  BackButton,
+} from '@/components';
 
 // Constants
 import { SCREENS } from '@/constants';
@@ -27,6 +35,9 @@ export const LoginScreen = ({ navigation }: LoginScreenProps) => {
     <View style={styles.container}>
       <Text>{`We are running on ${Config.ENVIRONMENT}`}</Text>
       <Button onPress={handleRegister}>Register</Button>
+
+      <BackButton />
+      <BackButton variant="primary" />
 
       <Image source={ActiveCard} />
 
