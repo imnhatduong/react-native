@@ -32,5 +32,6 @@ export const colors = {
     secondary: '#808080',
     reversal: '#FFFFFF',
     helper: '#606060',
+    foreGround: '#909090',
   },
 };

@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 // Components
-import { Button } from '@/components';
+import { Text } from '@/components';
 
 // Constants
 import { SCREENS } from '@/constants';
@@ -13,10 +13,14 @@ type FavoriteScreenProps = BottomTabScreenNavigationProps<
   typeof SCREENS.FAVORITE
 >;
 
-export const FavoriteScreen = ({ navigation }: FavoriteScreenProps) => {
+export const FavoriteScreen = (
+  {
+    // navigation
+  }: FavoriteScreenProps,
+) => {
   return (
     <View style={styles.container}>
-      <Button onPress={navigation.goBack}>Back to Login</Button>
+      <Text>Favorite Screen</Text>
     </View>
   );
 };

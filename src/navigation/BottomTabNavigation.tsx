@@ -17,6 +17,7 @@ import { HomeIcon, BellIcon, PersonIcon, MarkerIcon } from '@/assets/icons';
 
 // Constants
 import { SCREENS } from '@/constants';
+import { HomeHeader } from '@/components/HomeHeader';
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
@@ -58,9 +59,15 @@ export const BottomTabNavigation = () => {
     },
   ];
 
+  const renderHeader = useCallback(() => <HomeHeader />, []);
+
   return (
     <Tab.Navigator
-      screenOptions={{ headerShown: false, tabBarShowLabel: false }}
+      screenOptions={{
+        headerTransparent: true,
+        tabBarShowLabel: false,
+        header: renderHeader,
+      }}
       initialRouteName={SCREENS.HOME}>
       {tabScreens.map(({ name, component, icon, badge }) => (
         <Tab.Screen
