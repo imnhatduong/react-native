@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 // Components
-import { Button } from '@/components';
+import { Text } from '@/components';
 
 // Constants
 import { SCREENS } from '@/constants';
@@ -11,10 +11,14 @@ import { BottomTabScreenNavigationProps } from '@/interfaces';
 
 type HomeScreenProps = BottomTabScreenNavigationProps<typeof SCREENS.HOME>;
 
-export const HomeScreen = ({ navigation }: HomeScreenProps) => {
+export const HomeScreen = (
+  {
+    // navigation
+  }: HomeScreenProps,
+) => {
   return (
     <View style={styles.container}>
-      <Button onPress={navigation.goBack}>Back to Login</Button>
+      <Text>Home Screen</Text>
     </View>
   );
 };

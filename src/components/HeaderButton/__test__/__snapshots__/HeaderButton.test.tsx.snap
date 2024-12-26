@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`BackButton should render properly 1`] = `
+exports[`HeaderButton should render properly 1`] = `
 <View
   accessibilityState={
     {
@@ -105,7 +105,7 @@ exports[`BackButton should render properly 1`] = `
 </View>
 `;
 
-exports[`BackButton should render properly with primary variant 1`] = `
+exports[`HeaderButton should render properly with primary variant 1`] = `
 <View
   accessibilityState={
     {

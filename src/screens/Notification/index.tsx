@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 // Components
-import { Button } from '@/components';
+import { Text } from '@/components';
 
 // Constants
 import { SCREENS } from '@/constants';
@@ -13,10 +13,14 @@ type NotificationScreenProps = BottomTabScreenNavigationProps<
   typeof SCREENS.NOTIFICATION
 >;
 
-export const NotificationScreen = ({ navigation }: NotificationScreenProps) => {
+export const NotificationScreen = (
+  {
+    // navigation
+  }: NotificationScreenProps,
+) => {
   return (
     <View style={styles.container}>
-      <Button onPress={navigation.goBack}>Back to Login</Button>
+      <Text>Notification Screen</Text>
     </View>
   );
 };

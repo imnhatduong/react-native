@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 // Components
-import { Button } from '@/components';
+import { Text } from '@/components';
 
 // Constants
 import { SCREENS } from '@/constants';
@@ -13,10 +13,14 @@ type ProfileScreenProps = BottomTabScreenNavigationProps<
   typeof SCREENS.PROFILE
 >;
 
-export const ProfileScreen = ({ navigation }: ProfileScreenProps) => {
+export const ProfileScreen = (
+  {
+    // navigation
+  }: ProfileScreenProps,
+) => {
   return (
     <View style={styles.container}>
-      <Button onPress={navigation.goBack}>Back to Login</Button>
+      <Text>Profile Screen</Text>
     </View>
   );
 };

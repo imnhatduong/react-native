@@ -10,7 +10,7 @@ import {
   Switch,
   Checkbox,
   Quantity,
-  BackButton,
+  HeaderButton,
 } from '@/components';
 
 // Constants
@@ -36,8 +36,8 @@ export const LoginScreen = ({ navigation }: LoginScreenProps) => {
       <Text>{`We are running on ${Config.ENVIRONMENT}`}</Text>
       <Button onPress={handleRegister}>Register</Button>
 
-      <BackButton />
-      <BackButton variant="primary" />
+      <HeaderButton />
+      <HeaderButton variant="primary" />
 
       <Image source={ActiveCard} />
 

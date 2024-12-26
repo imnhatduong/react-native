@@ -1,12 +1,12 @@
 import { StyleSheet, ViewStyle } from 'react-native';
 
 // Interfaces
-import { BackButtonVariant } from '@/interfaces';
+import { HeaderButtonVariant } from '@/interfaces';
 
 // Themes
 import { colors } from '@/themes';
 
-export const backButtonStyles: Record<BackButtonVariant, ViewStyle> =
+export const headerButtonStyles: Record<HeaderButtonVariant, ViewStyle> =
   StyleSheet.create({
     primary: {
       backgroundColor: colors.light,
@@ -24,7 +24,7 @@ export const backButtonStyles: Record<BackButtonVariant, ViewStyle> =
     default: {},
   });
 
-export const backButtonBaseStyles: ViewStyle = {
+export const headerButtonBaseStyles: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
 };
