@@ -54,6 +54,7 @@ export const Button = memo(
         style={buttonStyle}
         onPress={onPress}
         disabled={disabled}
+        activeOpacity={0.7}
         {...rest}>
         <Text style={labelStyle}>{children}</Text>
       </TouchableOpacity>
