@@ -17,7 +17,7 @@ import { HomeIcon, BellIcon, PersonIcon, MarkerIcon } from '@/assets/icons';
 
 // Constants
 import { SCREENS } from '@/constants';
-import { HomeHeader } from '@/components/HomeHeader';
+import { HomeHeader } from '@/components';
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
