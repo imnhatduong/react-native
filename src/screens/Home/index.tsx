@@ -1,13 +1,12 @@
 import { StyleSheet, View } from 'react-native';
 
-// Components
-import { Text } from '@/components';
-
 // Constants
-import { SCREENS } from '@/constants';
+import { ORDER_STATUS_TABS, SCREENS, ORDER_STATUS } from '@/constants';
 
 // Interfaces
 import { BottomTabScreenNavigationProps } from '@/interfaces';
+import { Tabs } from '@/components/Tabs';
+import { ProductsListScreen } from '..';
 
 type HomeScreenProps = BottomTabScreenNavigationProps<typeof SCREENS.HOME>;
 
@@ -16,18 +15,22 @@ export const HomeScreen = (
     // navigation
   }: HomeScreenProps,
 ) => {
+  const ORDER_STATUS_SCENES = {
+    [ORDER_STATUS.DELIVERED]: ProductsListScreen,
+    [ORDER_STATUS.PROCESSING]: ProductsListScreen,
+    [ORDER_STATUS.CANCELED]: ProductsListScreen,
+  };
+
   return (
     <View style={styles.container}>
-      <Text>Home Screen</Text>
+      <Tabs tabs={ORDER_STATUS_TABS} scenes={ORDER_STATUS_SCENES} />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f5fcff',
+    top: 80,
+    height: '100%',
   },
 });

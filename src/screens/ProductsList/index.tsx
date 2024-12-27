@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 // Components
-import { Button } from '@/components';
+import { Text } from '@/components';
 
 // Constants
 import { SCREENS } from '@/constants';
@@ -13,10 +13,14 @@ type ProductsListScreenProps = AppStackScreenProps<
   typeof SCREENS.PRODUCTS_LIST
 >;
 
-export const ProductsListScreen = ({ navigation }: ProductsListScreenProps) => {
+export const ProductsListScreen = (
+  {
+    // navigation
+  }: ProductsListScreenProps,
+) => {
   return (
     <View style={styles.container}>
-      <Button onPress={navigation.goBack}>Back to Login</Button>
+      <Text>Notification Screen</Text>
     </View>
   );
 };
