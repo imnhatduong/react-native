@@ -8,6 +8,7 @@ import { InputVariant } from '@/interfaces';
 
 export const inputStyles = StyleSheet.create({
   container: {
+    position: 'relative',
     width: '100%',
     gap: 4,
   },
@@ -28,14 +29,17 @@ export const inputStyles = StyleSheet.create({
   iconWrapper: {
     position: 'absolute',
     right: 20,
-    top: '50%',
+    bottom: '50%',
   },
   errorWrapper: {
     borderColor: colors.error,
+    color: colors.error,
   },
   errorMessage: {
+    position: 'absolute',
+    bottom: -21,
+    left: 0,
     color: colors.error,
-    marginTop: 2,
   },
   disabledWrapper: {
     backgroundColor: colors.disabled.secondary,
@@ -52,7 +56,7 @@ export const inputVariants: Record<
 > = {
   primary: StyleSheet.create({
     wrapper: {
-      paddingVertical: 10,
+      paddingBottom: 2,
       paddingRight: 60,
       backgroundColor: 'transparent',
       borderWidth: 0,
@@ -63,7 +67,7 @@ export const inputVariants: Record<
     icon: {
       position: 'absolute',
       right: 25,
-      top: '75%',
+      bottom: 6,
     },
     label: {
       color: colors.text.secondary,

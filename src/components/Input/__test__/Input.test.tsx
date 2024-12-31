@@ -29,7 +29,7 @@ describe('Input', () => {
   });
 
   it('should render icon when provided', () => {
-    const testId = 'input-icon';
+    const testId = 'input-icon-wrapper';
     render(<Input label="Username" icon={<ArrowDownIcon />} />);
     expect(screen.getByTestId(testId)).toBeTruthy();
   });

@@ -18,3 +18,4 @@ export * from './LogoutIcon';
 export * from './ShoppingBagIcon';
 export * from './SmallPlusIcon';
 export * from './SmallLineIcon';
+export * from './LogoIcon';
