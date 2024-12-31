@@ -1,29 +1,25 @@
-import { StyleSheet, View } from 'react-native';
+import { useCallback } from 'react';
 
 // Components
-import { Button } from '@/components';
+import { SignUpForm } from '@/components';
 
 // Constants
 import { SCREENS } from '@/constants';
 
 // Interfaces
 import { AuthStackScreenProps } from '@/interfaces';
+import { AccessLayout } from '@/layouts';
 
 type SignUpScreenProps = AuthStackScreenProps<typeof SCREENS.SIGNUP>;
 
 export const SignUpScreen = ({ navigation }: SignUpScreenProps) => {
+  const handleLogin = useCallback(() => {
+    navigation.navigate(SCREENS.LOGIN);
+  }, [navigation]);
+
   return (
-    <View style={styles.container}>
-      <Button onPress={navigation.goBack}>Back to Login</Button>
-    </View>
+    <AccessLayout subTitle="Welcome">
+      <SignUpForm onLogin={handleLogin} />
+    </AccessLayout>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f5fcff',
-  },
-});

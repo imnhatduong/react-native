@@ -5,6 +5,7 @@ exports[`Input should render properly 1`] = `
   style={
     {
       "gap": 4,
+      "position": "relative",
       "width": "100%",
     }
   }
@@ -60,6 +61,7 @@ exports[`Input should render properly 1`] = `
     </Text>
     <TextInput
       editable={true}
+      secureTextEntry={true}
       style={
         [
           {

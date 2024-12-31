@@ -1,8 +1,16 @@
-import { forwardRef, memo } from 'react';
-import { View, TextInput, TextInputProps } from 'react-native';
+import { forwardRef, memo, useState } from 'react';
+import {
+  View,
+  TextInput,
+  TextInputProps,
+  TouchableOpacity,
+} from 'react-native';
 
 // Components
 import { Text } from '../Text';
+
+// Icons
+import { EyeIcon } from '@/assets/icons';
 
 // Interfaces
 import { InputVariant } from '@/interfaces';
@@ -11,11 +19,11 @@ import { InputVariant } from '@/interfaces';
 import { inputStyles, inputVariants } from './styles';
 
 export interface InputProps extends TextInputProps {
-  label: string;
   variant?: InputVariant;
   icon?: React.ReactNode;
   errorMessage?: string;
   disabled?: boolean;
+  label: string;
 }
 
 export const Input = memo(
@@ -29,11 +37,32 @@ export const Input = memo(
         value,
         errorMessage,
         style,
+        secureTextEntry,
         onChangeText,
         ...rest
       },
       ref,
     ) => {
+      const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+
+      const togglePasswordVisibility = () => {
+        setIsPasswordVisible(prev => !prev);
+      };
+
+      const renderIcon = () => {
+        if (secureTextEntry) {
+          return (
+            <TouchableOpacity
+              testID="input-icon"
+              activeOpacity={0.7}
+              onPress={togglePasswordVisibility}>
+              <EyeIcon />
+            </TouchableOpacity>
+          );
+        }
+        return icon;
+      };
+
       const getWrapperStyles = [
         inputStyles.inputWrapper,
         inputVariants[variant].wrapper,
@@ -69,19 +98,23 @@ export const Input = memo(
               value={value}
               onChangeText={onChangeText}
               {...rest}
+              secureTextEntry={!isPasswordVisible}
             />
 
-            {icon && (
+            {(icon || secureTextEntry) && (
               <View
-                testID="input-icon"
+                testID="input-icon-wrapper"
                 style={[inputStyles.iconWrapper, inputVariants[variant].icon]}>
-                {icon}
+                {renderIcon()}
               </View>
             )}
           </View>
 
           {!disabled && errorMessage && (
-            <Text size="xs" style={inputStyles.errorMessage}>
+            <Text
+              testID="input-error-message"
+              size="xs"
+              style={inputStyles.errorMessage}>
               {errorMessage}
             </Text>
           )}
