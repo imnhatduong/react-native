@@ -7,12 +7,11 @@ import { SCREENS } from '@/constants';
 import { AppStackParamList } from '@/interfaces';
 
 // Navigation
-import { AuthStackNavigation } from './AuthStackNaviagtion';
-// import { BottomTabNavigation } from './BottomTabNavigation';
+// import { AuthStackNavigation } from './AuthStackNavigation';
+import { BottomTabNavigation } from './BottomTabNavigation';
 import {
-  BoardingScreen,
-  // HomeScreen,
-  // ProductsListScreen,
+  // BoardingScreen, HomeScreen,
+  ProductsListScreen,
 } from '@/screens';
 
 const AppStack = createNativeStackNavigator<AppStackParamList>();
@@ -20,9 +19,9 @@ const AppStack = createNativeStackNavigator<AppStackParamList>();
 export const AppStackNavigation = () => {
   return (
     <AppStack.Navigator screenOptions={{ headerShown: false }}>
-      <AppStack.Screen name={SCREENS.BOARDING} component={BoardingScreen} />
+      {/* <AppStack.Screen name={SCREENS.BOARDING} component={BoardingScreen} /> */}
 
-      {/* <AppStack.Screen
+      <AppStack.Screen
         name={SCREENS.BOTTOM_TAB}
         component={BottomTabNavigation}
       />
@@ -30,12 +29,12 @@ export const AppStackNavigation = () => {
       <AppStack.Screen
         name={SCREENS.PRODUCTS_LIST}
         component={ProductsListScreen}
-      /> */}
+      />
 
-      <AppStack.Screen
+      {/* <AppStack.Screen
         name={SCREENS.AUTH_STACK}
         component={AuthStackNavigation}
-      />
+      /> */}
     </AppStack.Navigator>
   );
 };
