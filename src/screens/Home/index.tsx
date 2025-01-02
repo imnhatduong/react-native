@@ -5,7 +5,7 @@ import { SCREENS } from '@/constants';
 
 // Interfaces
 import { BottomTabScreenNavigationProps, Product } from '@/interfaces';
-import { ProductCard } from '@/components';
+import { DiscountCode, ProductCard } from '@/components';
 import { PRODUCTS_MOCK } from '@/mocks';
 
 type HomeScreenProps = BottomTabScreenNavigationProps<typeof SCREENS.HOME>;
@@ -30,6 +30,7 @@ export const HomeScreen = (
   );
   return (
     <View style={styles.container}>
+      <DiscountCode onSubmit={() => null} />
       <FlatList
         data={PRODUCTS_MOCK}
         renderItem={renderItem}
