@@ -10,3 +10,4 @@ export * from './HomeHeader';
 export * from './LoginForm';
 export * from './InputController';
 export * from './SignUpForm';
+export * from './ProductCard';
