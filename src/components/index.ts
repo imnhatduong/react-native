@@ -11,3 +11,4 @@ export * from './LoginForm';
 export * from './InputController';
 export * from './SignUpForm';
 export * from './ProductCard';
+export * from './DiscountCode';
