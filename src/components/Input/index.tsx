@@ -98,7 +98,7 @@ export const Input = memo(
               value={value}
               onChangeText={onChangeText}
               {...rest}
-              secureTextEntry={!isPasswordVisible}
+              secureTextEntry={secureTextEntry && !isPasswordVisible}
             />
 
             {(icon || secureTextEntry) && (

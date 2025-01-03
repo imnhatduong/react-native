@@ -8,6 +8,11 @@ describe('DiscountCode', () => {
     mockOnSubmit.mockClear();
   });
 
+  it('should render properly', () => {
+    const { toJSON } = render(<DiscountCode onSubmit={mockOnSubmit} />);
+    expect(toJSON()).toMatchSnapshot();
+  });
+
   it('renders correctly with initial empty state', () => {
     render(<DiscountCode onSubmit={mockOnSubmit} />);
 
