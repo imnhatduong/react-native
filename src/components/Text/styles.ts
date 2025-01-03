@@ -27,6 +27,11 @@ export const textVariant: Record<TextVariant, TextStyle> = StyleSheet.create({
     color: colors.text.primary,
   },
 
+  summary: {
+    fontFamily: fontsFamily.bold,
+    color: colors.text.primary,
+  },
+
   default: {
     fontFamily: fontsFamily.light,
     color: colors.text.secondary,

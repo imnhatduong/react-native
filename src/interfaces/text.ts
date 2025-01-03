@@ -3,7 +3,8 @@ export type TextVariant =
   | 'title'
   | 'paragraph'
   | 'default'
-  | 'label';
+  | 'label'
+  | 'summary';
 
 export type TextSize =
   | 'xs'

@@ -1,5 +1,6 @@
 import { render, fireEvent, screen } from 'test-utils';
 import { ProductCard } from '../index';
+import { formatCurrency } from '@/utils';
 
 const mockProps = {
   title: 'Minimal Chair',
@@ -21,7 +22,7 @@ describe('ProductCard', () => {
     expect(screen.getByTestId('product-image')).toBeTruthy();
     expect(screen.getByTestId('shopping-bag-button')).toBeTruthy();
     expect(screen.getByText('Minimal Chair')).toBeTruthy();
-    expect(screen.getByText('$ 250.00')).toBeTruthy();
+    expect(screen.getByText(formatCurrency(250))).toBeTruthy();
   });
 
   it('calls onPress when product card is pressed', () => {

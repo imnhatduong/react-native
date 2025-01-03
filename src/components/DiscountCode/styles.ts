@@ -9,7 +9,7 @@ export const discountCodeStyles = StyleSheet.create({
   },
   input: {
     borderRadius: 10,
-    backgroundColor: colors.light,
+    backgroundColor: colors.background.reversal,
     fontFamily: fontsFamily.semiBold,
     fontSize: fontSizes.sm,
     paddingHorizontal: 20,

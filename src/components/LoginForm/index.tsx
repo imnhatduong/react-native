@@ -1,6 +1,9 @@
 import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
+// Constants
+import { VALIDATIONS } from '@/constants';
+
 // Components
 import { Button, InputController } from '..';
 
@@ -33,7 +36,7 @@ export const LoginForm = ({ onRegister }: LoginFormProps) => {
           control={control}
           label="Email"
           variant="primary"
-          rules={{ required: 'Email is required' }}
+          rules={VALIDATIONS.email}
           clearErrors={clearErrors}
         />
         <InputController
@@ -43,7 +46,7 @@ export const LoginForm = ({ onRegister }: LoginFormProps) => {
           secureTextEntry
           variant="primary"
           control={control}
-          rules={{ required: 'Password is required' }}
+          rules={VALIDATIONS.password}
           clearErrors={clearErrors}
         />
       </View>

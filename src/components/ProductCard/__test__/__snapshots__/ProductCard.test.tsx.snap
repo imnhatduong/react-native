@@ -212,8 +212,7 @@ exports[`ProductCard should render properly 1`] = `
         ]
       }
     >
-      $ 
-      250.00
+      $ 250.00
     </Text>
   </View>
 </View>

@@ -7,6 +7,9 @@ import { Text } from '..';
 // Icons
 import { ShoppingBagIcon } from '@/assets/icons';
 
+// Utils
+import { formatCurrency } from '@/utils';
+
 // Styles
 import { colors } from '@/themes';
 import { productCardStyles } from './styles';
@@ -44,7 +47,7 @@ export const ProductCard = memo(
             {title}
           </Text>
           <Text variant="label" style={productCardStyles.price}>
-            $ {price.toFixed(2)}
+            {formatCurrency(price)}
           </Text>
         </View>
       </TouchableOpacity>
