@@ -12,6 +12,7 @@ export const fontsFamily = {
   medium: 'NunitoSans-Medium',
   bold: 'NunitoSans-Bold',
   semiBold: 'NunitoSans-SemiBold',
+  extraBold: 'NunitoSans-ExtraBold',
   secondaryLight: 'Merriweather-Light',
   secondaryRegular: 'Merriweather-Regular',
   secondaryBold: 'Merriweather-Bold',

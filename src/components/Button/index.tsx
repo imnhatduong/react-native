@@ -39,8 +39,8 @@ export const Button = memo(
       buttonBaseStyles,
       buttonStyles[variant].button,
       buttonSizes[size].button,
-      style,
       disabled && disabledButtonStyle,
+      style,
     ];
 
     const labelStyle = [
