@@ -24,6 +24,7 @@ export const colors = {
   background: {
     primary: '#242424',
     secondary: '#D6D6D6',
+    tertiary: '#F5F5F5',
     reversal: '#FFFFFF',
     blurry: '#60606066',
   },

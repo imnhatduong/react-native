@@ -7,3 +7,4 @@ export * from './header-title';
 export * from './tabs';
 export * from './product';
 export * from './address';
+export * from './notification';

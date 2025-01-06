@@ -81,4 +81,48 @@ export const VALIDATIONS = {
       message: 'District must be at least 2 characters',
     },
   },
+
+  cardHolderName: {
+    required: 'Cardholder name is required',
+    pattern: {
+      value: /^[a-zA-Z\s]*$/,
+      message: 'Name can only contain letters and spaces',
+    },
+    minLength: {
+      value: 2,
+      message: 'Name must be at least 2 characters',
+    },
+  },
+
+  cardNumber: {
+    required: 'Card number is required',
+    pattern: {
+      value: /^[0-9]{16}$/,
+      message: 'Card number must be 16 digits',
+    },
+  },
+
+  cvv: {
+    required: 'CVV is required',
+    pattern: {
+      value: /^[0-9]{3,4}$/,
+      message: 'CVV must be 3 or 4 digits',
+    },
+  },
+
+  expirationDate: {
+    required: 'Expiration date is required',
+    pattern: {
+      value: /^(0[1-9]|1[0-2])\/([0-9]{2})$/,
+      message: 'Use format MM/YY',
+    },
+    validate: (value: string) => {
+      const [month, year] = value.split('/');
+      const expiry = new Date(
+        2000 + parseInt(year, 10),
+        parseInt(month, 10) - 1,
+      );
+      return expiry > new Date() || 'Card has expired';
+    },
+  },
 } as const;

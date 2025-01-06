@@ -7,3 +7,8 @@ export const formatCurrency = (amount: number): string =>
   })
     .format(amount)
     .replace('$', '$ ');
+
+export const formatCardNumber = (cardNumber: string): string => {
+  const lastFourDigits = cardNumber.slice(-4);
+  return `**** **** **** ${lastFourDigits}`;
+};

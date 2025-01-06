@@ -7,6 +7,7 @@ export type TextVariant =
   | 'summary';
 
 export type TextSize =
+  | 'xxs'
   | 'xs'
   | 'sm'
   | 'base'

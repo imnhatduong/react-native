@@ -19,3 +19,5 @@ export * from './ShoppingBagIcon';
 export * from './SmallPlusIcon';
 export * from './SmallLineIcon';
 export * from './LogoIcon';
+export * from './StarIcon';
+export * from './MasterCardLightIcon';

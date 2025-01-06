@@ -1,9 +1,4 @@
-import {
-  Dimensions,
-  // FlatList,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Dimensions, FlatList, StyleSheet, View } from 'react-native';
 
 // Constants
 import { SCREENS } from '@/constants';
@@ -11,9 +6,11 @@ import { SCREENS } from '@/constants';
 // Interfaces
 import {
   BottomTabScreenNavigationProps,
+  Notification,
   // Product
 } from '@/interfaces';
-import { ShippingAddressForm } from '@/components';
+import { PRODUCTS_MOCK } from '@/mocks';
+import { PaymentCardBar } from '@/components';
 // import { ProductCard, ShippingAddressItem } from '@/components';
 // import { PRODUCTS_MOCK } from '@/mocks';
 
@@ -37,9 +34,21 @@ export const HomeScreen = (
   //     />
   //   </View>
   // );
+
+  // const renderItem = ({ item }: { item: Notification }) => (
+  //   <NotificationItem
+  //     title={item.title}
+  //     message={item.message}
+  //     image={item.image}
+  //     isRead={item.isRead}
+  //     variant="secondary"
+  //     onPress={() => null}
+  //   />
+  // );
   return (
     <View style={styles.container}>
-      <ShippingAddressForm />
+      <PaymentCardBar cardNumber="1234 1234 1234 1234" onEdit={() => null} />
+      {/* <PaymentForm /> */}
       {/* <ShippingAddressItem
         name="Bruno Fernandes"
         address="25 rue Robert Latouche, Nice, 06200, Côte D’azur, France"
@@ -50,6 +59,12 @@ export const HomeScreen = (
         renderItem={renderItem}
         keyExtractor={item => item.id}
         numColumns={numColumns}
+        showsVerticalScrollIndicator={false}
+      /> */}
+      {/* <FlatList
+        data={NOTIFICATIONS_MOCK}
+        renderItem={renderItem}
+        keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
       /> */}
     </View>
