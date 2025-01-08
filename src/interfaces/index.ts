@@ -8,3 +8,4 @@ export * from './tabs';
 export * from './product';
 export * from './address';
 export * from './notification';
+export * from './order';
