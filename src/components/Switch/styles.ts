@@ -14,6 +14,9 @@ export const switchStyles = StyleSheet.create({
   trackInactive: {
     backgroundColor: '#E6E6E6',
   },
+  trackDisabled: {
+    backgroundColor: '#E6E6E633',
+  },
   thumb: {
     width: 20,
     height: 20,

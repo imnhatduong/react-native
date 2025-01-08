@@ -10,7 +10,7 @@ import {
   // Product
 } from '@/interfaces';
 import { PRODUCTS_MOCK } from '@/mocks';
-import { PaymentCardBar } from '@/components';
+import { PaymentCardBar, HelpCenterSetting } from '@/components';
 // import { ProductCard, ShippingAddressItem } from '@/components';
 // import { PRODUCTS_MOCK } from '@/mocks';
 
@@ -47,7 +47,8 @@ export const HomeScreen = (
   // );
   return (
     <View style={styles.container}>
-      <PaymentCardBar cardNumber="1234 1234 1234 1234" onEdit={() => null} />
+      <HelpCenterSetting onHelp={() => null} />
+      {/* <PaymentCardBar cardNumber="1234 1234 1234 1234" onEdit={() => null} /> */}
       {/* <PaymentForm /> */}
       {/* <ShippingAddressItem
         name="Bruno Fernandes"

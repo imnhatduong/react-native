@@ -31,6 +31,7 @@ exports[`Switch should render properly 1`] = `
       {
         "backgroundColor": "#E6E6E6",
       },
+      false,
     ]
   }
   testID="switch"
