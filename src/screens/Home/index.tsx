@@ -7,10 +7,11 @@ import { SCREENS } from '@/constants';
 import {
   BottomTabScreenNavigationProps,
   Notification,
+  OrderStatus,
   // Product
 } from '@/interfaces';
 import { PRODUCTS_MOCK } from '@/mocks';
-import { PaymentCardBar, HelpCenterSetting } from '@/components';
+import { OrderCard, HelpCenterSetting } from '@/components';
 // import { ProductCard, ShippingAddressItem } from '@/components';
 // import { PRODUCTS_MOCK } from '@/mocks';
 
@@ -47,7 +48,14 @@ export const HomeScreen = (
   // );
   return (
     <View style={styles.container}>
-      <HelpCenterSetting onHelp={() => null} />
+      <OrderCard
+        title="Order #1234"
+        createdDate="2022-01-01"
+        quantity={12}
+        totalAmount={100}
+        status={OrderStatus.PROCESSING}
+        onDetailOrder={() => null}
+      />
       {/* <PaymentCardBar cardNumber="1234 1234 1234 1234" onEdit={() => null} /> */}
       {/* <PaymentForm /> */}
       {/* <ShippingAddressItem

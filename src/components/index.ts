@@ -27,3 +27,4 @@ export * from './ShippingAddressItem';
 export * from './SignUpForm';
 export * from './Switch';
 export * from './Text';
+export * from './OrderCard';

@@ -1,12 +1,13 @@
-export const formatCurrency = (amount: number): string =>
-  new Intl.NumberFormat('en-US', {
+export const formatCurrency = (amount: number, hasSpace = true): string => {
+  const formatted = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })
-    .format(amount)
-    .replace('$', '$ ');
+  }).format(amount);
+
+  return hasSpace ? formatted.replace('$', '$ ') : formatted;
+};
 
 export const formatCardNumber = (cardNumber: string): string => {
   const lastFourDigits = cardNumber.slice(-4);
