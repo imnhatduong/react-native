@@ -49,6 +49,7 @@ export const Switch = memo(
           style={[
             switchStyles.track,
             isEnabled ? switchStyles.trackActive : switchStyles.trackInactive,
+            disabled && switchStyles.trackDisabled,
           ]}>
           <Animated.View
             style={[switchStyles.thumb, { transform: [{ translateX }] }]}
