@@ -27,6 +27,7 @@ export const colors = {
     tertiary: '#F5F5F5',
     reversal: '#FFFFFF',
     blurry: '#60606066',
+    sky: '#E0E0E0',
   },
 
   text: {

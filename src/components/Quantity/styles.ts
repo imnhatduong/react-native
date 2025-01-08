@@ -12,7 +12,7 @@ export const quantityStyles = StyleSheet.create({
     width: 30,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#E0E0E0',
+    backgroundColor: colors.background.sky,
     borderRadius: 6,
   },
   buttonDisabled: {

@@ -7,6 +7,7 @@ export type Product = {
   rating: number;
   totalReviews: number;
   quantity?: number;
+  maxQuantity?: number;
   category?: string;
   isFavorite?: boolean;
   color?: string;
