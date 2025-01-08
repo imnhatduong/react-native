@@ -9,6 +9,8 @@ export const PRODUCTS_MOCK: Product[] = [
       'https://cdn.dummyjson.com/products/images/beauty/Essence%20Mascara%20Lash%20Princess/1.png',
     rating: 5,
     totalReviews: 50,
+    quantity: 1,
+    maxQuantity: 10,
   },
   {
     id: '2',
