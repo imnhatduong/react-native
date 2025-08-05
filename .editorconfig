@@ -11,6 +11,7 @@ insert_final_newline = true
 trim_trailing_whitespace = true
 indent_style = space
 indent_size = 2
+quote_type= single
 
 # TypeScript and JavaScript files
 [*.{ts,js,tsx,jsx}]
