@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { fetch } from 'expo/fetch';
 import { Platform, StyleSheet } from 'react-native';
 
 import { Collapsible } from '@/components/Collapsible';
@@ -7,8 +8,46 @@ import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { useEffect } from 'react';
 
 export default function TabTwoScreen() {
+  useEffect(() => {
+    const run = async () => {
+      const resp = await fetch(
+        'https://httpbin.org/drip?numbytes=512&duration=2',
+        {
+          headers: { Accept: 'text/event-stream' },
+        },
+      );
+
+      if (!resp.body) {
+        throw new Error('No response body');
+      }
+
+      const reader = resp.body.getReader();
+      const chunks = [];
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+      }
+
+      const totalLength = chunks.reduce((acc, chunk) => acc + chunk.length, 0);
+
+      const buffer = new Uint8Array(totalLength);
+      let offset = 0;
+      for (const chunk of chunks) {
+        buffer.set(chunk, offset);
+        offset += chunk.length;
+      }
+
+      console.log('Total bytes received:', buffer.length);
+    };
+
+    run();
+  }, []);
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
