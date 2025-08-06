@@ -41,3 +41,6 @@ app-example
 # build
 android
 ios
+
+# test
+coverage
