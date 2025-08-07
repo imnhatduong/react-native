@@ -9,9 +9,14 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import * as DocumentPicker from 'expo-document-picker';
-import { useEffect } from 'react';
+import * as WebBrowser from 'expo-web-browser';
+import { useEffect, useState } from 'react';
 
 export default function TabTwoScreen() {
+  const [result, setResult] = useState<WebBrowser.WebBrowserResult | null>(
+    null,
+  );
+
   useEffect(() => {
     const run = async () => {
       const resp = await fetch(
@@ -71,6 +76,11 @@ export default function TabTwoScreen() {
     }
   };
 
+  const handlePressButtonAsync = async () => {
+    const result = await WebBrowser.openBrowserAsync('https://expo.dev');
+    setResult(result);
+  };
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
@@ -87,6 +97,8 @@ export default function TabTwoScreen() {
         <ThemedText type="title">Explore</ThemedText>
       </ThemedView>
       <Button title="Pick Document" onPress={pickDocument} />
+      <Button title="Open WebBrowser" onPress={handlePressButtonAsync} />
+      <ThemedText>{result && JSON.stringify(result)}</ThemedText>
 
       <ThemedText>
         This app includes example code to help you get started.
