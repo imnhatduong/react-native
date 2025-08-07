@@ -1,3 +1,4 @@
+import * as Device from 'expo-device';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
@@ -61,6 +62,9 @@ export default function AboutScreen() {
           <Button title="Pick an image from camera roll" onPress={pickImage} />
           {image && <Image source={{ uri: image }} style={styles.image} />}
         </ThemedView>
+        <ThemedText>
+          Device name: {Device.manufacturer}: {Device.modelName}
+        </ThemedText>
       </ThemedView>
     </ParallaxScrollView>
   );
