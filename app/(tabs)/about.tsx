@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
+import * as Linking from 'expo-linking';
 import { Button, StyleSheet } from 'react-native';
 
 import ParallaxScrollView from '@/components/ParallaxScrollView';
@@ -44,6 +45,10 @@ export default function AboutScreen() {
     >
       <ThemedView style={styles.titleContainer}>
         <ThemedText type="title">About</ThemedText>
+        <Button
+          title="Open a URL"
+          onPress={() => Linking.openURL('https://expo.dev/')}
+        />
         <ThemedView style={styles.imageContainer}>
           {/* <Image
             style={styles.image}
