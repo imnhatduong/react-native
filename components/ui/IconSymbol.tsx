@@ -23,7 +23,8 @@ const MAPPING = {
   'chevron.right': 'chevron-right',
   'person.fill': 'person',
   'camera.fill': 'camera',
-} as IconMapping;
+  fingerprint: 'fingerprint',
+} as unknown as IconMapping;
 
 /**
  * An icon component that uses native SF Symbols on iOS, and Material Icons on Android and web.
