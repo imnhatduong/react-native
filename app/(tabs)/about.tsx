@@ -4,6 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { Button, StyleSheet } from 'react-native';
 
+import { LottieViewExample } from '@/components/LottieView';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -46,6 +47,7 @@ export default function AboutScreen() {
     >
       <ThemedView style={styles.titleContainer}>
         <ThemedText type="title">About</ThemedText>
+        <LottieViewExample />
         <Button
           title="Open a URL"
           onPress={() => Linking.openURL('https://expo.dev/')}
