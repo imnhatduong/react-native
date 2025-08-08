@@ -3,6 +3,7 @@ import { fetch } from 'expo/fetch';
 import { Button, Platform, StyleSheet } from 'react-native';
 
 import { Collapsible } from '@/components/Collapsible';
+import { ExpoFileSystemExample } from '@/components/ExpoFileSystem';
 import { ExternalLink } from '@/components/ExternalLink';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
@@ -99,6 +100,7 @@ export default function TabTwoScreen() {
       <Button title="Pick Document" onPress={pickDocument} />
       <Button title="Open WebBrowser" onPress={handlePressButtonAsync} />
       <ThemedText>{result && JSON.stringify(result)}</ThemedText>
+      <ExpoFileSystemExample />
 
       <ThemedText>
         This app includes example code to help you get started.
