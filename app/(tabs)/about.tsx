@@ -4,11 +4,13 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { Button, StyleSheet } from 'react-native';
 
+import { AlbumEntry } from '@/components/AlbumEntry';
 import { LottieViewExample } from '@/components/LottieView';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import * as MediaLibrary from 'expo-media-library';
 import { useState } from 'react';
 
 const blurhash =
@@ -16,6 +18,8 @@ const blurhash =
 
 export default function AboutScreen() {
   const [image, setImage] = useState<string | null>(null);
+  const [albums, setAlbums] = useState<MediaLibrary.Album[] | null>(null);
+  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
 
   const pickImage = async () => {
     // No permissions request is necessary for launching the image library
@@ -31,6 +35,17 @@ export default function AboutScreen() {
     if (!result.canceled) {
       setImage(result.assets[0].uri);
     }
+  };
+
+  const getAlbums = async () => {
+    if (permissionResponse?.status !== 'granted') {
+      await requestPermission();
+    }
+    const fetchedAlbums = await MediaLibrary.getAlbumsAsync({
+      includeSmartAlbums: true,
+    });
+
+    setAlbums(fetchedAlbums);
   };
 
   return (
@@ -52,6 +67,9 @@ export default function AboutScreen() {
           title="Open a URL"
           onPress={() => Linking.openURL('https://expo.dev/')}
         />
+        <Button onPress={getAlbums} title="Get albums" />
+        {albums &&
+          albums.map(album => <AlbumEntry key={album.id} album={album} />)}
         <ThemedView style={styles.imageContainer}>
           {/* <Image
             style={styles.image}
