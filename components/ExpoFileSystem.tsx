@@ -315,7 +315,7 @@ export const ExpoFileSystemExample = () => {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.pathText} numberOfLines={2}>
@@ -484,7 +484,7 @@ export const ExpoFileSystemExample = () => {
           {files.filter(f => f.isDirectory).length} | Total: {files.length}
         </Text>
       </View>
-    </ScrollView>
+    </View>
   );
 };
 
