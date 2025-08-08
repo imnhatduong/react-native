@@ -1,4 +1,5 @@
 import { DateTimePicker } from '@/components/DateTimePicker';
+import { OptimizedFlashListExample } from '@/components/OptimizedFlashList';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { useNotification } from '@/context/NotificationContext';
@@ -140,6 +141,14 @@ export default function HomeScreen() {
         <TouchableOpacity onPress={handleBiometricAuth}>
           <MaterialCommunityIcons name="fingerprint" size={50} color="black" />
         </TouchableOpacity>
+      </ThemedView>
+      <ThemedView
+        style={{
+          height: 400,
+        }}
+      >
+        {/* <FlashListBase /> */}
+        <OptimizedFlashListExample />
       </ThemedView>
     </SafeAreaView>
   );
