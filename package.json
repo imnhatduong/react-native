@@ -78,5 +78,6 @@
       "!**/expo-env.d.ts",
       "!**/.expo/**"
     ]
-  }
+  },
+  "packageManager": "pnpm@10.14.0"
 }
