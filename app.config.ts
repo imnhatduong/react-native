@@ -11,7 +11,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   scheme: 'movieticketbooking',
   userInterfaceStyle: 'automatic',
   newArchEnabled: true,
-  assetBundlePatterns: ['**/*'],
+  assetBundlePatterns: ['assets/images/**', 'assets/fonts/**'],
   backgroundColor: '#0B0F2F',
   ios: {
     supportsTablet: true,
@@ -30,9 +30,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     adaptiveIcon: {
-      backgroundColor: '#0B0F2F',
       foregroundImage: './assets/images/movea-icon.png',
-      backgroundImage: './assets/images/movea-icon.png',
+      backgroundColor: '#0B0F2F',
     },
     edgeToEdgeEnabled: true,
     softwareKeyboardLayoutMode: 'pan',
@@ -120,6 +119,23 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         icon: './assets/images/movea-icon.png',
         color: '#0B0F2F',
+      },
+    ],
+    [
+      'expo-build-properties',
+      {
+        android: {
+          enableMinifyInReleaseBuilds: true,
+          enableShrinkResourcesInReleaseBuilds: true,
+          enableBundleCompression: true,
+
+          enablePngCrunchInReleaseBuilds: false,
+
+          buildArchs: ['arm64-v8a'],
+
+          buildFromSource: false,
+          buildReactNativeFromSource: false,
+        },
       },
     ],
   ],
