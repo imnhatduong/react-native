@@ -1,4 +1,5 @@
 import { valibotResolver } from '@hookform/resolvers/valibot';
+import { Effect } from 'effect';
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -6,8 +7,8 @@ import { TextInput, View } from 'react-native';
 
 // Components
 import { Button } from '@/components/Button';
-import { Typo } from '@/components/Typo';
 import { PasswordInput } from '@/components/PasswordInput';
+import { Typo } from '@/components/Typo';
 
 // Constants
 import {
@@ -19,11 +20,11 @@ import {
 } from '@/constants';
 
 // Hooks
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth.effect';
 import { useToastAlert } from '@/hooks/useToast';
 
 // Services
-import { authService } from '@/features/auth/services/auth';
+import { authServiceEffect } from '@/features/auth/services/auth.effect';
 import { supabase } from '@/services/supabase/client';
 
 export const ResetPasswordForm = () => {
@@ -81,7 +82,9 @@ export const ResetPasswordForm = () => {
 
       try {
         // Update password
-        await authService.updatePassword(data.newPassword);
+        await Effect.runPromise(
+          authServiceEffect.updatePassword(data.newPassword),
+        );
 
         toast.alert(
           MESSAGES.UPDATE_SUCCESS,

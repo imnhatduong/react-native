@@ -27,7 +27,7 @@ import {
 import { ROUTES, SCREEN_COLOR_PRIMARY, SCREENS } from '@/constants';
 
 // Hooks
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth.effect';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 
 // Components

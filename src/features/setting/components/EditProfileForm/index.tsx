@@ -6,7 +6,7 @@ import { TextInput, View } from 'react-native';
 // Components
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
-import { EditableAvatar } from '@/features/camera/components/EditableAvatar';
+import { EditableAvatarEffect } from '@/features/camera/components/EditableAvatar/index.effect';
 import { EmailInput } from '@/components/EmailInput';
 
 // Types
@@ -84,11 +84,11 @@ export const EditProfileForm = memo(
             name="avatarUrl"
             render={({ field: { value, onChange } }) => (
               <View className="items-center mt-4 mb-12">
-                <EditableAvatar
+                <EditableAvatarEffect
                   initialSource={value}
                   source={value}
                   accessibilityLabel="Select avatar"
-                  onChangeImage={uri => onChange(uri)}
+                  onChangeImage={(uri: string) => onChange(uri)}
                 />
               </View>
             )}

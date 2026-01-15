@@ -7,7 +7,7 @@ import { FlashList } from '@shopify/flash-list';
 
 // Expo
 import { Image } from 'expo-image';
-import { router, useLocalSearchParams } from 'expo-router';
+import { RelativePathString, router, useLocalSearchParams } from 'expo-router';
 
 // Unwind
 import { withUniwind } from 'uniwind';
@@ -138,7 +138,7 @@ const MovieScreen = () => {
     setMovie(movie!);
     setSelectedMovie(movie!);
     router.push({
-      pathname: ROUTES.CINEMA,
+      pathname: ROUTES.CINEMA as RelativePathString,
       params: {
         movieId: id,
       },

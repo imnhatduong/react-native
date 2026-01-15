@@ -13,7 +13,7 @@ import {
 } from '@/constants';
 
 // Hooks
-import { useResetPassword } from '@/hooks/useSession';
+import { useResetPasswordEffect } from '@/hooks/useSession.effect';
 import { useToastAlert } from '@/hooks/useToast';
 
 // Components
@@ -27,7 +27,7 @@ import { AccessLayout } from '@/layouts/AccessLayout';
 const ForgotPasswordScreen = () => {
   const toast = useToastAlert();
   const router = useRouter();
-  const { mutate: resetPassword, isPending } = useResetPassword();
+  const { mutate: resetPassword, isPending } = useResetPasswordEffect();
 
   const {
     control,

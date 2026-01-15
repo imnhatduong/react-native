@@ -8,10 +8,10 @@ import { ERROR_MESSAGES, ROUTES, ToastType } from '@/constants';
 
 // Hooks
 import {
-  useSignIn,
-  useSignInWithFacebook,
-  useSignInWithGoogle,
-} from '@/features/auth/hooks/useSignIn';
+  useSignInEffect,
+  useSignInWithFacebookEffect,
+  useSignInWithGoogleEffect,
+} from '@/features/auth/hooks/useSignIn.effect';
 import { useToastAlert } from '@/hooks/useToast';
 
 // Types
@@ -38,11 +38,11 @@ const LoginScreen = () => {
   const toast = useToastAlert();
   const { theme } = useUniwind();
 
-  const { mutate: signIn, isPending: isSigningIn } = useSignIn();
+  const { mutate: signIn, isPending: isSigningIn } = useSignInEffect();
   const { mutate: signInWithGoogle, isPending: isGoogleLoading } =
-    useSignInWithGoogle();
+    useSignInWithGoogleEffect();
   const { mutate: signInWithFacebook, isPending: isFacebookLoading } =
-    useSignInWithFacebook();
+    useSignInWithFacebookEffect();
 
   const appIconColorConfig = useResolveClassNames('text-white bg-secondary');
 

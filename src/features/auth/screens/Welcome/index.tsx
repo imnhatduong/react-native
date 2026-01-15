@@ -13,11 +13,11 @@ import { Typo } from '@/components/Typo';
 import { AccessLayout } from '@/layouts/AccessLayout';
 
 // Hooks
-import { useProfile } from '@/features/setting/hooks/useProfile';
+import { useProfileEffect } from '@/features/setting/hooks/useProfile.effect';
 
 const WelcomeScreen = () => {
   const route = useRouter();
-  const { data: profile, isLoading: isProfileLoading } = useProfile();
+  const { data: profile, isLoading: isProfileLoading } = useProfileEffect();
 
   const handleExploreMovies = () => {
     route.replace(ROUTES.HOME);
