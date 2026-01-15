@@ -10,8 +10,8 @@ import { withUniwind } from 'uniwind';
 import { ROUTES, SETTING_ITEMS } from '@/constants';
 
 // Hooks
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useProfile } from '@/features/setting/hooks/useProfile';
+import { useAuth } from '@/features/auth/hooks/useAuth.effect';
+import { useProfileEffect } from '@/features/setting/hooks/useProfile.effect';
 
 // Components
 import { Avatar } from '@/components/Avatar';
@@ -35,9 +35,8 @@ enum SettingKey {
 }
 
 const MyProfileScreen = () => {
-  const { data: profile, isLoading: isProfileLoading } = useProfile();
-  const { signOut } = useAuth();
-  const { user: userInfo } = useAuth();
+  const { data: profile, isLoading: isProfileLoading } = useProfileEffect();
+  const { signOut, user: userInfo } = useAuth();
 
   const visibleSettings = useMemo(() => {
     const isOAuthUser = userInfo?.app_metadata.provider !== 'email';

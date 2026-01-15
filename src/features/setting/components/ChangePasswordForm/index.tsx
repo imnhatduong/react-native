@@ -9,7 +9,7 @@ import { Button } from '@/components/Button';
 import { PasswordInput } from '@/components/PasswordInput';
 
 // Hooks
-import { useUpdatePassword } from '@/hooks/useSession';
+import { useChangePasswordEffect } from '@/hooks/useSession.effect';
 import { useToastAlert } from '@/hooks/useToast';
 
 // Constants
@@ -24,7 +24,7 @@ import {
 export const ChangePasswordForm = memo(() => {
   const toast = useToastAlert();
   const router = useRouter();
-  const { mutate: updatePassword, isPending } = useUpdatePassword();
+  const { mutate: updatePassword, isPending } = useChangePasswordEffect();
 
   const currentPasswordRef = useRef<TextInput>(null);
   const newPasswordRef = useRef<TextInput>(null);

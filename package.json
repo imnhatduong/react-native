@@ -17,6 +17,8 @@
     "export:embed:android": "EXPO_ROUTER_APP_ROOT=./src/app pnpm expo export:embed --eager --platform android --dev false"
   },
   "dependencies": {
+    "@effect/platform": "^0.94.1",
+    "@effect/schema": "^0.75.5",
     "@expo-google-fonts/montserrat": "^0.4.2",
     "@expo/vector-icons": "^15.0.3",
     "@hookform/resolvers": "^5.2.2",
@@ -31,6 +33,7 @@
     "@tanstack/react-query": "^5.90.12",
     "base64-arraybuffer": "^1.0.2",
     "clsx": "^2.1.1",
+    "effect": "^3.19.14",
     "expo": "~54.0.25",
     "expo-asset": "~12.0.10",
     "expo-auth-session": "~7.0.9",
@@ -83,6 +86,7 @@
     "@babel/core": "^7.28.5",
     "@commitlint/cli": "^20.1.0",
     "@commitlint/config-conventional": "^20.0.0",
+    "@effect/language-service": "^0.65.0",
     "@storybook/addon-ondevice-actions": "^9.1.4",
     "@storybook/addon-ondevice-controls": "^9.1.4",
     "@storybook/react-native": "^9.1.4",

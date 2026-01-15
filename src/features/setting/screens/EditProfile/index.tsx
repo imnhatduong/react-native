@@ -6,10 +6,10 @@ import { ERROR_MESSAGES, MESSAGES, ROUTES, ToastType } from '@/constants';
 
 // Hooks
 import {
-  useProfile,
-  useUpdateProfile,
-  useUploadAvatar,
-} from '@/features/setting/hooks/useProfile';
+  useProfileEffect,
+  useUpdateProfileEffect,
+  useUploadAvatarEffect,
+} from '@/features/setting/hooks/useProfile.effect';
 import { useToastAlert } from '@/hooks/useToast';
 
 // Types
@@ -27,11 +27,11 @@ import { useLoadingStore } from '@/stores/loading';
 const EditProfileScreen = () => {
   const toast = useToastAlert();
   const router = useRouter();
-  const { data: profile, isLoading: isProfileLoading } = useProfile();
+  const { data: profile, isLoading: isProfileLoading } = useProfileEffect();
   const { mutateAsync: updateProfile, isPending: isUpdating } =
-    useUpdateProfile();
+    useUpdateProfileEffect();
   const { mutateAsync: uploadAvatar, isPending: isUploading } =
-    useUploadAvatar();
+    useUploadAvatarEffect();
 
   const { showLoading, hideLoading } = useLoadingStore(
     useShallow(state => ({

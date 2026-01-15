@@ -16,7 +16,7 @@ import { withUniwind } from 'uniwind';
 import { ROUTES, Size, TABS_FOOTER_HEIGHT } from '@/constants';
 
 // Hooks
-import { useProfile } from '@/features/setting/hooks/useProfile';
+import { useProfileEffect } from '@/features/setting/hooks/useProfile.effect';
 import {
   useTransactionsInfinite,
   useWallet,
@@ -50,7 +50,7 @@ const MyWalletScreen = () => {
   } = useWallet();
 
   // Fetch user profile for card name
-  const { data: profile, isLoading: isLoadingProfile } = useProfile();
+  const { data: profile, isLoading: isLoadingProfile } = useProfileEffect();
 
   const {
     data,

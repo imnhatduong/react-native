@@ -255,7 +255,7 @@ export class AuthService {
   async resetPassword(email: string) {
     const redirectUrl = makeRedirectUri({
       scheme: 'movieticketbooking',
-      path: ROUTES.RESET_PASSWORD,
+      path: ROUTES.RESET_PASSWORD as string,
     });
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {

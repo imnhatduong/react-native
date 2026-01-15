@@ -16,12 +16,12 @@ import { MAIN_TITLE_MAP, ROUTES } from '@/constants';
 import { UserProfileIcon } from '@/icons/UserProfileIcon';
 
 // Hooks
-import { useProfile } from '@/features/setting/hooks/useProfile';
+import { useProfileEffect } from '@/features/setting/hooks/useProfile.effect';
 
 // Utils
+import { Skeleton } from '@/components/Skeleton';
 import { cn } from '@/utils/cn';
 import { STATUS_BAR_HEIGHT } from '@/utils/platform';
-import { Skeleton } from '@/components/Skeleton';
 
 export interface MainHeaderProps extends BottomTabHeaderProps {
   isLeftTitle?: boolean;
@@ -35,7 +35,7 @@ export const MainHeader = ({
   topInset = STATUS_BAR_HEIGHT,
   ...props
 }: MainHeaderProps) => {
-  const { data: user, isLoading } = useProfile();
+  const { data: user, isLoading } = useProfileEffect();
 
   const title = useMemo(
     () => MAIN_TITLE_MAP[props.options.title as keyof typeof MAIN_TITLE_MAP],
