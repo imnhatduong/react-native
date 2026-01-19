@@ -18,16 +18,16 @@ import { Typo } from '@/components/Typo';
 import { ERROR_MESSAGES, PARAMS, ROUTES, Size } from '@/constants';
 
 // Hooks
-import { useCreateBooking } from '@/features/booking/hooks/useBookings';
-import { useWallet } from '@/features/wallet/hooks/useWallet';
-import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { useCreateBookingEffect } from '@/features/booking/hooks/useBookings.effect';
+import { useWalletEffect } from '@/features/wallet/hooks/useWallet.effect';
+import { usePushNotificationsEffect } from '@/hooks/usePushNotifications.effect';
 import { useToastAlert } from '@/hooks/useToast';
 
 // Utils
 import { formatIDR, formatTime } from '@/utils/formats';
 
 // Store
-import { useAuthStore } from '@/features/auth/store/auth';
+import { useAuthStore } from '@/features/auth/store/auth.effect';
 import { useBookingStore } from '@/features/booking/store/booking';
 import { useLoadingStore } from '@/stores/loading';
 
@@ -57,9 +57,9 @@ const CheckoutScreen = () => {
 
   const clearSelectedMovie = useMovieStore(state => state.clearSelectedMovie);
 
-  // Push notification hook
+  // Push notification hook using Effect-TS
   const { scheduleTicketExpiration, scheduleShowReminder } =
-    usePushNotifications();
+    usePushNotificationsEffect();
 
   const {
     selectedMovie,
@@ -81,8 +81,9 @@ const CheckoutScreen = () => {
     })),
   );
 
-  const { data: wallet } = useWallet();
-  const { mutate: createBooking, isPending: isBooking } = useCreateBooking();
+  const { data: wallet } = useWalletEffect();
+  const { mutate: createBooking, isPending: isBooking } =
+    useCreateBookingEffect();
 
   // Calculate total price using booking store method (includes discount)
   const totalPrice = getTotalAmount();
@@ -214,7 +215,7 @@ const CheckoutScreen = () => {
     showLoading('Creating your booking...');
 
     createBooking(bookingData, {
-      onSuccess: async booking => {
+      onSuccess: async (booking: Booking) => {
         // Schedule push notifications
         await scheduleNotifications(booking);
 

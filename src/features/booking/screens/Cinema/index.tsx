@@ -23,7 +23,7 @@ import { SelectBox } from '@/features/booking/components/SelectBox';
 import { ERROR_MESSAGES, ROUTES } from '@/constants';
 
 // Hooks
-import { useShowtimes } from '@/features/booking/hooks/useShowtimes';
+import { useShowtimesEffect } from '@/features/booking/hooks/useShowtimes.effect';
 
 // Icons
 import { ArrowRightIcon } from '@/icons/ArrowRightIcon';
@@ -70,7 +70,7 @@ const CinemaScreen = () => {
     isLoading,
     isError,
     error: showtimesError,
-  } = useShowtimes(movieId, showDate);
+  } = useShowtimesEffect(movieId, showDate);
 
   const cinemasWithShowtimes = useMemo(() => {
     if (!showtimesData || showtimesData.length === 0) return [];

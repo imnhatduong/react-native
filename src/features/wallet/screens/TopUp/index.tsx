@@ -19,7 +19,7 @@ import {
 } from '@/constants';
 
 // Hooks
-import { useTopUp } from '@/features/wallet/hooks/useWallet';
+import { useTopUpEffect } from '@/features/wallet/hooks/useWallet.effect';
 
 // Utils
 import { cn } from '@/utils/cn';
@@ -37,7 +37,7 @@ const TopUpScreen = () => {
     [PARAMS.FROM_CHECKOUT]?: string;
   }>();
 
-  const { mutate: topUp, isPending } = useTopUp();
+  const { mutate: topUp, isPending } = useTopUpEffect();
   const showError = useToastStore(state => state.showError);
 
   const [amount, setAmount] = useState<string>('');

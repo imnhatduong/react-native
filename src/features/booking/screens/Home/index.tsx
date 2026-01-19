@@ -19,7 +19,7 @@ import { NowPlayingSection } from '@/features/booking/components/NowPlayingSecti
 import { PromotionCard } from '@/features/booking/components/PromotionCard';
 
 // Hooks
-import { useMovieData } from '@/features/booking/hooks/useMovieData';
+import { useMovieDataEffect } from '@/features/booking/hooks/useMovieData.effect';
 
 // Types
 import { MovieStatus } from '@/features/booking/types/movie';
@@ -37,13 +37,13 @@ const HomeScreen = () => {
   const isAllCategory = activeGenre === FILTER_GENRE_TABS[0].id;
   const currentGenre = isAllCategory ? undefined : activeGenre;
 
-  // Simplified data fetching with custom hook
-  const nowPlaying = useMovieData({
+  // Simplified data fetching with Effect-based custom hook
+  const nowPlaying = useMovieDataEffect({
     status: MovieStatus.NOW_PLAYING,
     genre: currentGenre,
   });
 
-  const comingSoon = useMovieData({
+  const comingSoon = useMovieDataEffect({
     status: MovieStatus.COMING_SOON,
     genre: currentGenre,
   });

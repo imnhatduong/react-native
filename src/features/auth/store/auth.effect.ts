@@ -6,7 +6,6 @@
  * @see https://effect.website/docs/essentials/EffectGen
  */
 
-import { Effect } from 'effect';
 import { Session, User } from '@supabase/supabase-js';
 import { create } from 'zustand';
 
@@ -15,6 +14,12 @@ import { authServiceEffect } from '@/features/auth/services/auth.effect';
 
 // Store
 import { secureStorage } from '@/services/storage/secure';
+
+// Runtime
+import { runEffect } from '@/effect/providers/runtime';
+
+// Metrics
+import { AppMetrics } from '@/effect/telemetry/metrics';
 
 interface AuthState {
   user: User | null;
@@ -55,12 +60,17 @@ export const useAuthStore = create<AuthState>(set => ({
   /**
    * Initialize auth state from storage
    *
-   * Uses Effect for type-safe error handling
+   * Uses Effect for type-safe error handling with Dev Tools integration
    */
   initialize: async () => {
     try {
       set({ isLoading: true });
-      const session = await Effect.runPromise(authServiceEffect.getSession());
+      const session = await runEffect(
+        authServiceEffect.getSession(),
+        'auth_initialize',
+        AppMetrics.authSignInCount,
+        AppMetrics.authSignInFailed,
+      );
 
       if (session) {
         set({
@@ -79,11 +89,16 @@ export const useAuthStore = create<AuthState>(set => ({
   /**
    * Sign out user
    *
-   * Uses Effect for type-safe error handling
+   * Uses Effect for type-safe error handling with Dev Tools integration
    */
   signOut: async () => {
     try {
-      await Effect.runPromise(authServiceEffect.signOut());
+      await runEffect(
+        authServiceEffect.signOut(),
+        'auth_sign_out',
+        AppMetrics.authSignOutCount,
+        AppMetrics.authSignOutCount,
+      );
       await secureStorage.clear();
       set({
         user: null,

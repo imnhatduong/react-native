@@ -7,7 +7,6 @@
  */
 
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Effect } from 'effect';
 
 // Constants
 import { API_CONFIG, ERROR_MESSAGES, MESSAGES } from '@/constants';
@@ -18,10 +17,19 @@ import { authServiceEffect } from '@/features/auth/services/auth.effect';
 // Store
 import { useAuthStore } from '@/features/auth/store/auth.effect';
 
+// Effect
+import { Effect } from 'effect';
+
 // Types
 import { AuthError } from '@/effect';
 import { ChangePasswordData } from '@/features/auth/types/auth';
 import { useToastAlert } from './useToast';
+
+// Runtime
+import { runEffect } from '@/effect/providers/runtime';
+
+// Metrics
+import { AppMetrics } from '@/effect/telemetry/metrics';
 
 /**
  * Get session (Effect version)
@@ -41,7 +49,13 @@ import { useToastAlert } from './useToast';
 export const useSessionEffect = () => {
   return useQuery({
     queryKey: ['session'],
-    queryFn: () => Effect.runPromise(authServiceEffect.getSession()),
+    queryFn: () =>
+      runEffect(
+        authServiceEffect.getSession(),
+        'auth_get_session',
+        AppMetrics.authSignInCount,
+        AppMetrics.authSignInFailed,
+      ),
     staleTime: API_CONFIG.QUERY_STALE_TIME,
   });
 };
@@ -56,7 +70,7 @@ export const useSessionEffect = () => {
  *
  *   const handleRefresh = () => {
  *     refreshSession.mutate(undefined, {
- *       onSuccess: () => console.log('Session refreshed')
+ *       onSuccess: () => Effect.runPromise(Effect.log('Session refreshed'))
  *     })
  *   }
  *
@@ -66,7 +80,13 @@ export const useSessionEffect = () => {
  */
 export const useRefreshSessionEffect = () => {
   return useMutation({
-    mutationFn: () => Effect.runPromise(authServiceEffect.refreshSession()),
+    mutationFn: () =>
+      runEffect(
+        authServiceEffect.refreshSession(),
+        'auth_refresh_session',
+        AppMetrics.authSignInCount,
+        AppMetrics.authSignInFailed,
+      ),
   });
 };
 
@@ -82,7 +102,7 @@ export const useRefreshSessionEffect = () => {
  *
  *   const handleSubmit = (email: string) => {
  *     resetPassword.mutate(email, {
- *       onSuccess: () => console.log('Reset email sent')
+ *       onSuccess: () => Effect.runPromise(Effect.log('Reset email sent'))
  *     })
  *   }
  *
@@ -95,7 +115,12 @@ export const useResetPasswordEffect = () => {
 
   return useMutation({
     mutationFn: (email: string) =>
-      Effect.runPromise(authServiceEffect.resetPassword(email)),
+      runEffect(
+        authServiceEffect.resetPassword(email),
+        'auth_reset_password',
+        AppMetrics.authSignInCount,
+        AppMetrics.authSignInFailed,
+      ),
 
     onSuccess: () => {
       toast.success('Password reset email sent');
@@ -124,7 +149,7 @@ export const useResetPasswordEffect = () => {
  *
  *   const handleSubmit = (data: ChangePasswordData) => {
  *     changePassword.mutate(data, {
- *       onSuccess: () => console.log('Password updated')
+ *       onSuccess: () => Effect.runPromise(Effect.log('Password updated'))
  *     })
  *   }
  *
@@ -139,12 +164,15 @@ export const useChangePasswordEffect = () => {
 
   return useMutation({
     mutationFn: (data: ChangePasswordData) => {
-      return Effect.runPromise(
+      return runEffect(
         authServiceEffect.changePassword(
           user?.email,
           data.currentPassword,
           data.newPassword,
         ),
+        'auth_change_password',
+        AppMetrics.authSignInCount,
+        AppMetrics.authSignInFailed,
       );
     },
     onSuccess: () => {

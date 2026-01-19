@@ -15,7 +15,7 @@ import { capitalize } from '@/utils/convert';
 import { formatDate, formatIDR, formatTime } from '@/utils/formats';
 
 // Hooks
-import { useTicket } from '@/features/ticket/hooks/useTickets';
+import { useTicketEffect } from '@/features/ticket/hooks/useTickets.effect';
 
 // Types
 import { TicketStatus } from '@/features/booking/types/booking';
@@ -40,7 +40,7 @@ const TicketDetailScreen = () => {
     isLoading,
     isError,
     refetch: refetchTicket,
-  } = useTicket(id);
+  } = useTicketEffect(id);
 
   const ticketDetail = useMemo(() => {
     if (!ticket?.booking) return null;

@@ -6,17 +6,16 @@
  * @see https://effect.website/docs/essentials/EffectGen
  */
 
-import { Effect, pipe, Schedule } from "effect";
-import * as FileSystem from "expo-file-system/legacy";
-import { CameraType } from "expo-camera";
-import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
-import * as ImagePicker from "expo-image-picker";
+import { Effect, pipe, Schedule } from 'effect';
+import * as FileSystem from 'expo-file-system/legacy';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import * as ImagePicker from 'expo-image-picker';
 
 // Error types
-import { CameraError } from "@/effect/errors/camera";
+import { CameraError } from '@/effect/errors/camera';
 
 // Schedules
-import { cappedExponentialSchedule } from "@/effect/utils/schedule";
+import { cappedExponentialSchedule } from '@/effect/utils/schedule';
 
 /**
  * CameraServiceEffect - Effect-based camera service with type-safe errors
@@ -41,20 +40,16 @@ export class CameraServiceEffect {
    * ```
    */
   static requestCameraPermission(): Effect.Effect<boolean, CameraError> {
-    return Effect.gen(function* () {
-      const result = yield* Effect.tryPromise({
-        try: async () => {
-          const { status } = await ImagePicker.requestCameraPermissionsAsync();
-          return status === "granted";
-        },
-        catch: (error) =>
-          CameraError.permissionDenied(
-            "Failed to request camera permission",
-            error,
-          ),
-      });
-
-      return result;
+    return Effect.tryPromise({
+      try: async () => {
+        const { status } = await ImagePicker.requestCameraPermissionsAsync();
+        return status === 'granted';
+      },
+      catch: error =>
+        CameraError.permissionDenied(
+          'Failed to request camera permission',
+          error,
+        ),
     });
   }
 
@@ -75,21 +70,17 @@ export class CameraServiceEffect {
    * ```
    */
   static requestGalleryPermission(): Effect.Effect<boolean, CameraError> {
-    return Effect.gen(function* () {
-      const result = yield* Effect.tryPromise({
-        try: async () => {
-          const { status } =
-            await ImagePicker.requestMediaLibraryPermissionsAsync();
-          return status === "granted";
-        },
-        catch: (error) =>
-          CameraError.galleryPermissionDenied(
-            "Failed to request gallery permission",
-            error,
-          ),
-      });
-
-      return result;
+    return Effect.tryPromise({
+      try: async () => {
+        const { status } =
+          await ImagePicker.requestMediaLibraryPermissionsAsync();
+        return status === 'granted';
+      },
+      catch: error =>
+        CameraError.galleryPermissionDenied(
+          'Failed to request gallery permission',
+          error,
+        ),
     });
   }
 
@@ -108,7 +99,7 @@ export class CameraServiceEffect {
     return pipe(
       CameraServiceEffect.requestCameraPermission(),
       Effect.retry(cappedExponentialSchedule),
-      Effect.timeout("10 seconds"),
+      Effect.timeout('10 seconds'),
     ) as Effect.Effect<boolean, CameraError>;
   }
 
@@ -149,14 +140,14 @@ export class CameraServiceEffect {
       const result = yield* Effect.tryPromise({
         try: () =>
           ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ["images"],
+            mediaTypes: ['images'],
             allowsEditing: options.allowsEditing ?? true,
             aspect: options.aspect ?? [1, 1],
             quality: options.quality ?? 1,
           }),
-        catch: (error) =>
+        catch: error =>
           CameraError.galleryAccessFailed(
-            "Failed to launch image library",
+            'Failed to launch image library',
             error,
           ),
       });
@@ -164,14 +155,14 @@ export class CameraServiceEffect {
       // User cancelled
       if (result.canceled) {
         return yield* Effect.fail(
-          CameraError.galleryAccessFailed("User cancelled image selection"),
+          CameraError.galleryAccessFailed('User cancelled image selection'),
         );
       }
 
       // No assets returned
       if (!result.assets || result.assets.length === 0) {
         return yield* Effect.fail(
-          CameraError.galleryAccessFailed("No image selected"),
+          CameraError.galleryAccessFailed('No image selected'),
         );
       }
 
@@ -206,26 +197,22 @@ export class CameraServiceEffect {
     maxSize: number = 800,
     quality: number = 0.7,
   ): Effect.Effect<string, CameraError> {
-    return Effect.gen(function* () {
-      const compressed = yield* Effect.tryPromise({
-        try: async () => {
-          const context = ImageManipulator.manipulate(uri);
-          context.resize({ width: maxSize });
-          const renderedImage = await context.renderAsync();
-          const result = await renderedImage.saveAsync({
-            compress: quality,
-            format: SaveFormat.JPEG,
-          });
-          return result.uri;
-        },
-        catch: (error) =>
-          CameraError.imageCompressionFailed(
-            `Failed to compress image: ${uri}`,
-            error,
-          ),
-      });
-
-      return compressed;
+    return Effect.tryPromise({
+      try: async () => {
+        const context = ImageManipulator.manipulate(uri);
+        context.resize({ width: maxSize });
+        const renderedImage = await context.renderAsync();
+        const result = await renderedImage.saveAsync({
+          compress: quality,
+          format: SaveFormat.JPEG,
+        });
+        return result.uri;
+      },
+      catch: error =>
+        CameraError.imageCompressionFailed(
+          `Failed to compress image: ${uri}`,
+          error,
+        ),
     });
   }
 
@@ -245,7 +232,7 @@ export class CameraServiceEffect {
     return pipe(
       CameraServiceEffect.compressImage(uri, maxSize, quality),
       Effect.retry(Schedule.once),
-      Effect.timeout("30 seconds"),
+      Effect.timeout('30 seconds'),
     ) as Effect.Effect<string, CameraError>;
   }
 
@@ -271,7 +258,7 @@ export class CameraServiceEffect {
     return Effect.gen(function* () {
       const fileInfo = yield* Effect.tryPromise({
         try: () => FileSystem.getInfoAsync(uri),
-        catch: (error) =>
+        catch: error =>
           CameraError.imageInvalidFormat(
             `Failed to read file info: ${uri}`,
             error,

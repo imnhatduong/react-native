@@ -18,8 +18,8 @@ import {
 } from '@/constants';
 
 // Hooks
-import { useTicketExpiration } from '@/features/ticket/hooks/useTicketExpiration';
-import { useTicketsInfinite } from '@/features/ticket/hooks/useTickets';
+import { useTicketExpirationEffect } from '@/features/ticket/hooks/useTicketExpiration.effect';
+import { useTicketsInfiniteEffect } from '@/features/ticket/hooks/useTickets.effect';
 
 // Types
 import { Ticket, TicketStatus } from '@/features/booking/types/booking';
@@ -36,8 +36,8 @@ const StyledSafeAreaView = withUniwind(SafeAreaView);
 const MyTicketScreen = () => {
   const [activeTab, setActiveTab] = useState(TICKET_TABS[0].id);
 
-  // Hooks for ticket expiration
-  const { checkExpiredTickets } = useTicketExpiration();
+  // Hooks for ticket expiration using Effect-TS
+  const { checkExpiredTickets } = useTicketExpirationEffect();
 
   const {
     data,
@@ -49,7 +49,7 @@ const MyTicketScreen = () => {
     fetchNextPage,
     refetch,
     isRefetching,
-  } = useTicketsInfinite();
+  } = useTicketsInfiniteEffect();
 
   // Check for expired tickets when screen focuses
   useFocusEffect(

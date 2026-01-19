@@ -33,6 +33,7 @@ import { usePushNotifications } from '@/hooks/usePushNotifications';
 // Components
 import { Loading } from '@/components/Loading';
 import { Toast } from '@/components/Toast';
+import { EffectDevTools } from '@/components/EffectDevTools';
 
 // Error Boundary
 export { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -161,6 +162,7 @@ const RootLayout = () => {
         <StatusBar style={theme === 'light' ? 'dark' : 'light'} />
         <Toast />
         <Loading />
+        <EffectDevTools />
       </QueryClientProvider>
     </Fragment>
   );

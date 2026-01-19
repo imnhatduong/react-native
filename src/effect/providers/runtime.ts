@@ -1,32 +1,95 @@
 /**
  * Effect Runtime Configuration
  *
- * This file sets up the runtime for running Effect programs in React Native.
+ * This file sets up the runtime for running Effect programs in React Native
+ * with built-in tracing and metrics support.
  *
  * @see https://effect.website/docs/runtime/
  */
 
-import { Effect } from 'effect';
+import { Effect, Layer } from 'effect';
+
+// Tracing and metrics
+import { withMetrics } from '@/effect/telemetry/metrics';
+import { enableGlobalTracing, withTracing } from '@/effect/telemetry/tracing';
+
+// Dev Tools
+import {
+  DevToolsLive,
+  enableGlobalDevTools,
+} from '@/effect/providers/devtools';
 
 /**
- * Run an Effect program and return a Promise
+ * Development mode flag
+ */
+const isDevelopment = __DEV__;
+
+/**
+ * Enable global tracing and Dev Tools in development
+ */
+if (isDevelopment) {
+  enableGlobalTracing();
+  enableGlobalDevTools();
+}
+
+/**
+ * Dev Tools Layer (for manual providing)
  *
- * This is a convenience wrapper for use in React components
+ * @example
+ * ```ts
+ * import { DevToolsLive } from "@/effect/providers/runtime"
+ *
+ * Effect.runPromise(
+ *   Effect.provide(program, DevToolsLive)
+ * )
+ * ```
+ */
+export { DevToolsLive };
+
+/**
+ * Run an Effect program with tracing, metrics, and Dev Tools enabled
+ *
+ * This is the recommended way to run Effect programs in React Native
  *
  * @example
  * ```ts
  * import { runEffect } from "@/effect/providers/runtime"
  *
  * const handleSubmit = async () => {
- *   const result = await runEffect(authService.signIn(data))
+ *   const result = await runEffect(
+ *     authService.signIn(data),
+ *     'auth_sign_in',
+ *     AppMetrics.authSignInCount,
+ *     AppMetrics.authSignInFailed
+ *   )
  *   // Handle result
  * }
  * ```
  */
 export const runEffect = <E, A>(
   effect: Effect.Effect<A, E, never>,
+  name?: string,
+  successMetric?: string,
+  failureMetric?: string,
 ): Promise<A> => {
-  return Effect.runPromise(effect);
+  let program = effect;
+
+  // Add Dev Tools layer in development
+  if (isDevelopment) {
+    program = Effect.provide(program, DevToolsLive);
+  }
+
+  // Add tracing if in development or name provided
+  if (isDevelopment || name) {
+    program = withTracing(program);
+  }
+
+  // Add metrics if provided
+  if (name && successMetric && failureMetric) {
+    program = withMetrics(name, successMetric, failureMetric, program);
+  }
+
+  return Effect.runPromise(program);
 };
 
 /**
@@ -36,4 +99,29 @@ export const runEffect = <E, A>(
  */
 export const runSync = <E, A>(effect: Effect.Effect<A, E, never>): A => {
   return Effect.runSync(effect);
+};
+
+/**
+ * Run an Effect program with a custom layer
+ *
+ * Useful for testing with mock dependencies
+ *
+ * @example
+ * ```ts
+ * import { runEffectWithLayer } from "@/effect/providers/runtime"
+ *
+ * const program = runEffectWithLayer(
+ *   myService.operation(),
+ *   TestLayer
+ * )
+ * ```
+ */
+export const runEffectWithLayer = <E, A, R>(
+  effect: Effect.Effect<A, E, R>,
+  layer: Layer.Layer<R>,
+): Promise<A> => {
+  // Merge Dev Tools layer with the custom layer
+  const finalLayer = isDevelopment ? Layer.merge(layer, DevToolsLive) : layer;
+
+  return Effect.runPromise(Effect.provide(effect, finalLayer));
 };

@@ -18,9 +18,9 @@ import { ROUTES, Size, TABS_FOOTER_HEIGHT } from '@/constants';
 // Hooks
 import { useProfileEffect } from '@/features/setting/hooks/useProfile.effect';
 import {
-  useTransactionsInfinite,
-  useWallet,
-} from '@/features/wallet/hooks/useWallet';
+  useTransactionsInfiniteEffect,
+  useWalletEffect,
+} from '@/features/wallet/hooks/useWallet.effect';
 
 // Types
 import { WalletTransaction } from '@/features/wallet/types/wallet';
@@ -47,7 +47,7 @@ const MyWalletScreen = () => {
     isLoading: isLoadingWallet,
     isError: isWalletError,
     refetch: refetchWallet,
-  } = useWallet();
+  } = useWalletEffect();
 
   // Fetch user profile for card name
   const { data: profile, isLoading: isLoadingProfile } = useProfileEffect();
@@ -62,7 +62,7 @@ const MyWalletScreen = () => {
     fetchNextPage,
     refetch: refetchTransactions,
     isRefetching,
-  } = useTransactionsInfinite();
+  } = useTransactionsInfiniteEffect();
 
   // Flatten paginated data
   const allTransactions = useMemo(() => {

@@ -1,5 +1,4 @@
 import { valibotResolver } from '@hookform/resolvers/valibot';
-import { Effect } from 'effect';
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -26,6 +25,12 @@ import { useToastAlert } from '@/hooks/useToast';
 // Services
 import { authServiceEffect } from '@/features/auth/services/auth.effect';
 import { supabase } from '@/services/supabase/client';
+
+// Runtime
+import { runEffect } from '@/effect/providers/runtime';
+
+// Metrics
+import { AppMetrics } from '@/effect/telemetry/metrics';
 
 export const ResetPasswordForm = () => {
   const params = useLocalSearchParams<{
@@ -82,8 +87,11 @@ export const ResetPasswordForm = () => {
 
       try {
         // Update password
-        await Effect.runPromise(
+        await runEffect(
           authServiceEffect.updatePassword(data.newPassword),
+          'auth_update_password',
+          AppMetrics.authChangePasswordCount,
+          AppMetrics.authChangePasswordFailed,
         );
 
         toast.alert(

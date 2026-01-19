@@ -10,3 +10,6 @@ export { BookingError } from './booking';
 export { CameraError } from './camera';
 export { SettingError } from './setting';
 export { TicketError } from './ticket';
+export { MovieError } from './movie';
+export { CinemaError } from './cinema';
+export { NotificationError } from './notification';
