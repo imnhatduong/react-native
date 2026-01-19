@@ -1,7 +1,8 @@
 /**
  * Effect-based Auth Service
  *
- * This service uses Effect-TS for type-safe error handling, retry, and timeout.
+ * This service uses Effect-TS for type-safe error handling, retry, timeout,
+ * and includes tracing and metrics for observability.
  *
  * @see https://effect.website/docs/essentials/EffectGen
  */
@@ -24,6 +25,11 @@ import { ROUTES } from '@/constants';
 
 // Schedules
 import { retrySchedule } from '@/effect/utils/schedule';
+
+// Tracing and metrics
+import { traceExecutionTime } from '@/effect/telemetry/tracing';
+import { withMetrics, AppMetrics } from '@/effect/telemetry/metrics';
+import { withDevTools } from '@/effect/providers/devtools';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -51,36 +57,44 @@ export class AuthServiceEffect {
    * ```
    */
   static signUp(data: SignUpData) {
-    return Effect.tryPromise({
-      try: async () => {
-        const { data: authData, error } = await supabase.auth.signUp({
-          email: data.email,
-          password: data.password,
-          options: {
-            data: {
-              full_name: data.fullName ? data.fullName : undefined,
-            },
+    return withMetrics(
+      'auth_sign_up',
+      AppMetrics.authSignUpCount,
+      AppMetrics.authSignUpFailed,
+      traceExecutionTime(
+        'Sign Up',
+        Effect.tryPromise({
+          try: async () => {
+            const { data: authData, error } = await supabase.auth.signUp({
+              email: data.email,
+              password: data.password,
+              options: {
+                data: {
+                  full_name: data.fullName ? data.fullName : undefined,
+                },
+              },
+            });
+
+            if (error) {
+              // Map Supabase errors to AuthError
+              if (error.message.includes('already registered')) {
+                throw AuthError.emailAlreadyExists(data.email);
+              }
+              if (error.message.includes('weak')) {
+                throw AuthError.weakPassword(error.message);
+              }
+              throw AuthError.signUpFailed(error.message, error);
+            }
+
+            return authData;
           },
-        });
-
-        if (error) {
-          // Map Supabase errors to AuthError
-          if (error.message.includes('already registered')) {
-            throw AuthError.emailAlreadyExists(data.email);
-          }
-          if (error.message.includes('weak')) {
-            throw AuthError.weakPassword(error.message);
-          }
-          throw AuthError.signUpFailed(error.message, error);
-        }
-
-        return authData;
-      },
-      catch: error =>
-        error instanceof AuthError
-          ? error
-          : AuthError.signUpFailed('Failed to sign up', error),
-    });
+          catch: error =>
+            error instanceof AuthError
+              ? error
+              : AuthError.signUpFailed('Failed to sign up', error),
+        }),
+      ),
+    );
   }
 
   /**
@@ -100,31 +114,39 @@ export class AuthServiceEffect {
    * ```
    */
   static signIn(data: SignInData) {
-    return Effect.tryPromise({
-      try: async () => {
-        const { data: authData, error } =
-          await supabase.auth.signInWithPassword({
-            email: data.email,
-            password: data.password,
-          });
+    return withMetrics(
+      'auth_sign_in',
+      AppMetrics.authSignInCount,
+      AppMetrics.authSignInFailed,
+      traceExecutionTime(
+        'Sign In',
+        Effect.tryPromise({
+          try: async () => {
+            const { data: authData, error } =
+              await supabase.auth.signInWithPassword({
+                email: data.email,
+                password: data.password,
+              });
 
-        if (error) {
-          if (error.message.includes('Invalid login credentials')) {
-            throw AuthError.invalidCredentials();
-          }
-          if (error.message.includes('Email not confirmed')) {
-            throw AuthError.emailNotConfirmed();
-          }
-          throw AuthError.signInFailed(error.message, error);
-        }
+            if (error) {
+              if (error.message.includes('Invalid login credentials')) {
+                throw AuthError.invalidCredentials();
+              }
+              if (error.message.includes('Email not confirmed')) {
+                throw AuthError.emailNotConfirmed();
+              }
+              throw AuthError.signInFailed(error.message, error);
+            }
 
-        return authData;
-      },
-      catch: error =>
-        error instanceof AuthError
-          ? error
-          : AuthError.signInFailed('Failed to sign in', error),
-    });
+            return authData;
+          },
+          catch: error =>
+            error instanceof AuthError
+              ? error
+              : AuthError.signInFailed('Failed to sign in', error),
+        }),
+      ),
+    );
   }
 
   /**
@@ -211,75 +233,83 @@ export class AuthServiceEffect {
    * ```
    */
   static signInWithGoogle() {
-    return Effect.gen(function* () {
-      const redirectUrl = yield* Effect.sync(() =>
-        makeRedirectUri({
-          scheme: 'movieticketbooking',
-        }),
-      );
-
-      const { data, error } = yield* Effect.tryPromise({
-        try: () =>
-          supabase.auth.signInWithOAuth({
-            provider: 'google',
-            options: {
-              redirectTo: redirectUrl,
-              skipBrowserRedirect: true,
-            },
-          }),
-        catch: error => AuthError.oauthFailed('Google', error),
-      });
-
-      if (error) {
-        return yield* Effect.fail(AuthError.oauthFailed('Google', error));
-      }
-
-      const result = yield* Effect.tryPromise({
-        try: () => WebBrowser.openAuthSessionAsync(data.url, redirectUrl),
-        catch: error => AuthError.oauthFailed('Google', error),
-      });
-
-      if (result.type === 'success') {
-        const { url } = result;
-
-        // Check for errors in callback URL
-        const oauthError = AuthServiceEffect.getOAuthError(url);
-        if (oauthError) {
-          return yield* Effect.fail(AuthError.oauthCallbackError(oauthError));
-        }
-
-        // Parse tokens from URL
-        const tokens = AuthServiceEffect.parseOAuthCallbackUrl(url);
-        if (!tokens) {
-          return yield* Effect.fail(
-            AuthError.oauthParseError('Failed to parse authentication tokens'),
+    return withMetrics(
+      'auth_oauth_google',
+      AppMetrics.authSignInCount,
+      AppMetrics.authSignInFailed,
+      traceExecutionTime(
+        'Sign In with Google',
+        Effect.gen(function* () {
+          const redirectUrl = yield* Effect.sync(() =>
+            makeRedirectUri({
+              scheme: 'movieticketbooking',
+            }),
           );
-        }
 
-        // Set session with the tokens
-        const { data: sessionData, error: sessionError } =
-          yield* Effect.tryPromise({
+          const { data, error } = yield* Effect.tryPromise({
             try: () =>
-              supabase.auth.setSession({
-                access_token: tokens.access_token,
-                refresh_token: tokens.refresh_token,
+              supabase.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                  redirectTo: redirectUrl,
+                  skipBrowserRedirect: true,
+                },
               }),
             catch: error => AuthError.oauthFailed('Google', error),
           });
 
-        if (sessionError) {
-          return yield* Effect.fail(
-            AuthError.oauthFailed('Google', sessionError),
-          );
-        }
+          if (error) {
+            return yield* Effect.fail(AuthError.oauthFailed('Google', error));
+          }
 
-        return sessionData;
-      } else if (result.type === 'cancel') {
-        return yield* Effect.fail(AuthError.oauthCancelled('Google'));
-      } else {
-        return yield* Effect.fail(AuthError.oauthFailed('Google'));
-      }
-    }) as Effect.Effect<any, AuthError>;
+          const result = yield* Effect.tryPromise({
+            try: () => WebBrowser.openAuthSessionAsync(data.url, redirectUrl),
+            catch: error => AuthError.oauthFailed('Google', error),
+          });
+
+          if (result.type === 'success') {
+            const { url } = result;
+
+            // Check for errors in callback URL
+            const oauthError = AuthServiceEffect.getOAuthError(url);
+            if (oauthError) {
+              return yield* Effect.fail(AuthError.oauthCallbackError(oauthError));
+            }
+
+            // Parse tokens from URL
+            const tokens = AuthServiceEffect.parseOAuthCallbackUrl(url);
+            if (!tokens) {
+              return yield* Effect.fail(
+                AuthError.oauthParseError('Failed to parse authentication tokens'),
+              );
+            }
+
+            // Set session with the tokens
+            const { data: sessionData, error: sessionError } =
+              yield* Effect.tryPromise({
+                try: () =>
+                  supabase.auth.setSession({
+                    access_token: tokens.access_token,
+                    refresh_token: tokens.refresh_token,
+                  }),
+                catch: error => AuthError.oauthFailed('Google', error),
+              });
+
+            if (sessionError) {
+              return yield* Effect.fail(
+                AuthError.oauthFailed('Google', sessionError),
+              );
+            }
+
+            return sessionData;
+          } else if (result.type === 'cancel') {
+            return yield* Effect.fail(AuthError.oauthCancelled('Google'));
+          } else {
+            return yield* Effect.fail(AuthError.oauthFailed('Google'));
+          }
+        }),
+      ),
+    ) as Effect.Effect<any, AuthError>;
   }
 
   /**
@@ -288,75 +318,83 @@ export class AuthServiceEffect {
    * @returns Effect<User, AuthError, never>
    */
   static signInWithFacebook() {
-    return Effect.gen(function* () {
-      const redirectUrl = yield* Effect.sync(() =>
-        makeRedirectUri({
-          scheme: 'movieticketbooking',
-        }),
-      );
-
-      const { data, error } = yield* Effect.tryPromise({
-        try: () =>
-          supabase.auth.signInWithOAuth({
-            provider: 'facebook',
-            options: {
-              redirectTo: redirectUrl,
-              skipBrowserRedirect: true,
-            },
-          }),
-        catch: error => AuthError.oauthFailed('Facebook', error),
-      });
-
-      if (error) {
-        return yield* Effect.fail(AuthError.oauthFailed('Facebook', error));
-      }
-
-      const result = yield* Effect.tryPromise({
-        try: () => WebBrowser.openAuthSessionAsync(data.url, redirectUrl),
-        catch: error => AuthError.oauthFailed('Facebook', error),
-      });
-
-      if (result.type === 'success') {
-        const { url } = result;
-
-        // Check for errors in callback URL
-        const oauthError = AuthServiceEffect.getOAuthError(url);
-        if (oauthError) {
-          return yield* Effect.fail(AuthError.oauthCallbackError(oauthError));
-        }
-
-        // Parse tokens from URL
-        const tokens = AuthServiceEffect.parseOAuthCallbackUrl(url);
-        if (!tokens) {
-          return yield* Effect.fail(
-            AuthError.oauthParseError('Failed to parse authentication tokens'),
+    return withMetrics(
+      'auth_oauth_facebook',
+      AppMetrics.authSignInCount,
+      AppMetrics.authSignInFailed,
+      traceExecutionTime(
+        'Sign In with Facebook',
+        Effect.gen(function* () {
+          const redirectUrl = yield* Effect.sync(() =>
+            makeRedirectUri({
+              scheme: 'movieticketbooking',
+            }),
           );
-        }
 
-        // Set session with the tokens
-        const { data: sessionData, error: sessionError } =
-          yield* Effect.tryPromise({
+          const { data, error } = yield* Effect.tryPromise({
             try: () =>
-              supabase.auth.setSession({
-                access_token: tokens.access_token,
-                refresh_token: tokens.refresh_token,
+              supabase.auth.signInWithOAuth({
+                provider: 'facebook',
+                options: {
+                  redirectTo: redirectUrl,
+                  skipBrowserRedirect: true,
+                },
               }),
             catch: error => AuthError.oauthFailed('Facebook', error),
           });
 
-        if (sessionError) {
-          return yield* Effect.fail(
-            AuthError.oauthFailed('Facebook', sessionError),
-          );
-        }
+          if (error) {
+            return yield* Effect.fail(AuthError.oauthFailed('Facebook', error));
+          }
 
-        return sessionData;
-      } else if (result.type === 'cancel') {
-        return yield* Effect.fail(AuthError.oauthCancelled('Facebook'));
-      } else {
-        return yield* Effect.fail(AuthError.oauthFailed('Facebook'));
-      }
-    }) as Effect.Effect<any, AuthError>;
+          const result = yield* Effect.tryPromise({
+            try: () => WebBrowser.openAuthSessionAsync(data.url, redirectUrl),
+            catch: error => AuthError.oauthFailed('Facebook', error),
+          });
+
+          if (result.type === 'success') {
+            const { url } = result;
+
+            // Check for errors in callback URL
+            const oauthError = AuthServiceEffect.getOAuthError(url);
+            if (oauthError) {
+              return yield* Effect.fail(AuthError.oauthCallbackError(oauthError));
+            }
+
+            // Parse tokens from URL
+            const tokens = AuthServiceEffect.parseOAuthCallbackUrl(url);
+            if (!tokens) {
+              return yield* Effect.fail(
+                AuthError.oauthParseError('Failed to parse authentication tokens'),
+              );
+            }
+
+            // Set session with the tokens
+            const { data: sessionData, error: sessionError } =
+              yield* Effect.tryPromise({
+                try: () =>
+                  supabase.auth.setSession({
+                    access_token: tokens.access_token,
+                    refresh_token: tokens.refresh_token,
+                  }),
+                catch: error => AuthError.oauthFailed('Facebook', error),
+              });
+
+            if (sessionError) {
+              return yield* Effect.fail(
+                AuthError.oauthFailed('Facebook', sessionError),
+              );
+            }
+
+            return sessionData;
+          } else if (result.type === 'cancel') {
+            return yield* Effect.fail(AuthError.oauthCancelled('Facebook'));
+          } else {
+            return yield* Effect.fail(AuthError.oauthFailed('Facebook'));
+          }
+        }),
+      ),
+    ) as Effect.Effect<any, AuthError>;
   }
 
   /**
@@ -372,13 +410,21 @@ export class AuthServiceEffect {
    * ```
    */
   static signOut() {
-    return Effect.tryPromise({
-      try: async () => {
-        const { error } = await supabase.auth.signOut();
-        if (error) throw error;
-      },
-      catch: error => AuthError.signOutFailed('Failed to sign out', error),
-    });
+    return withMetrics(
+      'auth_sign_out',
+      AppMetrics.authSignOutCount,
+      AppMetrics.authSignOutCount, // Use same counter for simplicity
+      traceExecutionTime(
+        'Sign Out',
+        Effect.tryPromise({
+          try: async () => {
+            const { error } = await supabase.auth.signOut();
+            if (error) throw error;
+          },
+          catch: error => AuthError.signOutFailed('Failed to sign out', error),
+        }),
+      ),
+    );
   }
 
   /**
@@ -573,7 +619,13 @@ export class AuthServiceEffect {
    * ```
    */
   static onAuthStateChange(callback: (event: string, session: any) => void) {
-    return supabase.auth.onAuthStateChange(callback);
+    return supabase.auth.onAuthStateChange((event, session) => {
+      // Log with Effect for debugging
+      Effect.runPromise(
+        Effect.log('Auth state changed', { event, hasSession: !!session }),
+      );
+      callback(event, session);
+    });
   }
 }
 

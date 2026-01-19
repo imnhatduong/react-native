@@ -36,7 +36,7 @@ import {
 } from '@/constants';
 
 // Hooks
-import { useMovie } from '@/features/booking/hooks/useMovies';
+import { useMovieEffect } from '@/features/booking/hooks/useMovies.effect';
 
 // Stores
 import { useBookingStore } from '@/features/booking/store/booking';
@@ -86,7 +86,7 @@ const MovieScreen = () => {
     data: movie,
     isLoading: isMovieLoading,
     refetch: refetchMovie,
-  } = useMovie(id);
+  } = useMovieEffect(id);
 
   const setSelectedMovie = useMovieStore(state => state.setSelectedMovie);
 

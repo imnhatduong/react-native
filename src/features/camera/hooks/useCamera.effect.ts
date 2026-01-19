@@ -33,7 +33,7 @@ import { useMutation } from "@tanstack/react-query";
  *   const handlePick = () => {
  *     pickImage.mutate(undefined, {
  *       onSuccess: (uri) => {
- *         console.log('Image picked:', uri)
+ *         Effect.runPromise(Effect.log('Image picked', { uri }))
  *         // uri is a local file path, not uploaded yet
  *       }
  *     })
@@ -66,7 +66,7 @@ export const usePickImageFromGallery = () => {
  *       { uri, maxSize: 800, quality: 0.7 },
  *       {
  *         onSuccess: (compressedUri) => {
- *           console.log('Image compressed:', compressedUri)
+ *           Effect.runPromise(Effect.log('Image compressed', { compressedUri }))
  *           // Now you can upload compressedUri to server
  *         }
  *       }
@@ -108,9 +108,9 @@ export const useCompressImage = () => {
  *     requestPermission.mutate(undefined, {
  *       onSuccess: (granted) => {
  *         if (granted) {
- *           console.log('Permission granted')
+ *           Effect.runPromise(Effect.log('Permission granted'))
  *         } else {
- *           console.log('Permission denied')
+ *           Effect.runPromise(Effect.log('Permission denied'))
  *         }
  *       }
  *     })
@@ -141,7 +141,7 @@ export const useRequestCameraPermission = () => {
  *     requestPermission.mutate(undefined, {
  *       onSuccess: (granted) => {
  *         if (granted) {
- *           console.log('Gallery permission granted')
+ *           Effect.runPromise(Effect.log('Gallery permission granted'))
  *         }
  *       }
  *     })

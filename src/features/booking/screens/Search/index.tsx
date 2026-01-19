@@ -20,7 +20,7 @@ import {
 } from '@/constants';
 
 // Hooks
-import { useSearchMoviesInfinite } from '@/features/booking/hooks/useMovies';
+import { useSearchMoviesInfiniteEffect } from '@/features/booking/hooks/useMovies.effect';
 import { useDebounce } from '@/hooks/useDebounce';
 
 // Types
@@ -54,7 +54,7 @@ const SearchScreen = () => {
     isRefetching,
     isError,
     error,
-  } = useSearchMoviesInfinite({
+  } = useSearchMoviesInfiniteEffect({
     searchQuery: debouncedQuery,
   });
 

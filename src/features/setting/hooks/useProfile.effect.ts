@@ -112,8 +112,10 @@ export const useUpdateProfileEffect = () => {
         );
       }
 
-      // Log error (you could use a toast notification here)
-      console.error('Failed to update profile:', error);
+      // Log error with Effect
+      Effect.runPromise(
+        Effect.logError('Failed to update profile', { error }),
+      );
     },
 
     onSuccess: data => {

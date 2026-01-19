@@ -6,8 +6,6 @@
  * @see https://effect.website/docs/essentials/EffectGen
  */
 
-import { Effect } from 'effect';
-
 // Services
 import { authServiceEffect } from '@/features/auth/services/auth.effect';
 
@@ -26,6 +24,12 @@ import { ERROR_MESSAGES, MESSAGES } from '@/constants';
 // Hooks
 import { useToastAlert } from '@/hooks/useToast';
 
+// Runtime
+import { runEffect } from '@/effect/providers/runtime';
+
+// Metrics
+import { AppMetrics } from '@/effect/telemetry/metrics';
+
 // React Query
 import { useMutation } from '@tanstack/react-query';
 
@@ -40,10 +44,10 @@ import { useMutation } from '@tanstack/react-query';
  *   const handleSubmit = (data: SignInData) => {
  *     signIn.mutate(data, {
  *       onSuccess: (user) => {
- *         console.log('User signed in:', user)
+ *         Effect.runPromise(Effect.log('User signed in', { user }))
  *       },
  *       onError: (error) => {
- *         console.error('Sign in failed:', error.message)
+ *         Effect.runPromise(Effect.logError('Sign in failed', { error }))
  *       }
  *     })
  *   }
@@ -58,7 +62,12 @@ export const useSignInEffect = () => {
 
   return useMutation({
     mutationFn: (data: SignInData) =>
-      Effect.runPromise(authServiceEffect.signInWithResilience(data)),
+      runEffect(
+        authServiceEffect.signInWithResilience(data),
+        'auth_sign_in',
+        AppMetrics.authSignInCount,
+        AppMetrics.authSignInFailed,
+      ),
     onSuccess: (data: any) => {
       toast.success(MESSAGES.SIGNIN_SUCCESS);
       setSession(data.session);
@@ -84,7 +93,7 @@ export const useSignInEffect = () => {
  *   const handleGoogleSignIn = () => {
  *     signInWithGoogle.mutate(undefined, {
  *       onSuccess: (user) => {
- *         console.log('Signed in with Google:', user)
+ *         Effect.runPromise(Effect.log('Signed in with Google', { user }))
  *       }
  *     })
  *   }
@@ -98,7 +107,13 @@ export const useSignInWithGoogleEffect = () => {
   const toast = useToastAlert();
 
   return useMutation({
-    mutationFn: () => Effect.runPromise(authServiceEffect.signInWithGoogle()),
+    mutationFn: () =>
+      runEffect(
+        authServiceEffect.signInWithGoogle(),
+        'auth_oauth_google',
+        AppMetrics.authSignInCount,
+        AppMetrics.authSignInFailed,
+      ),
     onSuccess: (data: any) => {
       if (data?.session) {
         toast.success(MESSAGES.SIGNIN_SUCCESS);
@@ -126,7 +141,7 @@ export const useSignInWithGoogleEffect = () => {
  *   const handleFacebookSignIn = () => {
  *     signInWithFacebook.mutate(undefined, {
  *       onSuccess: (user) => {
- *         console.log('Signed in with Facebook:', user)
+ *         Effect.runPromise(Effect.log('Signed in with Facebook', { user }))
  *       }
  *     })
  *   }
@@ -140,7 +155,13 @@ export const useSignInWithFacebookEffect = () => {
   const toast = useToastAlert();
 
   return useMutation({
-    mutationFn: () => Effect.runPromise(authServiceEffect.signInWithFacebook()),
+    mutationFn: () =>
+      runEffect(
+        authServiceEffect.signInWithFacebook(),
+        'auth_oauth_facebook',
+        AppMetrics.authSignInCount,
+        AppMetrics.authSignInFailed,
+      ),
     onSuccess: (data: any) => {
       if (data?.session) {
         toast.success(MESSAGES.SIGNIN_SUCCESS);

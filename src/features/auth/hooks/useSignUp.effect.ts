@@ -6,8 +6,6 @@
  * @see https://effect.website/docs/essentials/EffectGen
  */
 
-import { Effect } from 'effect';
-
 // Services
 import { authServiceEffect } from '@/features/auth/services/auth.effect';
 
@@ -24,6 +22,12 @@ import { ERROR_MESSAGES, MESSAGES, ToastType } from '@/constants';
 // Hooks
 import { useToastAlert } from '@/hooks/useToast';
 
+// Runtime
+import { runEffect } from '@/effect/providers/runtime';
+
+// Metrics
+import { AppMetrics } from '@/effect/telemetry/metrics';
+
 // React Query
 import { useMutation } from '@tanstack/react-query';
 
@@ -38,10 +42,10 @@ import { useMutation } from '@tanstack/react-query';
  *   const handleSubmit = (data: SignUpData) => {
  *     signUp.mutate(data, {
  *       onSuccess: (user) => {
- *         console.log('User signed up:', user)
+ *         Effect.runPromise(Effect.log('User signed up', { user }))
  *       },
  *       onError: (error) => {
- *         console.error('Sign up failed:', error.message)
+ *         Effect.runPromise(Effect.logError('Sign up failed', { error }))
  *       }
  *     })
  *   }
@@ -55,7 +59,12 @@ export const useSignUpEffect = () => {
 
   return useMutation({
     mutationFn: (data: SignUpData) =>
-      Effect.runPromise(authServiceEffect.signUp(data)),
+      runEffect(
+        authServiceEffect.signUp(data),
+        'auth_sign_up',
+        AppMetrics.authSignUpCount,
+        AppMetrics.authSignUpFailed,
+      ),
     onSuccess: () => {
       toast.alert(
         MESSAGES.SIGNUP_SUCCESS,
