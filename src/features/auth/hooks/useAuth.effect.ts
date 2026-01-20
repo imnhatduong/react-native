@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 // Services
-import { authServiceEffect } from '@/features/auth/services/auth.effect';
+import { AuthServiceEffect } from '@/features/auth/services/auth.effect';
 
 // Stores
 import { useAuthStore } from '@/features/auth/store/auth.effect';
@@ -24,7 +24,7 @@ export const useAuth = () => {
 
     const {
       data: { subscription },
-    } = authServiceEffect.onAuthStateChange((_event, session) => {
+    } = AuthServiceEffect.onAuthStateChange((_event, session) => {
       if (!isSigningUp) {
         setSession(session);
         setLoading(false);

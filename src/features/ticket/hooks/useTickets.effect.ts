@@ -6,14 +6,19 @@
  * @see https://effect.website/docs/essentials/EffectGen
  */
 
-import { useMutation, useQuery, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { Effect } from 'effect';
 
 // Constants
 import { API_CONFIG, PAGINATION, queryKeys } from '@/constants';
 
-// Service
-import { ticketsServiceEffect } from '@/features/ticket/services/tickets.effect';
+// Layers
+import { AppLayer, TicketService } from '@/effect/layers';
 
 // Stores
 import { useAuthStore } from '@/features/auth/store/auth.effect';
@@ -48,8 +53,13 @@ export const useTicketsEffect = () => {
 
   return useQuery({
     queryKey: queryKeys.tickets.list(user?.id),
-    queryFn: () =>
-      Effect.runPromise(ticketsServiceEffect.getTickets(user!.id)),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* TicketService;
+        return yield* service.getTickets(user!.id);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     enabled: !!user,
     staleTime: API_CONFIG.BOOKING_STALE_TIME,
   });
@@ -78,14 +88,17 @@ export const useTicketsInfiniteEffect = () => {
 
   return useInfiniteQuery({
     queryKey: queryKeys.tickets.infinite(user?.id),
-    queryFn: ({ pageParam = PAGINATION.PAGE_OFFSET }) =>
-      Effect.runPromise(
-        ticketsServiceEffect.getTicketsPaginated(
+    queryFn: ({ pageParam = PAGINATION.PAGE_OFFSET }) => {
+      const program = Effect.gen(function* () {
+        const service = yield* TicketService;
+        return yield* service.getTicketsPaginated(
           user!.id,
           pageParam,
           PAGINATION.PAGE_LIMIT_MAX,
-        ),
-      ),
+        );
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.length < PAGINATION.PAGE_LIMIT_MAX) return undefined;
       return allPages.length;
@@ -116,8 +129,13 @@ export const useTicketsInfiniteEffect = () => {
 export const useTicketEffect = (ticketId: string) => {
   return useQuery({
     queryKey: queryKeys.tickets.detail(ticketId),
-    queryFn: () =>
-      Effect.runPromise(ticketsServiceEffect.getTicketById(ticketId)),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* TicketService;
+        return yield* service.getTicketById(ticketId);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     enabled: !!ticketId,
     staleTime: API_CONFIG.BOOKING_STALE_TIME,
   });
@@ -156,8 +174,13 @@ export const useValidateTicketEffect = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (qrData: string) =>
-      Effect.runPromise(ticketsServiceEffect.validateTicket(qrData)),
+    mutationFn: (qrData: string) => {
+      const program = Effect.gen(function* () {
+        const service = yield* TicketService;
+        return yield* service.validateTicket(qrData);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
 
     onSuccess: result => {
       if (result.valid && result.ticket) {
@@ -213,8 +236,13 @@ export const useValidateTicketOptimisticEffect = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (qrData: string) =>
-      Effect.runPromise(ticketsServiceEffect.validateTicket(qrData)),
+    mutationFn: (qrData: string) => {
+      const program = Effect.gen(function* () {
+        const service = yield* TicketService;
+        return yield* service.validateTicket(qrData);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
 
     onMutate: async qrData => {
       // Cancel outgoing refetches
@@ -236,14 +264,17 @@ export const useValidateTicketOptimisticEffect = () => {
 
       // Optimistically update ticket as scanned
       if (ticketId) {
-        queryClient.setQueryData(queryKeys.tickets.detail(ticketId), (old: any) => {
-          if (!old) return old;
-          return {
-            ...old,
-            status: TicketStatus.USED,
-            scannedAt: new Date().toISOString(),
-          };
-        });
+        queryClient.setQueryData(
+          queryKeys.tickets.detail(ticketId),
+          (old: any) => {
+            if (!old) return old;
+            return {
+              ...old,
+              status: TicketStatus.USED,
+              scannedAt: new Date().toISOString(),
+            };
+          },
+        );
       }
 
       return { previousTicket, ticketId };

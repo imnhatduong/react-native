@@ -6,23 +6,27 @@
  * @see https://effect.website/docs/essentials/EffectGen
  */
 
-import { useMutation, useQuery, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { Effect } from 'effect';
+import { useEffect } from 'react';
 
 // Constants
 import { API_CONFIG, PAGINATION, queryKeys } from '@/constants';
 
-// Service
-import { walletServiceEffect } from '@/features/wallet/services/wallet.effect';
+// Layers
+import { AppLayer, WalletService } from '@/effect/layers';
 
 // Stores
 import { useAuthStore } from '@/features/auth/store/auth.effect';
-import { useWalletStore } from '@/features/wallet/store/wallet';
+import { useWalletStore } from '@/features/wallet/store/wallet.effect';
 
 // Types
 import { WalletError } from '@/effect';
-import { WalletTransaction } from '@/features/wallet/types/wallet';
 
 /**
  * Get wallet (Effect version)
@@ -45,7 +49,13 @@ export const useWalletEffect = () => {
 
   const query = useQuery({
     queryKey: queryKeys.wallet.detail(user?.id),
-    queryFn: () => Effect.runPromise(walletServiceEffect.getWallet(user!.id)),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* WalletService;
+        return yield* service.getWallet(user!.id);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     enabled: !!user,
     staleTime: 30 * 1000, // 30 seconds for fresh balance
     gcTime: API_CONFIG.QUERY_STALE_TIME,
@@ -82,10 +92,13 @@ export const useTransactionsEffect = (limit = PAGINATION.PAGE_LIMIT_MAX) => {
 
   return useQuery({
     queryKey: queryKeys.wallet.transactions(user?.id),
-    queryFn: () =>
-      Effect.runPromise(
-        walletServiceEffect.getTransactions(user!.id, limit),
-      ),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* WalletService;
+        return yield* service.getTransactions(user!.id, limit);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     enabled: !!user,
     staleTime: API_CONFIG.BOOKING_STALE_TIME,
   });
@@ -114,14 +127,17 @@ export const useTransactionsInfiniteEffect = () => {
 
   return useInfiniteQuery({
     queryKey: queryKeys.wallet.transactionsInfinite(user?.id),
-    queryFn: ({ pageParam = PAGINATION.PAGE_OFFSET }) =>
-      Effect.runPromise(
-        walletServiceEffect.getTransactionsPaginated(
+    queryFn: ({ pageParam = PAGINATION.PAGE_OFFSET }) => {
+      const program = Effect.gen(function* () {
+        const service = yield* WalletService;
+        return yield* service.getTransactionsPaginated(
           user!.id,
           pageParam,
           PAGINATION.PAGE_LIMIT_MAX,
-        ),
-      ),
+        );
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.length < PAGINATION.PAGE_LIMIT_MAX) return undefined;
       return allPages.length;
@@ -164,11 +180,13 @@ export const useTopUpEffect = () => {
   return useMutation({
     mutationFn: (amount: number) => {
       if (!wallet) {
-        return Effect.runPromise(
-          Effect.fail(WalletError.notFound()),
-        );
+        return Effect.runPromise(Effect.fail(WalletError.notFound()));
       }
-      return Effect.runPromise(walletServiceEffect.topUp(wallet.id, amount));
+      const program = Effect.gen(function* () {
+        const service = yield* WalletService;
+        return yield* service.topUp(wallet.id, amount);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
     },
     onMutate: async amount => {
       // Cancel outgoing refetches
@@ -266,18 +284,17 @@ export const useProcessPurchaseEffect = () => {
       description: string;
     }) => {
       if (!wallet) {
-        return Effect.runPromise(
-          Effect.fail(WalletError.notFound()),
-        );
+        return Effect.runPromise(Effect.fail(WalletError.notFound()));
       }
-      return Effect.runPromise(
-        walletServiceEffect.processPurchase(
+      const program = Effect.gen(function* () {
+        const service = yield* WalletService;
+        return yield* service.processPurchase(
           wallet.id,
           data.amount,
           data.bookingId,
-          data.description,
-        ),
-      );
+        );
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
     },
     onMutate: async data => {
       // Cancel outgoing refetches
@@ -366,13 +383,13 @@ export const useRefundEffect = () => {
   return useMutation({
     mutationFn: (data: { amount: number; bookingId: string }) => {
       if (!wallet) {
-        return Effect.runPromise(
-          Effect.fail(WalletError.notFound()),
-        );
+        return Effect.runPromise(Effect.fail(WalletError.notFound()));
       }
-      return Effect.runPromise(
-        walletServiceEffect.refund(wallet.id, data.amount, data.bookingId),
-      );
+      const program = Effect.gen(function* () {
+        const service = yield* WalletService;
+        return yield* service.refund(wallet.id, data.amount, data.bookingId);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
     },
     onMutate: async data => {
       // Cancel outgoing refetches

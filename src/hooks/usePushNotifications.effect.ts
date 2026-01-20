@@ -14,18 +14,19 @@ import { Platform } from 'react-native';
 // Effect
 import { Effect } from 'effect';
 
-// Services
-import { pushNotificationServiceEffect } from '@/services/notification/push-notification.effect';
-import { pushTokenServiceEffect } from '@/services/notification/push-token.effect';
+// Layers
+import {
+  AppLayer,
+  PushNotificationService,
+  PushTokenService,
+} from '@/effect/layers';
+import { runEffectWithLayer } from '@/effect/providers/runtime';
 
 // Stores
-import { useAuthStore } from '@/features/auth/store/auth';
+import { useAuthStore } from '@/features/auth/store/auth.effect';
 
 // Constants
 import { ROUTES } from '@/constants';
-
-// Runtime
-import { runEffect } from '@/effect/providers/runtime';
 
 // Metrics
 import { AppMetrics } from '@/effect/telemetry/metrics';
@@ -91,8 +92,13 @@ export const usePushNotificationsEffect = () => {
       if (!user?.id) return;
 
       try {
-        const token = await runEffect(
-          pushNotificationServiceEffect.registerForPushNotificationsWithResilience(),
+        const program = Effect.gen(function* () {
+          const service = yield* PushNotificationService;
+          return yield* service.registerForPushNotificationsWithResilience();
+        });
+        const token = await runEffectWithLayer(
+          program,
+          AppLayer,
           'notification_register_push',
           AppMetrics.notificationSendCount,
           AppMetrics.notificationSendFailed,
@@ -105,12 +111,17 @@ export const usePushNotificationsEffect = () => {
 
           // Save token to Supabase (only if we have a token)
           const platform = Platform.OS as 'ios' | 'android';
-          await runEffect(
-            pushTokenServiceEffect.savePushTokenWithResilience(
+          const saveProgram = Effect.gen(function* () {
+            const service = yield* PushTokenService;
+            return yield* service.savePushTokenWithResilience(
               user.id,
               token,
               platform,
-            ),
+            );
+          });
+          await runEffectWithLayer(
+            saveProgram,
+            AppLayer,
             'notification_save_token',
             AppMetrics.notificationSendCount,
             AppMetrics.notificationSendFailed,
@@ -122,7 +133,9 @@ export const usePushNotificationsEffect = () => {
       } catch (error) {
         // Don't throw - app should continue to work
         Effect.runPromise(
-          Effect.logError('Failed to register for push notifications', { error }),
+          Effect.logError('Failed to register for push notifications', {
+            error,
+          }),
         );
       }
     };
@@ -130,20 +143,32 @@ export const usePushNotificationsEffect = () => {
     registerPushNotifications();
 
     // Listen for notifications received while app is foregrounded
-    notificationListener.current =
-      pushNotificationServiceEffect.addNotificationReceivedListener(
-        (notification) => {
-          setNotification(notification);
-        },
-      );
+    const listenerProgram = Effect.gen(function* () {
+      const service = yield* PushNotificationService;
+      return service.addNotificationReceivedListener;
+    });
+    const addNotificationReceivedListener = Effect.runSync(
+      Effect.provide(listenerProgram, AppLayer),
+    );
+    notificationListener.current = addNotificationReceivedListener(
+      notification => {
+        setNotification(notification);
+      },
+    );
 
     // Listen for user interactions with notifications
-    responseListener.current =
-      pushNotificationServiceEffect.addNotificationResponseReceivedListener(
-        (response) => {
-          handleNotificationResponse(response);
-        },
-      );
+    const responseProgram = Effect.gen(function* () {
+      const service = yield* PushNotificationService;
+      return service.addNotificationResponseReceivedListener;
+    });
+    const addNotificationResponseReceivedListener = Effect.runSync(
+      Effect.provide(responseProgram, AppLayer),
+    );
+    responseListener.current = addNotificationResponseReceivedListener(
+      response => {
+        handleNotificationResponse(response);
+      },
+    );
 
     // Cleanup
     return () => {
@@ -168,14 +193,19 @@ export const usePushNotificationsEffect = () => {
       expirationDate: Date,
     ) => {
       try {
-        const notificationId = await runEffect(
-          pushNotificationServiceEffect.scheduleTicketExpirationNotificationWithResilience(
+        const program = Effect.gen(function* () {
+          const service = yield* PushNotificationService;
+          return yield* service.scheduleTicketExpirationNotificationWithResilience(
             ticketId,
             movieTitle,
             showDate,
             showTime,
             expirationDate,
-          ),
+          );
+        });
+        const notificationId = await runEffectWithLayer(
+          program,
+          AppLayer,
           'notification_schedule_expiration',
           AppMetrics.notificationSendCount,
           AppMetrics.notificationSendFailed,
@@ -184,7 +214,9 @@ export const usePushNotificationsEffect = () => {
         return notificationId;
       } catch (error) {
         Effect.runPromise(
-          Effect.logError('Failed to schedule expiration notification', { error }),
+          Effect.logError('Failed to schedule expiration notification', {
+            error,
+          }),
         );
         throw error;
       }
@@ -204,14 +236,19 @@ export const usePushNotificationsEffect = () => {
       showDateTime: Date,
     ) => {
       try {
-        const notificationId = await runEffect(
-          pushNotificationServiceEffect.scheduleShowReminderNotificationWithResilience(
+        const program = Effect.gen(function* () {
+          const service = yield* PushNotificationService;
+          return yield* service.scheduleShowReminderNotificationWithResilience(
             ticketId,
             movieTitle,
             showDate,
             showTime,
             showDateTime,
-          ),
+          );
+        });
+        const notificationId = await runEffectWithLayer(
+          program,
+          AppLayer,
           'notification_schedule_reminder',
           AppMetrics.notificationSendCount,
           AppMetrics.notificationSendFailed,
@@ -219,7 +256,9 @@ export const usePushNotificationsEffect = () => {
         return notificationId;
       } catch (error) {
         Effect.runPromise(
-          Effect.logError('Failed to schedule reminder notification', { error }),
+          Effect.logError('Failed to schedule reminder notification', {
+            error,
+          }),
         );
         throw error;
       }

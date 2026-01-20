@@ -288,6 +288,8 @@ export class MoviesServiceEffect {
 
   /**
    * Get showtimes for a movie
+   *
+   * Returns empty array if no showtimes available (matches old service behavior)
    */
   static getShowtimes(movieId: string, date: string) {
     return Effect.gen(function* () {
@@ -311,8 +313,9 @@ export class MoviesServiceEffect {
         throw MovieError.loadFailed('Failed to load showtimes', error);
       }
 
+      // Return empty array instead of throwing error (matches old service behavior)
       if (!data || data.length === 0) {
-        throw MovieError.noShowtimesAvailable(movieId, date);
+        return [] as Showtime[];
       }
 
       return keysToCamel(data) as Showtime[];

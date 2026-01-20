@@ -162,6 +162,11 @@ export class AuthServiceEffect {
       AuthServiceEffect.signIn(data),
       Effect.retry(retrySchedule),
       Effect.timeout('30 seconds'),
+      Effect.catchAll((error) =>
+        error._tag === 'TimeoutException'
+          ? Effect.fail(AuthError.timeout('Sign in operation timed out'))
+          : Effect.fail(error),
+      ),
     );
   }
 
@@ -309,7 +314,7 @@ export class AuthServiceEffect {
           }
         }),
       ),
-    ) as Effect.Effect<any, AuthError>;
+    );
   }
 
   /**
@@ -394,7 +399,7 @@ export class AuthServiceEffect {
           }
         }),
       ),
-    ) as Effect.Effect<any, AuthError>;
+    );
   }
 
   /**

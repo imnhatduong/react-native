@@ -9,8 +9,9 @@
 import { queryKeys } from '@/constants';
 import { Effect } from 'effect';
 
-// Services
-import { profileServiceEffect } from '@/features/setting/services/profile.effect';
+// Layers
+import { ProfileService, AppLayer } from '@/effect/layers';
+import { runEffectWithLayer } from '@/effect/providers/runtime';
 
 // Stores
 import { useAuthStore } from '@/features/auth/store/auth.effect';
@@ -41,10 +42,13 @@ export const useProfileEffect = () => {
 
   return useQuery({
     queryKey: queryKeys.profile.detail(user!.id),
-    queryFn: () =>
-      Effect.runPromise(
-        profileServiceEffect.getProfileWithResilience(user!.id),
-      ),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* ProfileService;
+        return yield* service.getProfileWithResilience(user!.id);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     enabled: !!user?.id,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
@@ -71,10 +75,13 @@ export const useUpdateProfileEffect = () => {
   const user = useAuthStore(state => state.user);
 
   return useMutation({
-    mutationFn: (data: UpdateProfileData) =>
-      Effect.runPromise(
-        profileServiceEffect.updateProfileWithResilience(user!.id, data),
-      ),
+    mutationFn: (data: UpdateProfileData) => {
+      const program = Effect.gen(function* () {
+        const service = yield* ProfileService;
+        return yield* service.updateProfileWithResilience(user!.id, data);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
 
     onMutate: async newProfile => {
       // Cancel pending queries
@@ -164,11 +171,14 @@ export const useUploadAvatarEffect = () => {
       file,
     }: {
       userId: string;
-      file: { uri: string; name?: string; type?: string };
-    }) =>
-      Effect.runPromise(
-        profileServiceEffect.uploadAvatarWithResilience(userId, file),
-      ),
+      file: { uri: string; name?: string; type?: string; oldAvatarUrl?: string };
+    }) => {
+      const program = Effect.gen(function* () {
+        const service = yield* ProfileService;
+        return yield* service.uploadAvatarWithResilience(userId, file);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
 
     onSuccess: (avatarUrl, variables) => {
       // Update cache with new avatar URL

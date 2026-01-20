@@ -37,7 +37,7 @@ const SignupScreen = () => {
     const signUpData = await signUp({ email, password, fullName });
 
     // Then, upload avatar
-    if (avatarUrl && signUpData.user) {
+    if (avatarUrl && signUpData?.user) {
       try {
         await uploadAvatar({
           userId: signUpData.user.id,

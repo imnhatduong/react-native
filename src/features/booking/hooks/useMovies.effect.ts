@@ -12,8 +12,9 @@ import { Effect } from 'effect';
 // Constants
 import { API_CONFIG, PAGINATION, queryKeys } from '@/constants';
 
-// Service
-import { moviesServiceEffect } from '@/features/booking/services/movies.effect';
+// Layers
+import { MovieService, AppLayer } from '@/effect/layers';
+import { runEffectWithLayer } from '@/effect/providers/runtime';
 
 // Types
 import { GenreMovie, MovieStatus } from '../types/movie';
@@ -51,8 +52,13 @@ export const useMoviesEffect = (options: UseMoviesOptions = {}) => {
 
   return useQuery({
     queryKey: queryKeys.movies.list({ status }),
-    queryFn: () =>
-      Effect.runPromise(moviesServiceEffect.getMoviesWithResilience(status)),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* MovieService;
+        return yield* service.getMoviesWithResilience(status);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     enabled,
     staleTime: API_CONFIG.QUERY_STALE_TIME,
     gcTime: API_CONFIG.SEAT_RESERVATION_TIMEOUT,
@@ -82,14 +88,17 @@ export const useMoviesInfiniteEffect = (options: UseMoviesOptions = {}) => {
 
   return useInfiniteQuery({
     queryKey: queryKeys.movies.infinite({ status }),
-    queryFn: ({ pageParam = PAGINATION.PAGE_OFFSET }) =>
-      Effect.runPromise(
-        moviesServiceEffect.getMoviesPaginatedWithResilience(
+    queryFn: ({ pageParam = PAGINATION.PAGE_OFFSET }) => {
+      const program = Effect.gen(function* () {
+        const service = yield* MovieService;
+        return yield* service.getMoviesPaginatedWithResilience(
           status,
           pageParam,
           PAGINATION.PAGE_LIMIT,
-        ),
-      ),
+        );
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.length < PAGINATION.PAGE_LIMIT) return undefined;
       return allPages.length;
@@ -118,8 +127,13 @@ export const useMoviesInfiniteEffect = (options: UseMoviesOptions = {}) => {
 export const useMovieEffect = (id: string) => {
   return useQuery({
     queryKey: queryKeys.movies.detail(id),
-    queryFn: () =>
-      Effect.runPromise(moviesServiceEffect.getMovieByIdWithResilience(id)),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* MovieService;
+        return yield* service.getMovieByIdWithResilience(id);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     enabled: !!id,
     staleTime: API_CONFIG.QUERY_STALE_TIME,
   });
@@ -164,23 +178,27 @@ export const useSearchMoviesInfiniteEffect = (
     queryFn: ({ pageParam = PAGINATION.PAGE_OFFSET }) => {
       if (isSearching) {
         // Search with pagination
-        return Effect.runPromise(
-          moviesServiceEffect.searchMoviesPaginatedWithResilience(
+        const program = Effect.gen(function* () {
+          const service = yield* MovieService;
+          return yield* service.searchMoviesPaginatedWithResilience(
             searchQuery!,
             pageParam,
             PAGINATION.PAGE_LIMIT,
-          ),
-        );
+          );
+        });
+        return Effect.runPromise(Effect.provide(program, AppLayer));
       }
 
       // Regular browse with pagination
-      return Effect.runPromise(
-        moviesServiceEffect.getMoviesPaginatedWithResilience(
+      const program = Effect.gen(function* () {
+        const service = yield* MovieService;
+        return yield* service.getMoviesPaginatedWithResilience(
           status,
           pageParam,
           PAGINATION.PAGE_LIMIT,
-        ),
-      );
+        );
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
     },
 
     getNextPageParam: (lastPage, allPages) => {
@@ -220,8 +238,13 @@ export const useSearchMoviesInfiniteEffect = (
 export const useMoviesByGenreEffect = (genre: GenreMovie) => {
   return useQuery({
     queryKey: queryKeys.movies.list({ genre }),
-    queryFn: () =>
-      Effect.runPromise(moviesServiceEffect.getMoviesByGenreWithResilience(genre)),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* MovieService;
+        return yield* service.getMoviesByGenreWithResilience(genre);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     enabled: genre !== 'all' && genre.length > 0,
     staleTime: API_CONFIG.QUERY_STALE_TIME,
   });
@@ -255,15 +278,18 @@ export const useMoviesByGenreInfiniteEffect = (
 
   return useInfiniteQuery({
     queryKey: queryKeys.movies.infinite({ genre, status }),
-    queryFn: ({ pageParam = PAGINATION.PAGE_OFFSET }) =>
-      Effect.runPromise(
-        moviesServiceEffect.getMoviesByGenrePaginatedWithResilience(
+    queryFn: ({ pageParam = PAGINATION.PAGE_OFFSET }) => {
+      const program = Effect.gen(function* () {
+        const service = yield* MovieService;
+        return yield* service.getMoviesByGenrePaginatedWithResilience(
           genre,
           status,
           pageParam,
           PAGINATION.PAGE_LIMIT,
-        ),
-      ),
+        );
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.length < PAGINATION.PAGE_LIMIT) return undefined;
       return allPages.length;
@@ -292,8 +318,13 @@ export const useMoviesByGenreInfiniteEffect = (
 export const useShowtimesEffect = (movieId: string, date: string) => {
   return useQuery({
     queryKey: queryKeys.showtimes.list(movieId, date),
-    queryFn: () =>
-      Effect.runPromise(moviesServiceEffect.getShowtimesWithResilience(movieId, date)),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* MovieService;
+        return yield* service.getShowtimesWithResilience(movieId, date);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     enabled: !!movieId && !!date,
     staleTime: API_CONFIG.QUERY_STALE_TIME,
   });
@@ -317,10 +348,13 @@ export const useShowtimesEffect = (movieId: string, date: string) => {
 export const useShowtimeByIdEffect = (showtimeId: string) => {
   return useQuery({
     queryKey: queryKeys.showtimes.detail(showtimeId),
-    queryFn: () =>
-      Effect.runPromise(
-        moviesServiceEffect.getShowtimeByIdWithResilience(showtimeId),
-      ),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* MovieService;
+        return yield* service.getShowtimeByIdWithResilience(showtimeId);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     enabled: !!showtimeId,
     staleTime: API_CONFIG.QUERY_STALE_TIME,
   });

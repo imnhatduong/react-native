@@ -45,14 +45,6 @@ export interface CreateBookingData {
   walletId: string;
 }
 
-interface BookingTransactionResult {
-  bookingId: string;
-  bookingNumber: string;
-  ticketIds: string[];
-  walletTransactionId: string;
-  newWalletBalance: number;
-}
-
 /**
  * Booking Service - Effect-based implementation
  */
@@ -61,72 +53,74 @@ export class BookingsServiceEffect {
    * Get bookings for a user
    */
   static getBookings(userId: string, status?: string) {
-    return Effect.gen(function* () {
-      let query = supabase
-        .from('bookings')
-        .select(
-          `
-          id,
-          user_id,
-          showtime_id,
-          booking_number,
-          total_seats,
-          seat_numbers,
-          subtotal,
-          discount_amount,
-          total_amount,
-          payment_method,
-          payment_status,
-          booking_status,
-          expires_at,
-          created_at,
-          updated_at,
-          showtime:showtimes!inner(
+    return Effect.tryPromise({
+      try: async () => {
+        let query = supabase
+          .from('bookings')
+          .select(
+            `
             id,
-            show_date,
-            show_time,
-            end_time,
-            price,
-            movie:movies!inner(
+            user_id,
+            showtime_id,
+            booking_number,
+            total_seats,
+            seat_numbers,
+            subtotal,
+            discount_amount,
+            total_amount,
+            payment_method,
+            payment_status,
+            booking_status,
+            expires_at,
+            created_at,
+            updated_at,
+            showtime:showtimes!inner(
               id,
-              title,
-              poster_url,
-              genre,
-              duration_minutes,
-              rating
-            ),
-            cinema_hall:cinema_halls!inner(
-              id,
-              name,
-              hall_type,
-              cinema:cinemas!inner(
+              show_date,
+              show_time,
+              end_time,
+              price,
+              movie:movies!inner(
+                id,
+                title,
+                poster_url,
+                genre,
+                duration_minutes,
+                rating
+              ),
+              cinema_hall:cinema_halls!inner(
                 id,
                 name,
-                city,
-                address
+                hall_type,
+                cinema:cinemas!inner(
+                  id,
+                  name,
+                  city,
+                  address
+                )
               )
             )
+          `,
           )
-        `,
-        )
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false });
 
-      if (status) {
-        query = query.eq('booking_status', status);
-      }
+        if (status) {
+          query = query.eq('booking_status', status);
+        }
 
-      const { data, error } = yield* Effect.tryPromise({
-        try: async () => await query,
-        catch: error =>
-          BookingError.networkError(error),
-      });
+        const { data, error } = await query;
 
-      if (error) {
-        throw BookingError.networkError(error);
-      }
+        if (error) {
+          throw BookingError.networkError(error);
+        }
 
-      return keysToCamel(data || []) as Booking[];
+        return keysToCamel(data || []) as Booking[];
+      },
+      catch: error =>
+        error instanceof BookingError
+          ? error
+          : BookingError.networkError(error),
     });
   }
 
@@ -139,7 +133,7 @@ export class BookingsServiceEffect {
       Effect.retry(retrySchedule),
       Effect.timeout('20 seconds'),
       Effect.mapError(() =>
-        BookingError.timeout('Fetching bookings timed out')
+        BookingError.timeout('Fetching bookings timed out'),
       ),
     );
   }
@@ -148,42 +142,51 @@ export class BookingsServiceEffect {
    * Get booking by ID
    */
   static getBookingById(bookingId: string) {
-    return Effect.gen(function* () {
-      const { data, error } = yield* Effect.tryPromise({
-        try: async () => {
-          const result = await supabase
-            .from('bookings')
-            .select(
-              `
+    return Effect.tryPromise({
+      try: async () => {
+        console.log('[getBookingById] Fetching booking:', bookingId);
+
+        const { data, error } = await supabase
+          .from('bookings')
+          .select(
+            `
+            *,
+            showtime:showtimes!inner(
               *,
-              showtime:showtimes!inner(
+              movie:movies!inner(*),
+              cinema_hall:cinema_halls!inner(
                 *,
-                movie:movies!inner(*),
-                cinema_hall:cinema_halls!inner(
-                  *,
-                  cinema:cinemas!inner(*)
-                )
-              ),
-              tickets:tickets(*)
-            `,
-            )
-            .eq('id', bookingId)
-            .single();
+                cinema:cinemas!inner(*)
+              )
+            ),
+            tickets:tickets(*)
+          `,
+          )
+          .eq('id', bookingId)
+          .single();
 
-          return result;
-        },
-        catch: error =>
-          BookingError.networkError(error),
-      });
+        console.log('[getBookingById] Query result:', {
+          hasData: !!data,
+          error,
+        });
 
-      if (error) {
-        if (error.code === 'PGRST116') {
-          throw BookingError.notFound(bookingId);
+        if (error) {
+          console.error('[getBookingById] Database error:', error);
+          if (error.code === 'PGRST116') {
+            throw BookingError.notFound(bookingId);
+          }
+          throw BookingError.networkError(error);
         }
-        throw BookingError.networkError(error);
-      }
 
-      return keysToCamel(data) as Booking;
+        console.log('[getBookingById] Booking fetched successfully');
+        return keysToCamel(data) as Booking;
+      },
+      catch: error => {
+        console.error('[getBookingById] Exception:', error);
+        return error instanceof BookingError
+          ? error
+          : BookingError.networkError(error);
+      },
     });
   }
 
@@ -196,7 +199,7 @@ export class BookingsServiceEffect {
       Effect.retry(retrySchedule),
       Effect.timeout('15 seconds'),
       Effect.mapError(() =>
-        BookingError.timeout('Fetching booking details timed out')
+        BookingError.timeout('Fetching booking details timed out'),
       ),
     );
   }
@@ -208,6 +211,14 @@ export class BookingsServiceEffect {
   static createBooking(data: CreateBookingData) {
     return Effect.gen(function* () {
       const subtotal = data.totalAmount + (data.discountAmount || 0);
+
+      console.log('[createBooking] Starting booking creation:', {
+        userId: data.userId,
+        walletId: data.walletId,
+        showtimeId: data.showtimeId,
+        seats: data.seats,
+        totalAmount: data.totalAmount,
+      });
 
       // Call database function for atomic transaction
       const rpcResult = yield* Effect.tryPromise({
@@ -226,11 +237,20 @@ export class BookingsServiceEffect {
             },
           );
 
+          console.log('[createBooking] RPC response:', { rpcData, error });
+
           if (error) {
+            console.error('[createBooking] RPC error:', error);
             if (error.message.includes('Insufficient wallet balance')) {
-              throw BookingError.paymentFailed('Insufficient wallet balance', error);
+              throw BookingError.paymentFailed(
+                'Insufficient wallet balance',
+                error,
+              );
             } else if (error.message.includes('Wallet not found')) {
-              throw BookingError.paymentFailed('Wallet not found or inactive', error);
+              throw BookingError.paymentFailed(
+                'Wallet not found or inactive',
+                error,
+              );
             } else if (error.message.includes('Seats no longer available')) {
               throw BookingError.seatsNotAvailable(data.seats);
             } else if (error.message.includes('Showtime not found')) {
@@ -238,26 +258,37 @@ export class BookingsServiceEffect {
             } else if (error.message.includes('already started')) {
               throw BookingError.showtimeAlreadyStarted();
             } else {
-              throw BookingError.paymentFailed(error.message || 'Booking creation failed', error);
+              throw BookingError.paymentFailed(
+                error.message || 'Booking creation failed',
+                error,
+              );
             }
           }
 
           if (!rpcData || rpcData.length === 0) {
-            throw BookingError.paymentFailed('No result returned from booking transaction');
+            console.error('[createBooking] No data returned from RPC');
+            throw BookingError.paymentFailed(
+              'No result returned from booking transaction',
+            );
           }
 
+          console.log('[createBooking] RPC successful, tx result:', rpcData[0]);
           return rpcData;
         },
-        catch: error =>
-          error instanceof BookingError
+        catch: error => {
+          console.error('[createBooking] Exception in RPC call:', error);
+          return error instanceof BookingError
             ? error
-            : BookingError.paymentFailed('Failed to create booking', error),
+            : BookingError.paymentFailed('Failed to create booking', error);
+        },
       });
 
-      const txResult = (rpcResult as any)[0] as BookingTransactionResult;
+      const txResult = keysToCamel(rpcResult[0]);
 
       // Fetch complete booking with all relations
-      const booking = yield* BookingsServiceEffect.getBookingById(txResult.bookingId);
+      const booking = yield* BookingsServiceEffect.getBookingById(
+        txResult.bookingId,
+      );
 
       return booking;
     });
@@ -271,9 +302,7 @@ export class BookingsServiceEffect {
       BookingsServiceEffect.createBooking(data),
       Effect.retry(retrySchedule),
       Effect.timeout('45 seconds'),
-      Effect.mapError(() =>
-        BookingError.timeout('Booking creation timed out')
-      ),
+      Effect.mapError(() => BookingError.timeout('Booking creation timed out')),
     );
   }
 
@@ -307,11 +336,17 @@ export class BookingsServiceEffect {
         catch: error =>
           error instanceof BookingError
             ? error
-            : BookingError.cancellationFailed('Failed to cancel booking', error),
+            : BookingError.cancellationFailed(
+                'Failed to cancel booking',
+                error,
+              ),
       });
 
       if (error) {
-        throw BookingError.cancellationFailed(error.message || 'Cancellation failed', error);
+        throw BookingError.cancellationFailed(
+          error.message || 'Cancellation failed',
+          error,
+        );
       }
 
       return { success: true, bookingId };
@@ -326,20 +361,14 @@ export class BookingsServiceEffect {
       BookingsServiceEffect.cancelBooking(bookingId),
       Effect.retry(retrySchedule),
       Effect.timeout('30 seconds'),
-      Effect.mapError(() =>
-        BookingError.timeout('Cancellation timed out')
-      ),
+      Effect.mapError(() => BookingError.timeout('Cancellation timed out')),
     );
   }
 
   /**
    * Reserve seats temporarily
    */
-  static reserveSeats(
-    showtimeId: string,
-    userId: string,
-    seats: string[],
-  ) {
+  static reserveSeats(showtimeId: string, userId: string, seats: string[]) {
     return Effect.gen(function* () {
       const reservedUntil = new Date();
       reservedUntil.setMinutes(reservedUntil.getMinutes() + 10); // 10 minute expiry
@@ -389,9 +418,7 @@ export class BookingsServiceEffect {
       BookingsServiceEffect.reserveSeats(showtimeId, userId, seats),
       Effect.retry(retrySchedule),
       Effect.timeout('15 seconds'),
-      Effect.mapError(() =>
-        BookingError.timeout('Seat reservation timed out')
-      ),
+      Effect.mapError(() => BookingError.timeout('Seat reservation timed out')),
     );
   }
 
@@ -412,8 +439,7 @@ export class BookingsServiceEffect {
 
         return { success: true };
       },
-      catch: error =>
-        BookingError.networkError(error),
+      catch: error => BookingError.networkError(error),
     });
   }
 
@@ -426,62 +452,64 @@ export class BookingsServiceEffect {
     page = PAGINATION.PAGE_OFFSET,
     limit = PAGINATION.PAGE_LIMIT,
   ) {
-    return Effect.gen(function* () {
-      let query = supabase
-        .from('bookings')
-        .select(
-          `
-          id,
-          booking_number,
-          total_seats,
-          seat_numbers,
-          total_amount,
-          booking_status,
-          payment_status,
-          created_at,
-          showtime:showtimes!inner(
+    return Effect.tryPromise({
+      try: async () => {
+        let query = supabase
+          .from('bookings')
+          .select(
+            `
             id,
-            show_date,
-            show_time,
-            price,
-            movie:movies!inner(
+            booking_number,
+            total_seats,
+            seat_numbers,
+            total_amount,
+            booking_status,
+            payment_status,
+            created_at,
+            showtime:showtimes!inner(
               id,
-              title,
-              poster_url,
-              genre,
-              duration_minutes
-            ),
-            cinema_hall:cinema_halls!inner(
-              id,
-              name,
-              cinema:cinemas!inner(
+              show_date,
+              show_time,
+              price,
+              movie:movies!inner(
+                id,
+                title,
+                poster_url,
+                genre,
+                duration_minutes
+              ),
+              cinema_hall:cinema_halls!inner(
                 id,
                 name,
-                city
+                cinema:cinemas!inner(
+                  id,
+                  name,
+                  city
+                )
               )
             )
+          `,
           )
-        `,
-        )
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false })
-        .range(page * limit, (page + 1) * limit - 1);
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .range(page * limit, (page + 1) * limit - 1);
 
-      if (status) {
-        query = query.eq('booking_status', status);
-      }
+        if (status) {
+          query = query.eq('booking_status', status);
+        }
 
-      const { data, error } = yield* Effect.tryPromise({
-        try: async () => await query,
-        catch: error =>
-          BookingError.networkError(error),
-      });
+        const { data, error } = await query;
 
-      if (error) {
-        throw BookingError.networkError(error);
-      }
+        if (error) {
+          throw BookingError.networkError(error);
+        }
 
-      return keysToCamel(data || []) as Booking[];
+        return keysToCamel(data || []) as Booking[];
+      },
+      catch: error =>
+        error instanceof BookingError
+          ? error
+          : BookingError.networkError(error),
     });
   }
 
@@ -499,7 +527,7 @@ export class BookingsServiceEffect {
       Effect.retry(retrySchedule),
       Effect.timeout('20 seconds'),
       Effect.mapError(() =>
-        BookingError.timeout('Fetching paginated bookings timed out')
+        BookingError.timeout('Fetching paginated bookings timed out'),
       ),
     );
   }

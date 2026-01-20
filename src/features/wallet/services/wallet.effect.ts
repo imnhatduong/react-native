@@ -124,19 +124,14 @@ export class WalletServiceEffect {
       WalletServiceEffect.getWallet(userId),
       Effect.retry(retrySchedule),
       Effect.timeout('10 seconds'),
-      Effect.mapError(() =>
-        WalletError.timeout('Wallet fetch timed out')
-      ),
+      Effect.mapError(() => WalletError.timeout('Wallet fetch timed out')),
     );
   }
 
   /**
    * Get wallet transactions with booking enrichment
    */
-  static getTransactions(
-    userId: string,
-    limit = PAGINATION.PAGE_LIMIT_MAX,
-  ) {
+  static getTransactions(userId: string, limit = PAGINATION.PAGE_LIMIT_MAX) {
     return Effect.gen(function* () {
       // Get wallet first
       const wallet = yield* WalletServiceEffect.getWallet(userId);
@@ -174,10 +169,7 @@ export class WalletServiceEffect {
           return data || [];
         },
         catch: error =>
-          WalletError.transactionFailed(
-            'Failed to get transactions',
-            error,
-          ),
+          WalletError.transactionFailed('Failed to get transactions', error),
       });
 
       // Enrich transactions with booking data
@@ -248,6 +240,9 @@ export class WalletServiceEffect {
           }),
         ),
         { concurrency: 5 }, // Limit to 5 concurrent booking fetches
+      ).pipe(
+        // Catch any errors and convert to WalletError, but return the transactions we got
+        Effect.catchAll(() => Effect.succeed(transactions || [])),
       );
 
       return keysToCamel(enrichedTransactions) as WalletTransaction[];
@@ -266,7 +261,7 @@ export class WalletServiceEffect {
       Effect.retry(retrySchedule),
       Effect.timeout('15 seconds'),
       Effect.mapError(() =>
-        WalletError.timeout('Fetching transactions timed out')
+        WalletError.timeout('Fetching transactions timed out'),
       ),
     );
   }
@@ -338,8 +333,7 @@ export class WalletServiceEffect {
 
           return data;
         },
-        catch: error =>
-          WalletError.transactionFailed('Top-up failed', error),
+        catch: error => WalletError.transactionFailed('Top-up failed', error),
       });
 
       // Update wallet balance
@@ -381,9 +375,7 @@ export class WalletServiceEffect {
       WalletServiceEffect.topUp(walletId, amount),
       Effect.retry(retrySchedule),
       Effect.timeout('30 seconds'),
-      Effect.mapError(() =>
-        WalletError.timeout('Top-up operation timed out')
-      ),
+      Effect.mapError(() => WalletError.timeout('Top-up operation timed out')),
     );
   }
 
@@ -470,8 +462,7 @@ export class WalletServiceEffect {
 
           return data;
         },
-        catch: error =>
-          WalletError.transactionFailed('Payment failed', error),
+        catch: error => WalletError.transactionFailed('Payment failed', error),
       });
 
       // Update wallet balance
@@ -524,7 +515,7 @@ export class WalletServiceEffect {
       Effect.retry(retrySchedule),
       Effect.timeout('30 seconds'),
       Effect.mapError(() =>
-        WalletError.timeout('Payment processing timed out')
+        WalletError.timeout('Payment processing timed out'),
       ),
     );
   }
@@ -596,8 +587,7 @@ export class WalletServiceEffect {
 
           return data;
         },
-        catch: error =>
-          WalletError.transactionFailed('Refund failed', error),
+        catch: error => WalletError.transactionFailed('Refund failed', error),
       });
 
       // Update wallet balance
@@ -643,9 +633,7 @@ export class WalletServiceEffect {
       WalletServiceEffect.refund(walletId, amount, bookingId),
       Effect.retry(retrySchedule),
       Effect.timeout('30 seconds'),
-      Effect.mapError(() =>
-        WalletError.timeout('Refund processing timed out')
-      ),
+      Effect.mapError(() => WalletError.timeout('Refund processing timed out')),
     );
   }
 
@@ -757,6 +745,13 @@ export class WalletServiceEffect {
           }),
         ),
         { concurrency: 5 }, // Limit to 5 concurrent booking fetches
+      ).pipe(
+        // Catch any errors and convert to WalletError, but return the transactions we got
+        Effect.catchAll(() =>
+          Effect.succeed(
+            keysToCamel(transactions || []) as WalletTransaction[],
+          ),
+        ),
       );
 
       return keysToCamel(enrichedTransactions) as WalletTransaction[];
@@ -776,7 +771,7 @@ export class WalletServiceEffect {
       Effect.retry(retrySchedule),
       Effect.timeout('15 seconds'),
       Effect.mapError(() =>
-        WalletError.timeout('Fetching paginated transactions timed out')
+        WalletError.timeout('Fetching paginated transactions timed out'),
       ),
     );
   }

@@ -6,7 +6,7 @@
  * @see https://effect.website/docs/essentials/EffectGen
  */
 
-import { Effect, pipe } from "effect";
+import { Effect, pipe, Schedule } from "effect";
 import * as FileSystem from "expo-file-system/legacy";
 import { decode } from "base64-arraybuffer";
 
@@ -152,10 +152,12 @@ export class ProfileServiceEffect {
    * Upload avatar and return URL
    *
    * This method:
-   * 1. Gets the current profile
-   * 2. Deletes the old avatar if it exists
-   * 3. Uploads the new avatar
-   * 4. Updates the profile with the new avatar URL
+   * 1. Deletes the old avatar if provided (optional, non-blocking)
+   * 2. Uploads the new avatar
+   * 3. Returns the public URL
+   *
+   * NOTE: Does NOT update the profile - caller should do that
+   * This avoids an unnecessary DB update and reduces total time
    *
    * @returns Effect<string, SettingError, never>
    *
@@ -164,7 +166,8 @@ export class ProfileServiceEffect {
    * const program = Effect.gen(function* () {
    *   const avatarUrl = yield* ProfileServiceEffect.uploadAvatar(userId, {
    *     uri: "file://...",
-   *     type: "image/jpeg"
+   *     type: "image/jpeg",
+   *     oldAvatarUrl: "https://..." // optional
    *   })
    *   return avatarUrl
    * })
@@ -172,18 +175,23 @@ export class ProfileServiceEffect {
    */
   static uploadAvatar(
     userId: string,
-    file: { uri: string; type?: string; name?: string },
+    file: { uri: string; type?: string; name?: string; oldAvatarUrl?: string },
   ): Effect.Effect<string, SettingError> {
     return Effect.gen(function* () {
-      // Get current profile to check for existing avatar
-      const profile = yield* ProfileServiceEffect.getProfile(userId);
-
-      // Delete old avatar if it exists
-      if (profile.avatarUrl) {
-        yield* ProfileServiceEffect.deleteAvatar(profile.avatarUrl);
+      // Delete old avatar if provided (non-blocking - doesn't affect upload)
+      // Only delete if oldAvatarUrl is a valid non-empty string
+      if (file.oldAvatarUrl && file.oldAvatarUrl.trim().length > 0) {
+        // Use catchAll to make delete failures non-blocking
+        yield* Effect.catchAll(
+          ProfileServiceEffect.deleteAvatar(file.oldAvatarUrl),
+          (error) => Effect.sync(() => {
+            // Log the error but don't fail the upload
+            console.warn('[uploadAvatar] Failed to delete old avatar:', error);
+          }),
+        );
       }
 
-      // Validate file size (max 5MB)
+      // Validate file size (max 5MB) - do this first to fail fast
       const fileInfo = yield* Effect.tryPromise({
         try: () => FileSystem.getInfoAsync(file.uri),
         catch: (error) =>
@@ -218,7 +226,7 @@ export class ProfileServiceEffect {
       const arrayBuffer = yield* Effect.sync(() => decode(base64));
 
       // Upload to Supabase storage
-      const { data, error: uploadError } = yield* Effect.tryPromise({
+      const { data } = yield* Effect.tryPromise({
         try: () =>
           supabase.storage
             .from("user-avatar")
@@ -249,11 +257,6 @@ export class ProfileServiceEffect {
         return urlData.publicUrl;
       });
 
-      // Update profile with new avatar URL
-      yield* ProfileServiceEffect.updateProfile(userId, {
-        avatarUrl: publicUrl,
-      });
-
       return publicUrl;
     }) as Effect.Effect<string, SettingError>;
   }
@@ -261,19 +264,25 @@ export class ProfileServiceEffect {
   /**
    * Upload avatar with retry and timeout
    *
-   * - Retries up to 3 times with exponential backoff
-   * - Times out after 30 seconds (uploads can be slow)
+   * - Retries up to 2 times with exponential backoff
+   * - Times out after 60 seconds (uploads can be slow)
    *
    * @returns Effect<string, SettingError, never>
    */
   static uploadAvatarWithResilience(
     userId: string,
-    file: { uri: string; type?: string; name?: string },
+    file: { uri: string; type?: string; name?: string; oldAvatarUrl?: string },
   ) {
+    // Limited retry schedule for uploads - only 2 retries max
+    const uploadRetrySchedule = pipe(
+      Schedule.exponential('100 millis'),
+      Schedule.compose(Schedule.recurs(2)), // Limit to 2 retries total
+    );
+
     return pipe(
       ProfileServiceEffect.uploadAvatar(userId, file),
-      Effect.retry(retrySchedule),
-      Effect.timeout("30 seconds"),
+      Effect.retry(uploadRetrySchedule),
+      Effect.timeout("60 seconds"), // Increased from 30s to 60s
     );
   }
 

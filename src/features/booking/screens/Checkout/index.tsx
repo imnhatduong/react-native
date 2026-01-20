@@ -134,7 +134,7 @@ const CheckoutScreen = () => {
   );
 
   /**
-   * Schedule notifications for booking
+   * Schedule notifications for booking (runs in background)
    */
   const scheduleNotifications = useCallback(
     async (booking: Booking) => {
@@ -158,34 +158,38 @@ const CheckoutScreen = () => {
         // Get tickets from booking
         const tickets = booking.tickets || [];
 
-        // Schedule notifications for each ticket
-        for (const ticket of tickets) {
-          try {
-            // Schedule expiration notification (1 hour before ticket expires)
-            await scheduleTicketExpiration(
-              ticket.id,
-              movieTitle,
-              showDate,
-              showTime,
-              expirationDate,
-            );
+        // Schedule all notifications in parallel (faster)
+        const notificationPromises = tickets.flatMap(ticket => [
+          // Schedule expiration notification
+          scheduleTicketExpiration(
+            ticket.id,
+            movieTitle,
+            showDate,
+            showTime,
+            expirationDate,
+          ).catch(err => {
+            console.warn('[scheduleNotifications] Failed to schedule expiration notification:', err);
+          }),
 
-            // Schedule show reminder (1 hour before show)
-            await scheduleShowReminder(
-              ticket.id,
-              movieTitle,
-              showDate,
-              showTime,
-              showDateTime,
-            );
-          } catch {
-            // Don't block checkout if notification scheduling fails
-            toast.error('Failed to schedule notifications.');
-          }
-        }
-      } catch {
-        // Don't block checkout if notification scheduling fails
-        toast.error('Failed to schedule notifications.');
+          // Schedule show reminder
+          scheduleShowReminder(
+            ticket.id,
+            movieTitle,
+            showDate,
+            showTime,
+            showDateTime,
+          ).catch(err => {
+            console.warn('[scheduleNotifications] Failed to schedule reminder:', err);
+          }),
+        ]);
+
+        // Wait for all notifications to complete (but don't throw on individual failures)
+        await Promise.all(notificationPromises);
+
+        console.log('[scheduleNotifications] All notifications scheduled successfully');
+      } catch (error) {
+        console.error('[scheduleNotifications] Failed to schedule notifications:', error);
+        // Don't throw - notification failures shouldn't be visible to user
       }
     },
     [
@@ -193,7 +197,6 @@ const CheckoutScreen = () => {
       selectedMovie,
       scheduleTicketExpiration,
       scheduleShowReminder,
-      toast,
     ],
   );
 
@@ -216,8 +219,11 @@ const CheckoutScreen = () => {
 
     createBooking(bookingData, {
       onSuccess: async (booking: Booking) => {
-        // Schedule push notifications
-        await scheduleNotifications(booking);
+        // Schedule push notifications in background (don't block checkout)
+        // Notifications will be set up asynchronously
+        scheduleNotifications(booking).catch(err => {
+          console.error('[Checkout] Failed to schedule notifications:', err);
+        });
 
         clearSelectedMovie();
 
@@ -226,7 +232,7 @@ const CheckoutScreen = () => {
           'Booking confirmed! You will receive reminders before the show.',
         );
 
-        // Navigate to success screen
+        // Navigate to success screen immediately (don't wait for notifications)
         router.dismissAll();
         router.replace(ROUTES.CHECKOUT_SUCCESS as Href);
       },
