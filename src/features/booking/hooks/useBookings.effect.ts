@@ -6,31 +6,36 @@
  * @see https://effect.website/docs/essentials/EffectGen
  */
 
-import { useMutation, useQuery, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { Effect } from 'effect';
 
 // Constants
 import { API_CONFIG, PAGINATION, queryKeys } from '@/constants';
 
-// Service
-import { bookingsServiceEffect } from '@/features/booking/services/booking.effect';
+// Layers
+import { AppLayer, BookingService } from '@/effect/layers';
 
 // Stores
 import { useAuthStore } from '@/features/auth/store/auth.effect';
-import { useWalletStore } from '@/features/wallet/store/wallet';
+import { useWalletStore } from '@/features/wallet/store/wallet.effect';
 
 // Utils
 import { generateUUIDSync } from '@/utils/uuid';
 
 // Types
 import { BookingError } from '@/effect';
+import { CreateBookingData } from '@/features/booking/services/booking';
 import {
   Booking,
   BookingStatus,
   InfiniteBookingsData,
 } from '@/features/booking/types/booking';
 import { Showtime } from '@/features/booking/types/cinema';
-import { CreateBookingData } from '@/features/booking/services/booking';
 
 /**
  * Get bookings (Effect version)
@@ -52,8 +57,13 @@ export const useBookingsEffect = (status?: string) => {
 
   return useQuery({
     queryKey: queryKeys.bookings.list(user?.id, status),
-    queryFn: () =>
-      Effect.runPromise(bookingsServiceEffect.getBookings(user!.id, status)),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* BookingService;
+        return yield* service.getBookings(user!.id, status);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     enabled: !!user,
     staleTime: API_CONFIG.BOOKING_STALE_TIME,
     gcTime: API_CONFIG.QUERY_STALE_TIME,
@@ -83,15 +93,18 @@ export const useBookingsInfiniteEffect = (status?: string) => {
 
   return useInfiniteQuery({
     queryKey: queryKeys.bookings.infinite(user?.id, status),
-    queryFn: ({ pageParam = PAGINATION.PAGE_OFFSET }) =>
-      Effect.runPromise(
-        bookingsServiceEffect.getBookingsPaginated(
+    queryFn: ({ pageParam = PAGINATION.PAGE_OFFSET }) => {
+      const program = Effect.gen(function* () {
+        const service = yield* BookingService;
+        return yield* service.getBookingsPaginated(
           user!.id,
           status,
           pageParam,
           PAGINATION.PAGE_LIMIT,
-        ),
-      ),
+        );
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.length < PAGINATION.PAGE_LIMIT) return undefined;
       return allPages.length;
@@ -121,8 +134,13 @@ export const useBookingsInfiniteEffect = (status?: string) => {
 export const useBookingEffect = (bookingId: string) => {
   return useQuery({
     queryKey: queryKeys.bookings.detail(bookingId),
-    queryFn: () =>
-      Effect.runPromise(bookingsServiceEffect.getBookingById(bookingId)),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* BookingService;
+        return yield* service.getBookingById(bookingId);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
     enabled: !!bookingId,
     staleTime: API_CONFIG.BOOKING_STALE_TIME,
     gcTime: API_CONFIG.QUERY_STALE_TIME,
@@ -168,17 +186,32 @@ export const useCreateBookingEffect = () => {
 
   return useMutation({
     mutationFn: (data: Omit<CreateBookingData, 'walletId'>) => {
+      console.log('[useCreateBookingEffect] Wallet state:', {
+        hasWallet: !!wallet,
+        walletId: wallet?.id,
+        walletBalance: wallet?.balance,
+      });
+
       if (!wallet) {
+        console.error('[useCreateBookingEffect] Wallet not found in store');
         return Effect.runPromise(
           Effect.fail(BookingError.paymentFailed('Wallet not found')),
         );
       }
-      return Effect.runPromise(
-        bookingsServiceEffect.createBooking({
+
+      console.log('[useCreateBookingEffect] Creating booking with data:', {
+        ...data,
+        walletId: wallet.id,
+      });
+
+      const program = Effect.gen(function* () {
+        const service = yield* BookingService;
+        return yield* service.createBooking({
           ...data,
           walletId: wallet.id,
-        }),
-      );
+        });
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
     },
 
     onMutate: async newBooking => {
@@ -341,9 +374,11 @@ export const useCancelBookingEffect = () => {
       amount: number;
     }) => {
       // Cancel booking (includes refund via RPC)
-      return Effect.runPromise(
-        bookingsServiceEffect.cancelBooking(bookingId),
-      );
+      const program = Effect.gen(function* () {
+        const service = yield* BookingService;
+        return yield* service.cancelBooking(bookingId);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
     },
 
     onMutate: async ({ bookingId, amount }) => {
@@ -487,10 +522,13 @@ export const useReserveSeatsEffect = () => {
     }: {
       showtimeId: string;
       seats: string[];
-    }) =>
-      Effect.runPromise(
-        bookingsServiceEffect.reserveSeats(showtimeId, user!.id, seats),
-      ),
+    }) => {
+      const program = Effect.gen(function* () {
+        const service = yield* BookingService;
+        return yield* service.reserveSeats(showtimeId, user!.id, seats);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
 
     onSuccess: data => {
       // Store reservation ID (commented as it requires booking store)
@@ -542,8 +580,13 @@ export const useReleaseSeatsEffect = () => {
   // Note: setReservationId would come from booking store
 
   return useMutation({
-    mutationFn: (reservationId: string) =>
-      Effect.runPromise(bookingsServiceEffect.releaseSeats(reservationId)),
+    mutationFn: (reservationId: string) => {
+      const program = Effect.gen(function* () {
+        const service = yield* BookingService;
+        return yield* service.releaseSeats(reservationId);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
 
     onSuccess: () => {
       // if (setReservationId) {

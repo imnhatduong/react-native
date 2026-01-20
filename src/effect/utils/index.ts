@@ -16,3 +16,9 @@ export * from './concurrency';
 
 // Test utilities
 export * from './test-utils';
+
+// Service helpers (Layer creation, mocks, etc.)
+export * from './service-helpers';
+
+// Test mock layers
+export * from './test-mocks';

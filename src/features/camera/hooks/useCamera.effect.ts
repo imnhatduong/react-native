@@ -11,8 +11,9 @@
 
 import { Effect } from "effect";
 
-// Services
-import { cameraServiceEffect } from "@/features/camera/services/camera.effect";
+// Layers
+import { CameraService, AppLayer } from "@/effect/layers";
+import { runEffectWithLayer } from "@/effect/providers/runtime";
 
 // React Query
 import { useMutation } from "@tanstack/react-query";
@@ -45,8 +46,13 @@ import { useMutation } from "@tanstack/react-query";
  */
 export const usePickImageFromGallery = () => {
   return useMutation({
-    mutationFn: () =>
-      Effect.runPromise(cameraServiceEffect.pickImageFromGallery()),
+    mutationFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* CameraService;
+        return yield* service.pickImageFromGallery();
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
   });
 };
 
@@ -87,10 +93,13 @@ export const useCompressImage = () => {
       uri: string;
       maxSize?: number;
       quality?: number;
-    }) =>
-      Effect.runPromise(
-        cameraServiceEffect.compressImageWithResilience(uri, maxSize, quality),
-      ),
+    }) => {
+      const program = Effect.gen(function* () {
+        const service = yield* CameraService;
+        return yield* service.compressImageWithResilience(uri);
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
   });
 };
 
@@ -122,8 +131,13 @@ export const useCompressImage = () => {
  */
 export const useRequestCameraPermission = () => {
   return useMutation({
-    mutationFn: () =>
-      Effect.runPromise(cameraServiceEffect.requestCameraPermissionWithRetry()),
+    mutationFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* CameraService;
+        return yield* service.requestCameraPermission();
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
   });
 };
 
@@ -153,7 +167,12 @@ export const useRequestCameraPermission = () => {
  */
 export const useRequestGalleryPermission = () => {
   return useMutation({
-    mutationFn: () =>
-      Effect.runPromise(cameraServiceEffect.requestGalleryPermission()),
+    mutationFn: () => {
+      const program = Effect.gen(function* () {
+        const service = yield* CameraService;
+        return yield* service.requestGalleryPermission();
+      });
+      return Effect.runPromise(Effect.provide(program, AppLayer));
+    },
   });
 };

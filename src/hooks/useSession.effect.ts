@@ -11,14 +11,12 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 // Constants
 import { API_CONFIG, ERROR_MESSAGES, MESSAGES } from '@/constants';
 
-// Service
-import { authServiceEffect } from '@/features/auth/services/auth.effect';
+// Effect & DI
+import { Effect } from 'effect';
+import { AuthService, AppLayer } from '@/effect/layers';
 
 // Store
 import { useAuthStore } from '@/features/auth/store/auth.effect';
-
-// Effect
-import { Effect } from 'effect';
 
 // Types
 import { AuthError } from '@/effect';
@@ -26,7 +24,7 @@ import { ChangePasswordData } from '@/features/auth/types/auth';
 import { useToastAlert } from './useToast';
 
 // Runtime
-import { runEffect } from '@/effect/providers/runtime';
+import { runEffectWithLayer } from '@/effect/providers/runtime';
 
 // Metrics
 import { AppMetrics } from '@/effect/telemetry/metrics';
@@ -49,13 +47,20 @@ import { AppMetrics } from '@/effect/telemetry/metrics';
 export const useSessionEffect = () => {
   return useQuery({
     queryKey: ['session'],
-    queryFn: () =>
-      runEffect(
-        authServiceEffect.getSession(),
+    queryFn: () => {
+      const program = Effect.gen(function* () {
+        const authService = yield* AuthService;
+        return yield* authService.getSession();
+      });
+
+      return runEffectWithLayer(
+        program,
+        AppLayer,
         'auth_get_session',
         AppMetrics.authSignInCount,
         AppMetrics.authSignInFailed,
-      ),
+      );
+    },
     staleTime: API_CONFIG.QUERY_STALE_TIME,
   });
 };
@@ -80,13 +85,20 @@ export const useSessionEffect = () => {
  */
 export const useRefreshSessionEffect = () => {
   return useMutation({
-    mutationFn: () =>
-      runEffect(
-        authServiceEffect.refreshSession(),
+    mutationFn: () => {
+      const program = Effect.gen(function* () {
+        const authService = yield* AuthService;
+        return yield* authService.refreshSession();
+      });
+
+      return runEffectWithLayer(
+        program,
+        AppLayer,
         'auth_refresh_session',
         AppMetrics.authSignInCount,
         AppMetrics.authSignInFailed,
-      ),
+      );
+    },
   });
 };
 
@@ -114,13 +126,20 @@ export const useResetPasswordEffect = () => {
   const toast = useToastAlert();
 
   return useMutation({
-    mutationFn: (email: string) =>
-      runEffect(
-        authServiceEffect.resetPassword(email),
+    mutationFn: (email: string) => {
+      const program = Effect.gen(function* () {
+        const authService = yield* AuthService;
+        return yield* authService.resetPassword(email);
+      });
+
+      return runEffectWithLayer(
+        program,
+        AppLayer,
         'auth_reset_password',
         AppMetrics.authSignInCount,
         AppMetrics.authSignInFailed,
-      ),
+      );
+    },
 
     onSuccess: () => {
       toast.success('Password reset email sent');
@@ -164,15 +183,17 @@ export const useChangePasswordEffect = () => {
 
   return useMutation({
     mutationFn: (data: ChangePasswordData) => {
-      return runEffect(
-        authServiceEffect.changePassword(
-          user?.email,
-          data.currentPassword,
-          data.newPassword,
-        ),
+      const program = Effect.gen(function* () {
+        const authService = yield* AuthService;
+        return yield* authService.changePassword(data);
+      });
+
+      return runEffectWithLayer(
+        program,
+        AppLayer,
         'auth_change_password',
-        AppMetrics.authSignInCount,
-        AppMetrics.authSignInFailed,
+        AppMetrics.authChangePasswordCount,
+        AppMetrics.authChangePasswordFailed,
       );
     },
     onSuccess: () => {

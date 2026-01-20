@@ -158,43 +158,88 @@ export const AppMetrics = {
   authSignInFailed: 'auth_sign_in_failed',
   authSignUpFailed: 'auth_sign_up_failed',
   authSignOutCount: 'auth_sign_out_count',
+  authChangePasswordCount: 'auth_change_password_count',
+  authChangePasswordFailed: 'auth_change_password_failed',
 
   // Wallet metrics
   walletFetchCount: 'wallet_fetch_count',
   walletFetchFailed: 'wallet_fetch_failed',
   walletTopUpCount: 'wallet_top_up_count',
   walletTopUpFailed: 'wallet_top_up_failed',
+  walletCreateCount: 'wallet_create_count',
+  walletCreateFailed: 'wallet_create_failed',
+  walletTransactionFetchCount: 'wallet_transaction_fetch_count',
+  walletTransactionFetchFailed: 'wallet_transaction_fetch_failed',
 
   // Booking metrics
   bookingCreateCount: 'booking_create_count',
   bookingCreateFailed: 'booking_create_failed',
   bookingCancelCount: 'booking_cancel_count',
   bookingCancelFailed: 'booking_cancel_failed',
+  bookingFetchCount: 'booking_fetch_count',
+  bookingFetchFailed: 'booking_fetch_failed',
+  bookingReserveSeatsCount: 'booking_reserve_seats_count',
+  bookingReserveSeatsFailed: 'booking_reserve_seats_failed',
+  bookingReleaseSeatsCount: 'booking_release_seats_count',
+  bookingReleaseSeatsFailed: 'booking_release_seats_failed',
 
   // Ticket metrics
   ticketFetchCount: 'ticket_fetch_count',
   ticketFetchFailed: 'ticket_fetch_failed',
   ticketExpireCount: 'ticket_expire_count',
+  ticketValidateCount: 'ticket_validate_count',
+  ticketValidateFailed: 'ticket_validate_failed',
+  ticketCheckStatusCount: 'ticket_check_status_count',
+  ticketCheckStatusFailed: 'ticket_check_status_failed',
 
   // Movie metrics
   movieFetchCount: 'movie_fetch_count',
   movieFetchFailed: 'movie_fetch_failed',
   movieSearchCount: 'movie_search_count',
+  movieSearchFailed: 'movie_search_failed',
+  movieGetByIdCount: 'movie_get_by_id_count',
+  movieGetByIdFailed: 'movie_get_by_id_failed',
+  showtimeFetchCount: 'showtime_fetch_count',
+  showtimeFetchFailed: 'showtime_fetch_failed',
 
   // Cinema metrics
   cinemaFetchCount: 'cinema_fetch_count',
   cinemaFetchFailed: 'cinema_fetch_failed',
+  cinemaGetByIdCount: 'cinema_get_by_id_count',
+  cinemaGetByIdFailed: 'cinema_get_by_id_failed',
 
   // Notification metrics
   notificationSendCount: 'notification_send_count',
   notificationSendFailed: 'notification_send_failed',
   notificationScheduleCount: 'notification_schedule_count',
+  pushRegisterCount: 'push_register_count',
+  pushRegisterFailed: 'push_register_failed',
+  pushTokenSaveCount: 'push_token_save_count',
+  pushTokenSaveFailed: 'push_token_save_failed',
+  pushTokenDeactivateCount: 'push_token_deactivate_count',
+  pushTokenDeactivateFailed: 'push_token_deactivate_failed',
+  pushTokenDeleteCount: 'push_token_delete_count',
+  pushTokenDeleteFailed: 'push_token_delete_failed',
 
   // Camera metrics
   cameraPickCount: 'camera_pick_count',
   cameraPickFailed: 'camera_pick_failed',
   imageCompressCount: 'image_compress_count',
   imageCompressFailed: 'image_compress_failed',
+  cameraPermissionCount: 'camera_permission_count',
+  cameraPermissionFailed: 'camera_permission_failed',
+  galleryPermissionCount: 'gallery_permission_count',
+  galleryPermissionFailed: 'gallery_permission_failed',
+
+  // Profile/Settings metrics
+  profileFetchCount: 'profile_fetch_count',
+  profileFetchFailed: 'profile_fetch_failed',
+  profileUpdateCount: 'profile_update_count',
+  profileUpdateFailed: 'profile_update_failed',
+  avatarUploadCount: 'avatar_upload_count',
+  avatarUploadFailed: 'avatar_upload_failed',
+  avatarDeleteCount: 'avatar_delete_count',
+  avatarDeleteFailed: 'avatar_delete_failed',
 
   // Performance metrics
   operationDuration: 'operation_duration_milliseconds',

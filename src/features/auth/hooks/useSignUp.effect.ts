@@ -6,8 +6,9 @@
  * @see https://effect.website/docs/essentials/EffectGen
  */
 
-// Services
-import { authServiceEffect } from '@/features/auth/services/auth.effect';
+// Effect & DI
+import { Effect } from 'effect';
+import { AuthService, AppLayer } from '@/effect/layers';
 
 // Error types
 
@@ -23,7 +24,7 @@ import { ERROR_MESSAGES, MESSAGES, ToastType } from '@/constants';
 import { useToastAlert } from '@/hooks/useToast';
 
 // Runtime
-import { runEffect } from '@/effect/providers/runtime';
+import { runEffectWithLayer } from '@/effect/providers/runtime';
 
 // Metrics
 import { AppMetrics } from '@/effect/telemetry/metrics';
@@ -58,13 +59,20 @@ export const useSignUpEffect = () => {
   const toast = useToastAlert();
 
   return useMutation({
-    mutationFn: (data: SignUpData) =>
-      runEffect(
-        authServiceEffect.signUp(data),
+    mutationFn: (data: SignUpData) => {
+      const program = Effect.gen(function* () {
+        const authService = yield* AuthService;
+        return yield* authService.signUp(data);
+      });
+
+      return runEffectWithLayer(
+        program,
+        AppLayer,
         'auth_sign_up',
         AppMetrics.authSignUpCount,
         AppMetrics.authSignUpFailed,
-      ),
+      );
+    },
     onSuccess: () => {
       toast.alert(
         MESSAGES.SIGNUP_SUCCESS,

@@ -102,26 +102,53 @@ export const runSync = <E, A>(effect: Effect.Effect<A, E, never>): A => {
 };
 
 /**
- * Run an Effect program with a custom layer
+ * Run an Effect program with a custom layer and optional metrics
  *
- * Useful for testing with mock dependencies
+ * Useful for testing with mock dependencies or for using Layer-based DI
  *
  * @example
  * ```ts
  * import { runEffectWithLayer } from "@/effect/providers/runtime"
+ * import { AppLayer } from "@/effect/layers"
  *
- * const program = runEffectWithLayer(
- *   myService.operation(),
- *   TestLayer
+ * const program = Effect.gen(function* () {
+ *   const service = yield* ServiceTag
+ *   return yield* service.operation()
+ * })
+ *
+ * const result = await runEffectWithLayer(
+ *   program,
+ *   AppLayer,
+ *   'operation_name',
+ *   successMetric,
+ *   failureMetric
  * )
  * ```
  */
 export const runEffectWithLayer = <E, A, R>(
   effect: Effect.Effect<A, E, R>,
   layer: Layer.Layer<R>,
+  name?: string,
+  successMetric?: string,
+  failureMetric?: string,
 ): Promise<A> => {
+  let program = effect;
+
   // Merge Dev Tools layer with the custom layer
   const finalLayer = isDevelopment ? Layer.merge(layer, DevToolsLive) : layer;
 
-  return Effect.runPromise(Effect.provide(effect, finalLayer));
+  // Provide dependencies
+  program = Effect.provide(program, finalLayer);
+
+  // Add tracing if in development or name provided
+  if (isDevelopment || name) {
+    program = withTracing(program);
+  }
+
+  // Add metrics if provided
+  if (name && successMetric && failureMetric) {
+    program = withMetrics(name, successMetric, failureMetric, program);
+  }
+
+  return Effect.runPromise(program as Effect.Effect<A, E, never>);
 };
