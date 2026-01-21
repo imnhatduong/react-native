@@ -77,7 +77,6 @@ export const useTicketExpirationEffect = () => {
 
       return expiredCount;
     } catch (error) {
-      console.error('Failed to check expired tickets:', error);
       return 0;
     }
   }, [user?.id, queryClient]);
@@ -108,7 +107,6 @@ export const useTicketExpirationEffect = () => {
 
         return status;
       } catch (error) {
-        console.error('Failed to check ticket status:', error);
         return TicketStatus.EXPIRED;
       }
     },
@@ -130,7 +128,6 @@ export const useTicketExpirationEffect = () => {
 
       return expiredTickets;
     } catch (error) {
-      console.error('Failed to get expired tickets:', error);
       return [];
     }
   }, []);

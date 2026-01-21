@@ -182,27 +182,14 @@ export const useCreateBookingEffect = () => {
   const queryClient = useQueryClient();
   const user = useAuthStore(state => state.user);
   const wallet = useWalletStore(state => state.wallet);
-  const resetBooking = useQueryClient; // Assuming reset is a store action
 
   return useMutation({
     mutationFn: (data: Omit<CreateBookingData, 'walletId'>) => {
-      console.log('[useCreateBookingEffect] Wallet state:', {
-        hasWallet: !!wallet,
-        walletId: wallet?.id,
-        walletBalance: wallet?.balance,
-      });
-
       if (!wallet) {
-        console.error('[useCreateBookingEffect] Wallet not found in store');
         return Effect.runPromise(
           Effect.fail(BookingError.paymentFailed('Wallet not found')),
         );
       }
-
-      console.log('[useCreateBookingEffect] Creating booking with data:', {
-        ...data,
-        walletId: wallet.id,
-      });
 
       const program = Effect.gen(function* () {
         const service = yield* BookingService;

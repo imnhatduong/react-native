@@ -1,4 +1,5 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
 import { TextInput } from 'react-native';
 
 // Component
@@ -42,37 +43,51 @@ describe('EditProfileForm Component', () => {
 
   describe('Rendering', () => {
     it('should render without crashing', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       expect(getByTestId('signup-fullname-input')).toBeTruthy();
     });
 
     it('should render full name input field', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       expect(getByTestId('signup-fullname-input')).toBeTruthy();
     });
 
     it('should render email input field', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       expect(getByTestId('signup-email-input')).toBeTruthy();
     });
 
     it('should render address input field', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       expect(getByTestId('edit-address-input')).toBeTruthy();
     });
 
     it('should render phone number input field', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       expect(getByTestId('edit-phone-number-input')).toBeTruthy();
     });
 
     it('should render submit button', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       expect(getByTestId('update-my-profile-submit-button')).toBeTruthy();
     });
 
     it('should display correct labels', () => {
-      const { getByText } = render(<EditProfileForm {...defaultProps} />);
+      const { getByText } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       expect(getByText('Full Name')).toBeTruthy();
       expect(getByText('Email Address')).toBeTruthy();
       expect(getByText('Address')).toBeTruthy();
@@ -80,12 +95,16 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should display submit button with correct text', () => {
-      const { getByText } = render(<EditProfileForm {...defaultProps} />);
+      const { getByText } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       expect(getByText('Update My Profile')).toBeTruthy();
     });
 
     it('should display default values from userInfo', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
 
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const emailInput = getByTestId('signup-email-input-input');
@@ -101,7 +120,9 @@ describe('EditProfileForm Component', () => {
 
   describe('Form Interaction', () => {
     it('should allow typing in full name input', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const fullNameInput = getByTestId('signup-fullname-input-input');
 
       fireEvent.changeText(fullNameInput, 'Jane Smith');
@@ -109,7 +130,9 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should allow typing in email input', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const emailInput = getByTestId('signup-email-input-input');
 
       fireEvent.changeText(emailInput, 'jane@example.com');
@@ -117,7 +140,9 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should allow typing in address input', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const addressInput = getByTestId('edit-address-input-input');
 
       fireEvent.changeText(addressInput, '456 Oak Ave');
@@ -125,7 +150,9 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should allow typing in phone number input', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const phoneNumberInput = getByTestId('edit-phone-number-input-input');
 
       fireEvent.changeText(phoneNumberInput, '+9876543210');
@@ -133,7 +160,9 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should focus email input when full name input submits', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const fullNameInput = getByTestId('signup-fullname-input-input');
 
       const focusSpy = jest.spyOn(TextInput.prototype, 'focus');
@@ -146,7 +175,9 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should focus address input when email input submits', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const emailInput = getByTestId('signup-email-input-input');
 
       const focusSpy = jest.spyOn(TextInput.prototype, 'focus');
@@ -159,7 +190,9 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should focus phone number input when address input submits', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const addressInput = getByTestId('edit-address-input-input');
 
       const focusSpy = jest.spyOn(TextInput.prototype, 'focus');
@@ -174,7 +207,7 @@ describe('EditProfileForm Component', () => {
 
   describe('Form Validation', () => {
     it('should show validation error when full name is empty', async () => {
-      const { getByTestId, queryByTestId } = render(
+      const { getByTestId, queryByTestId } = renderWithProviders(
         <EditProfileForm {...defaultProps} />,
       );
       const fullNameInput = getByTestId('signup-fullname-input-input');
@@ -189,7 +222,7 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should show validation error when full name is too short', async () => {
-      const { getByTestId, queryByTestId } = render(
+      const { getByTestId, queryByTestId } = renderWithProviders(
         <EditProfileForm {...defaultProps} />,
       );
       const fullNameInput = getByTestId('signup-fullname-input-input');
@@ -204,7 +237,7 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should show validation error when email is invalid', async () => {
-      const { getByTestId, queryByTestId } = render(
+      const { getByTestId, queryByTestId } = renderWithProviders(
         <EditProfileForm {...defaultProps} />,
       );
       const emailInput = getByTestId('signup-email-input-input');
@@ -219,7 +252,7 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should show validation error when email is empty', async () => {
-      const { getByTestId, queryByTestId } = render(
+      const { getByTestId, queryByTestId } = renderWithProviders(
         <EditProfileForm {...defaultProps} />,
       );
       const emailInput = getByTestId('signup-email-input-input');
@@ -234,7 +267,7 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should show validation error for invalid phone number format', async () => {
-      const { getByTestId, queryByTestId } = render(
+      const { getByTestId, queryByTestId } = renderWithProviders(
         <EditProfileForm {...defaultProps} />,
       );
       const phoneNumberInput = getByTestId('edit-phone-number-input-input');
@@ -249,7 +282,7 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should not show error when all fields are valid', async () => {
-      const { getByTestId, queryByTestId } = render(
+      const { getByTestId, queryByTestId } = renderWithProviders(
         <EditProfileForm {...defaultProps} />,
       );
 
@@ -269,7 +302,7 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should allow empty address field', async () => {
-      const { getByTestId, queryByTestId } = render(
+      const { getByTestId, queryByTestId } = renderWithProviders(
         <EditProfileForm {...defaultProps} />,
       );
       const addressInput = getByTestId('edit-address-input-input');
@@ -283,7 +316,7 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should allow empty phone number field', async () => {
-      const { getByTestId, queryByTestId } = render(
+      const { getByTestId, queryByTestId } = renderWithProviders(
         <EditProfileForm {...defaultProps} />,
       );
       const phoneNumberInput = getByTestId('edit-phone-number-input-input');
@@ -299,7 +332,9 @@ describe('EditProfileForm Component', () => {
 
   describe('Form Submission', () => {
     it('should call onSubmit with only dirty fields on submit', async () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const submitButton = getByTestId('update-my-profile-submit-button');
 
@@ -314,7 +349,9 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should include multiple dirty fields in submission', async () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const addressInput = getByTestId('edit-address-input-input');
       const submitButton = getByTestId('update-my-profile-submit-button');
@@ -332,7 +369,9 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should not call onSubmit when no fields are dirty', async () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const submitButton = getByTestId('update-my-profile-submit-button');
 
       fireEvent.press(submitButton);
@@ -343,7 +382,9 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should handle phone number update', async () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const phoneNumberInput = getByTestId('edit-phone-number-input-input');
       const submitButton = getByTestId('update-my-profile-submit-button');
 
@@ -360,14 +401,18 @@ describe('EditProfileForm Component', () => {
 
   describe('Button State', () => {
     it('should have submit button disabled when form is not dirty', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const submitButton = getByTestId('update-my-profile-submit-button');
 
       expect(submitButton.props.accessibilityState?.disabled).toBe(true);
     });
 
     it('should have submit button enabled when form is dirty', async () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const submitButton = getByTestId('update-my-profile-submit-button');
 
@@ -379,7 +424,7 @@ describe('EditProfileForm Component', () => {
     });
 
     it('should have submit button disabled when isPending is true', () => {
-      const { getByTestId } = render(
+      const { getByTestId } = renderWithProviders(
         <EditProfileForm {...defaultProps} isPending={true} />,
       );
       const submitButton = getByTestId('update-my-profile-submit-button');
@@ -390,7 +435,7 @@ describe('EditProfileForm Component', () => {
 
   describe('Empty User Info', () => {
     it('should render with empty userInfo', () => {
-      const { getByTestId } = render(
+      const { getByTestId } = renderWithProviders(
         <EditProfileForm
           userInfo={undefined}
           isPending={false}
@@ -410,7 +455,7 @@ describe('EditProfileForm Component', () => {
         phoneNumber: undefined,
       };
 
-      const { getByTestId } = render(
+      const { getByTestId } = renderWithProviders(
         <EditProfileForm
           userInfo={userWithNulls}
           isPending={false}
@@ -428,19 +473,23 @@ describe('EditProfileForm Component', () => {
 
   describe('Accessibility', () => {
     it('should render avatar container', () => {
-      const { getByTestId } = render(<EditProfileForm {...defaultProps} />);
+      const { getByTestId } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       expect(getByTestId('avatar-container')).toBeTruthy();
     });
   });
 
   describe('Snapshot', () => {
     it('should match snapshot', () => {
-      const { toJSON } = render(<EditProfileForm {...defaultProps} />);
+      const { toJSON } = renderWithProviders(
+        <EditProfileForm {...defaultProps} />,
+      );
       expect(toJSON()).toMatchSnapshot();
     });
 
     it('should match snapshot with empty userInfo', () => {
-      const { toJSON } = render(
+      const { toJSON } = renderWithProviders(
         <EditProfileForm
           userInfo={undefined}
           isPending={false}

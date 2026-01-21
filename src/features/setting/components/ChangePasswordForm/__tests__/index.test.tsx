@@ -1,4 +1,5 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 import { TextInput } from 'react-native';
 
 // Component
@@ -24,8 +25,8 @@ jest.mock('@/hooks/useToast', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useSession', () => ({
-  useUpdatePassword: () => ({
+jest.mock('@/hooks/useSession.effect', () => ({
+  useChangePasswordEffect: () => ({
     mutate: mockUpdatePassword,
     isPending: false,
   }),
@@ -43,46 +44,46 @@ describe('ChangePasswordForm Component', () => {
 
   describe('Rendering', () => {
     it('should render without crashing', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       expect(getByTestId('current-password-input')).toBeTruthy();
     });
 
     it('should render current password input field', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       expect(getByTestId('current-password-input')).toBeTruthy();
     });
 
     it('should render new password input field', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       expect(getByTestId('new-password-input')).toBeTruthy();
     });
 
     it('should render confirm password input field', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       expect(getByTestId('confirm-password-input')).toBeTruthy();
     });
 
     it('should render submit button', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       expect(getByTestId('change-password-submit-button')).toBeTruthy();
     });
 
     it('should display correct labels', () => {
-      const { getByText } = render(<ChangePasswordForm />);
+      const { getByText } = renderWithProviders(<ChangePasswordForm />);
       expect(getByText('Current Password')).toBeTruthy();
       expect(getByText('Password')).toBeTruthy();
       expect(getByText('Confirm Password')).toBeTruthy();
     });
 
     it('should display submit button with correct text', () => {
-      const { getByText } = render(<ChangePasswordForm />);
+      const { getByText } = renderWithProviders(<ChangePasswordForm />);
       expect(getByText('Change Password')).toBeTruthy();
     });
   });
 
   describe('Form Interaction', () => {
     it('should allow typing in current password input', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const currentPasswordInput = getByTestId('current-password-input-input');
 
       fireEvent.changeText(currentPasswordInput, 'CurrentPass123!');
@@ -90,7 +91,7 @@ describe('ChangePasswordForm Component', () => {
     });
 
     it('should allow typing in new password input', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
 
       fireEvent.changeText(newPasswordInput, 'NewPass123!');
@@ -98,7 +99,7 @@ describe('ChangePasswordForm Component', () => {
     });
 
     it('should allow typing in confirm password input', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
 
       fireEvent.changeText(confirmPasswordInput, 'NewPass123!');
@@ -106,7 +107,7 @@ describe('ChangePasswordForm Component', () => {
     });
 
     it('should focus new password input when current password input submits', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const currentPasswordInput = getByTestId('current-password-input-input');
 
       const focusSpy = jest.spyOn(TextInput.prototype, 'focus');
@@ -119,7 +120,7 @@ describe('ChangePasswordForm Component', () => {
     });
 
     it('should focus confirm password input when new password input submits', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
 
       const focusSpy = jest.spyOn(TextInput.prototype, 'focus');
@@ -134,7 +135,9 @@ describe('ChangePasswordForm Component', () => {
 
   describe('Form Validation', () => {
     it('should show validation error when current password is empty', async () => {
-      const { getByTestId, queryByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <ChangePasswordForm />,
+      );
       const currentPasswordInput = getByTestId('current-password-input-input');
 
       fireEvent.changeText(currentPasswordInput, '');
@@ -147,7 +150,9 @@ describe('ChangePasswordForm Component', () => {
     });
 
     it('should show validation error for short new password', async () => {
-      const { getByTestId, queryByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <ChangePasswordForm />,
+      );
       const newPasswordInput = getByTestId('new-password-input-input');
 
       fireEvent.changeText(newPasswordInput, 'short');
@@ -160,7 +165,9 @@ describe('ChangePasswordForm Component', () => {
     });
 
     it('should show validation error when new password lacks uppercase', async () => {
-      const { getByTestId, queryByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <ChangePasswordForm />,
+      );
       const newPasswordInput = getByTestId('new-password-input-input');
 
       fireEvent.changeText(newPasswordInput, 'lowercaseonly1!');
@@ -173,7 +180,9 @@ describe('ChangePasswordForm Component', () => {
     });
 
     it('should show validation error when new password lacks lowercase', async () => {
-      const { getByTestId, queryByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <ChangePasswordForm />,
+      );
       const newPasswordInput = getByTestId('new-password-input-input');
 
       fireEvent.changeText(newPasswordInput, 'UPPERCASEONLY1!');
@@ -186,7 +195,9 @@ describe('ChangePasswordForm Component', () => {
     });
 
     it('should show validation error when new password lacks special character', async () => {
-      const { getByTestId, queryByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <ChangePasswordForm />,
+      );
       const newPasswordInput = getByTestId('new-password-input-input');
 
       fireEvent.changeText(newPasswordInput, 'NoSpecialChar1');
@@ -199,7 +210,9 @@ describe('ChangePasswordForm Component', () => {
     });
 
     it('should show validation error when passwords do not match', async () => {
-      const { getByTestId, queryByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <ChangePasswordForm />,
+      );
       const currentPasswordInput = getByTestId('current-password-input-input');
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
@@ -218,7 +231,9 @@ describe('ChangePasswordForm Component', () => {
     });
 
     it('should show validation error when confirm password is empty', async () => {
-      const { getByTestId, queryByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <ChangePasswordForm />,
+      );
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
 
@@ -235,7 +250,9 @@ describe('ChangePasswordForm Component', () => {
     });
 
     it('should not show error when all fields are valid', async () => {
-      const { getByTestId, queryByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <ChangePasswordForm />,
+      );
       const currentPasswordInput = getByTestId('current-password-input-input');
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
@@ -259,7 +276,7 @@ describe('ChangePasswordForm Component', () => {
 
   describe('Form Submission', () => {
     it('should call updatePassword with form data on submit', async () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const currentPasswordInput = getByTestId('current-password-input-input');
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
@@ -291,7 +308,7 @@ describe('ChangePasswordForm Component', () => {
         options.onSuccess();
       });
 
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const currentPasswordInput = getByTestId('current-password-input-input');
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
@@ -323,7 +340,7 @@ describe('ChangePasswordForm Component', () => {
         options.onSuccess();
       });
 
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const currentPasswordInput = getByTestId('current-password-input-input');
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
@@ -358,7 +375,7 @@ describe('ChangePasswordForm Component', () => {
         options.onError(new Error(errorMessage));
       });
 
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const currentPasswordInput = getByTestId('current-password-input-input');
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
@@ -385,7 +402,7 @@ describe('ChangePasswordForm Component', () => {
         options.onError('Some string error');
       });
 
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const currentPasswordInput = getByTestId('current-password-input-input');
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
@@ -410,14 +427,14 @@ describe('ChangePasswordForm Component', () => {
 
   describe('Button State', () => {
     it('should have submit button disabled when form is empty', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const submitButton = getByTestId('change-password-submit-button');
 
       expect(submitButton.props.accessibilityState?.disabled).toBe(true);
     });
 
     it('should have submit button enabled when form is dirty', async () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const currentPasswordInput = getByTestId('current-password-input-input');
       const submitButton = getByTestId('change-password-submit-button');
 
@@ -431,7 +448,7 @@ describe('ChangePasswordForm Component', () => {
 
   describe('Accessibility', () => {
     it('should have correct accessibility labels', () => {
-      const { getByLabelText, getAllByLabelText } = render(
+      const { getByLabelText, getAllByLabelText } = renderWithProviders(
         <ChangePasswordForm />,
       );
 
@@ -444,26 +461,26 @@ describe('ChangePasswordForm Component', () => {
 
   describe('Password Visibility Toggle', () => {
     it('should render password toggle button for current password', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       expect(
         getByTestId('current-password-input-password-toggle'),
       ).toBeTruthy();
     });
 
     it('should render password toggle button for new password', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       expect(getByTestId('new-password-input-password-toggle')).toBeTruthy();
     });
 
     it('should render password toggle button for confirm password', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       expect(
         getByTestId('confirm-password-input-password-toggle'),
       ).toBeTruthy();
     });
 
     it('should toggle current password visibility when toggle is pressed', () => {
-      const { getByTestId } = render(<ChangePasswordForm />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordForm />);
       const currentPasswordInput = getByTestId('current-password-input-input');
       const toggleButton = getByTestId(
         'current-password-input-password-toggle',
@@ -488,7 +505,7 @@ describe('ChangePasswordForm Component', () => {
 
   describe('Snapshot', () => {
     it('should match snapshot', () => {
-      const { toJSON } = render(<ChangePasswordForm />);
+      const { toJSON } = renderWithProviders(<ChangePasswordForm />);
       expect(toJSON()).toMatchSnapshot();
     });
   });

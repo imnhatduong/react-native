@@ -1,4 +1,5 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
+import { fireEvent } from '@testing-library/react-native';
 
 import MyTicketScreen from '../index';
 
@@ -70,14 +71,14 @@ let mockIsFetchingNextPage = false;
 let mockHasNextPage = false;
 let mockIsRefetching = false;
 
-jest.mock('@/features/ticket/hooks/useTicketExpiration', () => ({
-  useTicketExpiration: () => ({
+jest.mock('@/features/ticket/hooks/useTicketExpiration.effect', () => ({
+  useTicketExpirationEffect: () => ({
     checkExpiredTickets: mockCheckExpiredTickets,
   }),
 }));
 
-jest.mock('@/features/ticket/hooks/useTickets', () => ({
-  useTicketsInfinite: () => ({
+jest.mock('@/features/ticket/hooks/useTickets.effect', () => ({
+  useTicketsInfiniteEffect: () => ({
     data: mockTicketsData,
     isLoading: mockIsLoading,
     isError: mockIsError,
@@ -203,7 +204,7 @@ describe('MyTicketScreen', () => {
       mockIsLoading = true;
       mockTicketsData = { pages: [] };
 
-      const { getAllByTestId } = render(<MyTicketScreen />);
+      const { getAllByTestId } = renderWithProviders(<MyTicketScreen />);
 
       const skeletons = getAllByTestId('horizontal-card-skeleton');
       expect(skeletons.length).toBeGreaterThan(0);
@@ -213,7 +214,7 @@ describe('MyTicketScreen', () => {
       mockIsLoading = true;
       mockTicketsData = { pages: [] };
 
-      const { getAllByTestId } = render(<MyTicketScreen />);
+      const { getAllByTestId } = renderWithProviders(<MyTicketScreen />);
 
       const skeletons = getAllByTestId('horizontal-card-skeleton');
       expect(skeletons.length).toBe(3);
@@ -226,7 +227,7 @@ describe('MyTicketScreen', () => {
       mockError = new Error('Network error');
       mockTicketsData = { pages: [] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(
         getByText(
@@ -241,7 +242,7 @@ describe('MyTicketScreen', () => {
       mockError = new Error('Network error');
       mockTicketsData = { pages: [] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByText('Retry')).toBeTruthy();
     });
@@ -251,7 +252,7 @@ describe('MyTicketScreen', () => {
       mockError = new Error('Network error');
       mockTicketsData = { pages: [] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       fireEvent.press(getByText('Retry'));
 
@@ -263,7 +264,7 @@ describe('MyTicketScreen', () => {
       mockError = new Error('');
       mockTicketsData = { pages: [] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByText('Please try again')).toBeTruthy();
     });
@@ -273,7 +274,7 @@ describe('MyTicketScreen', () => {
     it('should show empty message when no tickets', () => {
       mockTicketsData = { pages: [] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByText('No tickets yet')).toBeTruthy();
       expect(
@@ -284,7 +285,7 @@ describe('MyTicketScreen', () => {
     it('should show Book Now button when no tickets', () => {
       mockTicketsData = { pages: [] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByText('Book Now')).toBeTruthy();
     });
@@ -292,7 +293,7 @@ describe('MyTicketScreen', () => {
     it('should navigate to home when Book Now is pressed', () => {
       mockTicketsData = { pages: [] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       fireEvent.press(getByText('Book Now'));
 
@@ -302,7 +303,7 @@ describe('MyTicketScreen', () => {
     it('should show active tickets empty message when active tab selected', () => {
       mockTicketsData = { pages: [] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       // Switch to Active tab
       fireEvent.press(getByText('Active'));
@@ -316,7 +317,7 @@ describe('MyTicketScreen', () => {
     it('should show expired tickets empty message when expired tab selected', () => {
       mockTicketsData = { pages: [] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       // Switch to Expired tab
       fireEvent.press(getByText('Expired'));
@@ -333,7 +334,7 @@ describe('MyTicketScreen', () => {
       const ticket = createMockTicket('1');
       mockTicketsData = { pages: [[ticket]] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByText('Test Movie 1')).toBeTruthy();
     });
@@ -346,7 +347,7 @@ describe('MyTicketScreen', () => {
       ];
       mockTicketsData = { pages: [tickets] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByText('Test Movie 1')).toBeTruthy();
       expect(getByText('Test Movie 2')).toBeTruthy();
@@ -357,7 +358,7 @@ describe('MyTicketScreen', () => {
       const ticket = createMockTicket('ticket-123');
       mockTicketsData = { pages: [[ticket]] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       fireEvent.press(getByText('Test Movie ticket-123'));
 
@@ -374,7 +375,7 @@ describe('MyTicketScreen', () => {
       ];
       mockTicketsData = { pages: [tickets] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByText('Test Movie 1')).toBeTruthy();
       expect(getByText('Test Movie 2')).toBeTruthy();
@@ -388,7 +389,9 @@ describe('MyTicketScreen', () => {
       ];
       mockTicketsData = { pages: [tickets] };
 
-      const { getByText, queryByText } = render(<MyTicketScreen />);
+      const { getByText, queryByText } = renderWithProviders(
+        <MyTicketScreen />,
+      );
 
       // Switch to Active tab
       fireEvent.press(getByText('Active'));
@@ -406,7 +409,9 @@ describe('MyTicketScreen', () => {
       ];
       mockTicketsData = { pages: [tickets] };
 
-      const { getByText, queryByText } = render(<MyTicketScreen />);
+      const { getByText, queryByText } = renderWithProviders(
+        <MyTicketScreen />,
+      );
 
       // Switch to Expired tab
       fireEvent.press(getByText('Expired'));
@@ -424,7 +429,7 @@ describe('MyTicketScreen', () => {
       ];
       mockTicketsData = { pages: [tickets] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       // Switch to Active tab
       fireEvent.press(getByText('Active'));
@@ -442,7 +447,7 @@ describe('MyTicketScreen', () => {
       mockTicketsData = { pages: [[ticket]] };
       mockHasNextPage = true;
 
-      const { getByLabelText } = render(<MyTicketScreen />);
+      const { getByLabelText } = renderWithProviders(<MyTicketScreen />);
 
       const list = getByLabelText(/Tickets list/);
       fireEvent(list, 'onEndReached');
@@ -455,7 +460,7 @@ describe('MyTicketScreen', () => {
       mockTicketsData = { pages: [[ticket]] };
       mockHasNextPage = false;
 
-      const { getByLabelText } = render(<MyTicketScreen />);
+      const { getByLabelText } = renderWithProviders(<MyTicketScreen />);
 
       const list = getByLabelText(/Tickets list/);
       fireEvent(list, 'onEndReached');
@@ -469,7 +474,7 @@ describe('MyTicketScreen', () => {
       mockHasNextPage = true;
       mockIsFetchingNextPage = true;
 
-      const { getByLabelText } = render(<MyTicketScreen />);
+      const { getByLabelText } = renderWithProviders(<MyTicketScreen />);
 
       const list = getByLabelText(/Tickets list/);
       fireEvent(list, 'onEndReached');
@@ -482,7 +487,7 @@ describe('MyTicketScreen', () => {
       mockTicketsData = { pages: [[ticket]] };
       mockIsFetchingNextPage = true;
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByText('Loading more tickets...')).toBeTruthy();
     });
@@ -493,7 +498,7 @@ describe('MyTicketScreen', () => {
       const ticket = createMockTicket('1');
       mockTicketsData = { pages: [[ticket]] };
 
-      const { getByLabelText } = render(<MyTicketScreen />);
+      const { getByLabelText } = renderWithProviders(<MyTicketScreen />);
 
       const list = getByLabelText(/Tickets list/);
       const refreshControl = list.props.refreshControl;
@@ -509,7 +514,7 @@ describe('MyTicketScreen', () => {
     it('should check expired tickets when screen focuses', () => {
       mockTicketsData = { pages: [] };
 
-      render(<MyTicketScreen />);
+      renderWithProviders(<MyTicketScreen />);
 
       expect(mockCheckExpiredTickets).toHaveBeenCalled();
     });
@@ -519,7 +524,7 @@ describe('MyTicketScreen', () => {
     it('should have accessibility label for screen', () => {
       mockTicketsData = { pages: [] };
 
-      const { getByLabelText } = render(<MyTicketScreen />);
+      const { getByLabelText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByLabelText('My Ticket screen')).toBeTruthy();
     });
@@ -528,7 +533,7 @@ describe('MyTicketScreen', () => {
       const ticket = createMockTicket('1');
       mockTicketsData = { pages: [[ticket]] };
 
-      const { getByLabelText } = render(<MyTicketScreen />);
+      const { getByLabelText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByLabelText(/Tickets list showing 1 all tickets/)).toBeTruthy();
     });
@@ -540,7 +545,9 @@ describe('MyTicketScreen', () => {
       ];
       mockTicketsData = { pages: [tickets] };
 
-      const { getByLabelText, getByText } = render(<MyTicketScreen />);
+      const { getByLabelText, getByText } = renderWithProviders(
+        <MyTicketScreen />,
+      );
 
       // Switch to Active tab
       fireEvent.press(getByText('Active'));
@@ -555,7 +562,7 @@ describe('MyTicketScreen', () => {
       mockTicketsData = { pages: [[ticket]] };
       mockIsFetchingNextPage = true;
 
-      const { getByLabelText } = render(<MyTicketScreen />);
+      const { getByLabelText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByLabelText('Loading more tickets')).toBeTruthy();
     });
@@ -565,7 +572,9 @@ describe('MyTicketScreen', () => {
       mockError = new Error('Error');
       mockTicketsData = { pages: [] };
 
-      const { UNSAFE_queryAllByProps } = render(<MyTicketScreen />);
+      const { UNSAFE_queryAllByProps } = renderWithProviders(
+        <MyTicketScreen />,
+      );
 
       const alertElements = UNSAFE_queryAllByProps({
         accessibilityRole: 'alert',
@@ -578,7 +587,7 @@ describe('MyTicketScreen', () => {
       mockError = new Error('Error');
       mockTicketsData = { pages: [] };
 
-      const { getByLabelText } = render(<MyTicketScreen />);
+      const { getByLabelText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByLabelText('Retry loading tickets')).toBeTruthy();
     });
@@ -586,7 +595,7 @@ describe('MyTicketScreen', () => {
     it('should have accessibility label for book now button', () => {
       mockTicketsData = { pages: [] };
 
-      const { getByLabelText } = render(<MyTicketScreen />);
+      const { getByLabelText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByLabelText('Book a movie ticket')).toBeTruthy();
     });
@@ -595,7 +604,7 @@ describe('MyTicketScreen', () => {
       const ticket = createMockTicket('1');
       mockTicketsData = { pages: [[ticket]] };
 
-      const { getByLabelText } = render(<MyTicketScreen />);
+      const { getByLabelText } = renderWithProviders(<MyTicketScreen />);
 
       const list = getByLabelText(/Tickets list/);
       expect(list.props.refreshControl.props.accessibilityLabel).toBe(
@@ -608,7 +617,7 @@ describe('MyTicketScreen', () => {
     it('should render all tab options', () => {
       mockTicketsData = { pages: [] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByText('All')).toBeTruthy();
       expect(getByText('Active')).toBeTruthy();
@@ -624,7 +633,7 @@ describe('MyTicketScreen', () => {
       } as unknown as Ticket;
       mockTicketsData = { pages: [[ticket]] };
 
-      const { queryByText } = render(<MyTicketScreen />);
+      const { queryByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(queryByText('Test Movie 1')).toBeNull();
     });
@@ -634,7 +643,7 @@ describe('MyTicketScreen', () => {
       (ticket.booking!.showtime as any).movie = undefined;
       mockTicketsData = { pages: [[ticket]] };
 
-      const { queryByText } = render(<MyTicketScreen />);
+      const { queryByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(queryByText('Test Movie 1')).toBeNull();
     });
@@ -644,7 +653,7 @@ describe('MyTicketScreen', () => {
       (ticket.booking!.showtime!.cinemaHall as any).cinema = undefined;
       mockTicketsData = { pages: [[ticket]] };
 
-      const { queryByText } = render(<MyTicketScreen />);
+      const { queryByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(queryByText('Test Movie 1')).toBeNull();
     });
@@ -656,7 +665,7 @@ describe('MyTicketScreen', () => {
       const page2 = [createMockTicket('3'), createMockTicket('4')];
       mockTicketsData = { pages: [page1, page2] };
 
-      const { getByText } = render(<MyTicketScreen />);
+      const { getByText } = renderWithProviders(<MyTicketScreen />);
 
       expect(getByText('Test Movie 1')).toBeTruthy();
       expect(getByText('Test Movie 2')).toBeTruthy();

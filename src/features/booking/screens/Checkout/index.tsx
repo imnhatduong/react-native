@@ -138,59 +138,48 @@ const CheckoutScreen = () => {
    */
   const scheduleNotifications = useCallback(
     async (booking: Booking) => {
-      try {
-        if (!selectedShowtime || !selectedMovie) {
-          return;
-        }
-
-        const showDate = selectedShowtime.showDate;
-        const showTime = selectedShowtime.showTime;
-        const movieTitle = selectedMovie.title;
-
-        // Parse show datetime
-        const showDateTime = new Date(`${showDate} ${showTime}`);
-
-        // Calculate ticket expiration (30 minutes before show)
-        const expirationDate = new Date(
-          showDateTime.getTime() - 30 * 60 * 1000,
-        );
-
-        // Get tickets from booking
-        const tickets = booking.tickets || [];
-
-        // Schedule all notifications in parallel (faster)
-        const notificationPromises = tickets.flatMap(ticket => [
-          // Schedule expiration notification
-          scheduleTicketExpiration(
-            ticket.id,
-            movieTitle,
-            showDate,
-            showTime,
-            expirationDate,
-          ).catch(err => {
-            console.warn('[scheduleNotifications] Failed to schedule expiration notification:', err);
-          }),
-
-          // Schedule show reminder
-          scheduleShowReminder(
-            ticket.id,
-            movieTitle,
-            showDate,
-            showTime,
-            showDateTime,
-          ).catch(err => {
-            console.warn('[scheduleNotifications] Failed to schedule reminder:', err);
-          }),
-        ]);
-
-        // Wait for all notifications to complete (but don't throw on individual failures)
-        await Promise.all(notificationPromises);
-
-        console.log('[scheduleNotifications] All notifications scheduled successfully');
-      } catch (error) {
-        console.error('[scheduleNotifications] Failed to schedule notifications:', error);
-        // Don't throw - notification failures shouldn't be visible to user
+      if (!selectedShowtime || !selectedMovie) {
+        return;
       }
+
+      const showDate = selectedShowtime.showDate;
+      const showTime = selectedShowtime.showTime;
+      const movieTitle = selectedMovie.title;
+
+      // Parse show datetime
+      const showDateTime = new Date(`${showDate} ${showTime}`);
+
+      // Calculate ticket expiration (30 minutes before show)
+      const expirationDate = new Date(showDateTime.getTime() - 30 * 60 * 1000);
+
+      // Get tickets from booking
+      const tickets = booking.tickets || [];
+
+      // Schedule all notifications in parallel
+      const notificationPromises = tickets.flatMap(ticket => [
+        scheduleTicketExpiration(
+          ticket.id,
+          movieTitle,
+          showDate,
+          showTime,
+          expirationDate,
+        ).catch(() => {
+          // Silently fail - notification errors shouldn't block checkout
+        }),
+
+        scheduleShowReminder(
+          ticket.id,
+          movieTitle,
+          showDate,
+          showTime,
+          showDateTime,
+        ).catch(() => {
+          // Silently fail - notification errors shouldn't block checkout
+        }),
+      ]);
+
+      // Wait for all notifications to complete (don't throw on individual failures)
+      await Promise.all(notificationPromises);
     },
     [
       selectedShowtime,
@@ -220,19 +209,16 @@ const CheckoutScreen = () => {
     createBooking(bookingData, {
       onSuccess: async (booking: Booking) => {
         // Schedule push notifications in background (don't block checkout)
-        // Notifications will be set up asynchronously
-        scheduleNotifications(booking).catch(err => {
-          console.error('[Checkout] Failed to schedule notifications:', err);
+        scheduleNotifications(booking).catch(() => {
+          // Silently fail - notification errors shouldn't block checkout
         });
 
         clearSelectedMovie();
 
-        // Show success message
         toast.success(
           'Booking confirmed! You will receive reminders before the show.',
         );
 
-        // Navigate to success screen immediately (don't wait for notifications)
         router.dismissAll();
         router.replace(ROUTES.CHECKOUT_SUCCESS as Href);
       },

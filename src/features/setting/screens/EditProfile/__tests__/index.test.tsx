@@ -1,4 +1,5 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 
 // Screen
 import EditProfileScreen from '../';
@@ -38,16 +39,16 @@ jest.mock('@/hooks/useToast', () => ({
   }),
 }));
 
-jest.mock('@/features/setting/hooks/useProfile', () => ({
-  useProfile: () => ({
+jest.mock('@/features/setting/hooks/useProfile.effect', () => ({
+  useProfileEffect: () => ({
     data: mockProfile,
     isLoading: false,
   }),
-  useUpdateProfile: () => ({
+  useUpdateProfileEffect: () => ({
     mutateAsync: mockUpdateProfile,
     isPending: false,
   }),
-  useUploadAvatar: () => ({
+  useUploadAvatarEffect: () => ({
     mutateAsync: mockUploadAvatar,
     isPending: false,
   }),
@@ -93,12 +94,12 @@ describe('EditProfileScreen', () => {
 
   describe('Rendering', () => {
     it('should render without crashing', () => {
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
       expect(getByTestId('signup-fullname-input')).toBeTruthy();
     });
 
     it('should render EditProfileForm', () => {
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
 
       expect(getByTestId('signup-fullname-input')).toBeTruthy();
       expect(getByTestId('signup-email-input')).toBeTruthy();
@@ -108,7 +109,7 @@ describe('EditProfileScreen', () => {
     });
 
     it('should display profile data in form fields', () => {
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
 
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const emailInput = getByTestId('signup-email-input-input');
@@ -122,7 +123,7 @@ describe('EditProfileScreen', () => {
     });
 
     it('should render all input labels', () => {
-      const { getByText } = render(<EditProfileScreen />);
+      const { getByText } = renderWithProviders(<EditProfileScreen />);
 
       expect(getByText('Full Name')).toBeTruthy();
       expect(getByText('Email Address')).toBeTruthy();
@@ -131,14 +132,14 @@ describe('EditProfileScreen', () => {
     });
 
     it('should render submit button', () => {
-      const { getByText } = render(<EditProfileScreen />);
+      const { getByText } = renderWithProviders(<EditProfileScreen />);
       expect(getByText('Update My Profile')).toBeTruthy();
     });
   });
 
   describe('Form Submission', () => {
     it('should call updateProfile when form is submitted', async () => {
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const submitButton = getByTestId('update-my-profile-submit-button');
 
@@ -156,7 +157,7 @@ describe('EditProfileScreen', () => {
     });
 
     it('should call showLoading before updating profile', async () => {
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const submitButton = getByTestId('update-my-profile-submit-button');
 
@@ -169,7 +170,7 @@ describe('EditProfileScreen', () => {
     });
 
     it('should call hideLoading after profile update completes', async () => {
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const submitButton = getByTestId('update-my-profile-submit-button');
 
@@ -184,7 +185,7 @@ describe('EditProfileScreen', () => {
     it('should show success toast on successful update', async () => {
       mockUpdateProfile.mockResolvedValue({});
 
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const submitButton = getByTestId('update-my-profile-submit-button');
 
@@ -210,7 +211,7 @@ describe('EditProfileScreen', () => {
         throw mockError;
       });
 
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const submitButton = getByTestId('update-my-profile-submit-button');
 
@@ -236,7 +237,7 @@ describe('EditProfileScreen', () => {
         throw mockError;
       });
 
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const submitButton = getByTestId('update-my-profile-submit-button');
 
@@ -251,7 +252,7 @@ describe('EditProfileScreen', () => {
     it('should navigate to profile page on success', async () => {
       mockUpdateProfile.mockResolvedValue({});
 
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const submitButton = getByTestId('update-my-profile-submit-button');
 
@@ -293,7 +294,7 @@ describe('EditProfileScreen', () => {
         }),
       }));
 
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
 
       // The avatar upload is tested through the EditProfileForm integration
       expect(getByTestId('avatar-container')).toBeTruthy();
@@ -302,7 +303,7 @@ describe('EditProfileScreen', () => {
 
   describe('Accessibility', () => {
     it('should have correct accessibility labels on inputs', () => {
-      const { getByLabelText } = render(<EditProfileScreen />);
+      const { getByLabelText } = renderWithProviders(<EditProfileScreen />);
 
       expect(getByLabelText('Full Name input field')).toBeTruthy();
       expect(getByLabelText('Email Address input field')).toBeTruthy();
@@ -314,12 +315,12 @@ describe('EditProfileScreen', () => {
   describe('Loading State', () => {
     it('should pass isPending to form when loading', () => {
       // The loading state is handled by the form component
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
       expect(getByTestId('update-my-profile-submit-button')).toBeTruthy();
     });
 
     it('should call showLoading before update and hideLoading after update', async () => {
-      const { getByTestId } = render(<EditProfileScreen />);
+      const { getByTestId } = renderWithProviders(<EditProfileScreen />);
       const fullNameInput = getByTestId('signup-fullname-input-input');
       const submitButton = getByTestId('update-my-profile-submit-button');
 
@@ -340,7 +341,7 @@ describe('EditProfileScreen', () => {
 
   describe('Snapshot', () => {
     it('should match snapshot', () => {
-      const { toJSON } = render(<EditProfileScreen />);
+      const { toJSON } = renderWithProviders(<EditProfileScreen />);
       expect(toJSON()).toMatchSnapshot();
     });
   });

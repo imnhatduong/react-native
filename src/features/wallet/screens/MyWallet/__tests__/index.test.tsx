@@ -1,4 +1,5 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import MyWalletScreen from '../index';
@@ -181,14 +182,14 @@ const mockRefetchWallet = jest.fn();
 const mockRefetchTransactions = jest.fn();
 const mockFetchNextPage = jest.fn();
 
-jest.mock('@/features/wallet/hooks/useWallet', () => ({
-  useWallet: () => ({
+jest.mock('@/features/wallet/hooks/useWallet.effect', () => ({
+  useWalletEffect: () => ({
     data: mockWalletData,
     isLoading: mockIsLoadingWallet,
     isError: mockIsWalletError,
     refetch: mockRefetchWallet,
   }),
-  useTransactionsInfinite: () => ({
+  useTransactionsInfiniteEffect: () => ({
     data: mockTransactionsData,
     isLoading: mockIsLoadingTransactions,
     isError: mockIsTransactionsError,
@@ -201,8 +202,8 @@ jest.mock('@/features/wallet/hooks/useWallet', () => ({
   }),
 }));
 
-jest.mock('@/features/setting/hooks/useProfile', () => ({
-  useProfile: () => ({
+jest.mock('@/features/setting/hooks/useProfile.effect', () => ({
+  useProfileEffect: () => ({
     data: mockProfile,
     isLoading: mockIsLoadingProfile,
   }),
@@ -234,7 +235,7 @@ describe('MyWalletScreen', () => {
       mockIsLoadingWallet = true;
       mockWalletData = undefined;
 
-      const { getByTestId } = render(<MyWalletScreen />);
+      const { getByTestId } = renderWithProviders(<MyWalletScreen />);
 
       expect(getByTestId('wallet-card-skeleton')).toBeTruthy();
     });
@@ -242,7 +243,7 @@ describe('MyWalletScreen', () => {
     it('should show wallet card skeleton when profile is loading', () => {
       mockIsLoadingProfile = true;
 
-      const { getByTestId } = render(<MyWalletScreen />);
+      const { getByTestId } = renderWithProviders(<MyWalletScreen />);
 
       expect(getByTestId('wallet-card-skeleton')).toBeTruthy();
     });
@@ -251,7 +252,7 @@ describe('MyWalletScreen', () => {
       mockIsLoadingTransactions = true;
       mockTransactionsData = { pages: [] };
 
-      const { getAllByTestId } = render(<MyWalletScreen />);
+      const { getAllByTestId } = renderWithProviders(<MyWalletScreen />);
 
       const skeletons = getAllByTestId('horizontal-card-skeleton');
       expect(skeletons.length).toBeGreaterThan(0);
@@ -263,7 +264,9 @@ describe('MyWalletScreen', () => {
       mockWalletData = undefined;
       mockTransactionsData = { pages: [] };
 
-      const { getByTestId, getAllByTestId } = render(<MyWalletScreen />);
+      const { getByTestId, getAllByTestId } = renderWithProviders(
+        <MyWalletScreen />,
+      );
 
       expect(getByTestId('wallet-card-skeleton')).toBeTruthy();
       const skeletons = getAllByTestId('horizontal-card-skeleton');
@@ -273,7 +276,9 @@ describe('MyWalletScreen', () => {
 
   describe('Wallet Card', () => {
     it('should render wallet card with correct data', () => {
-      const { getByTestId, getByText } = render(<MyWalletScreen />);
+      const { getByTestId, getByText } = renderWithProviders(
+        <MyWalletScreen />,
+      );
 
       expect(getByTestId('wallet-card')).toBeTruthy();
       expect(getByTestId('wallet-card-name')).toBeTruthy();
@@ -283,7 +288,7 @@ describe('MyWalletScreen', () => {
     });
 
     it('should navigate to top up when wallet card is pressed', () => {
-      const { getByTestId } = render(<MyWalletScreen />);
+      const { getByTestId } = renderWithProviders(<MyWalletScreen />);
 
       const walletCard = getByTestId('wallet-card');
       fireEvent.press(walletCard);
@@ -294,7 +299,7 @@ describe('MyWalletScreen', () => {
     it('should show retry button when wallet has error', () => {
       mockIsWalletError = true;
 
-      const { getByText } = render(<MyWalletScreen />);
+      const { getByText } = renderWithProviders(<MyWalletScreen />);
 
       expect(getByText('Retry')).toBeTruthy();
     });
@@ -302,7 +307,7 @@ describe('MyWalletScreen', () => {
     it('should call refetchWallet when retry button is pressed', () => {
       mockIsWalletError = true;
 
-      const { getByText } = render(<MyWalletScreen />);
+      const { getByText } = renderWithProviders(<MyWalletScreen />);
 
       const retryButton = getByText('Retry');
       fireEvent.press(retryButton);
@@ -311,20 +316,22 @@ describe('MyWalletScreen', () => {
     });
 
     it('should render wallet card name', () => {
-      const { getByTestId } = render(<MyWalletScreen />);
+      const { getByTestId } = renderWithProviders(<MyWalletScreen />);
       expect(getByTestId('wallet-card-name')).toBeTruthy();
     });
   });
 
   describe('Transactions', () => {
     it('should render transaction list header', () => {
-      const { getByText } = render(<MyWalletScreen />);
+      const { getByText } = renderWithProviders(<MyWalletScreen />);
 
       expect(getByText('Recent Transactions')).toBeTruthy();
     });
 
     it('should render transaction items', () => {
-      const { getAllByTestId, getByTestId } = render(<MyWalletScreen />);
+      const { getAllByTestId, getByTestId } = renderWithProviders(
+        <MyWalletScreen />,
+      );
 
       // First transaction without booking should render as Transaction component
       expect(getAllByTestId('transaction').length).toBeGreaterThan(0);
@@ -333,7 +340,7 @@ describe('MyWalletScreen', () => {
     });
 
     it('should render movie card for transactions with booking', () => {
-      const { getByText } = render(<MyWalletScreen />);
+      const { getByText } = renderWithProviders(<MyWalletScreen />);
 
       expect(getByText('Test Movie')).toBeTruthy();
       expect(getByText('Cinema One')).toBeTruthy();
@@ -344,7 +351,7 @@ describe('MyWalletScreen', () => {
     it('should show empty state when no transactions', () => {
       mockTransactionsData = { pages: [[]] };
 
-      const { getByText } = render(<MyWalletScreen />);
+      const { getByText } = renderWithProviders(<MyWalletScreen />);
 
       expect(getByText('No transactions yet')).toBeTruthy();
       expect(
@@ -355,7 +362,7 @@ describe('MyWalletScreen', () => {
     it('should render Book Now button in empty state', () => {
       mockTransactionsData = { pages: [[]] };
 
-      const { getByText } = render(<MyWalletScreen />);
+      const { getByText } = renderWithProviders(<MyWalletScreen />);
 
       expect(getByText('Book Now')).toBeTruthy();
     });
@@ -363,7 +370,7 @@ describe('MyWalletScreen', () => {
     it('should navigate to top up when Book Now is pressed', () => {
       mockTransactionsData = { pages: [[]] };
 
-      const { getByText } = render(<MyWalletScreen />);
+      const { getByText } = renderWithProviders(<MyWalletScreen />);
 
       const bookNowButton = getByText('Book Now');
       fireEvent.press(bookNowButton);
@@ -378,7 +385,7 @@ describe('MyWalletScreen', () => {
       mockIsTransactionsError = true;
       mockTransactionsError = new Error('Network error');
 
-      const { getByText } = render(<MyWalletScreen />);
+      const { getByText } = renderWithProviders(<MyWalletScreen />);
 
       expect(getByText('Failed to load transactions')).toBeTruthy();
       expect(getByText('Network error')).toBeTruthy();
@@ -389,7 +396,7 @@ describe('MyWalletScreen', () => {
       mockIsTransactionsError = true;
       mockTransactionsError = null;
 
-      const { getByText } = render(<MyWalletScreen />);
+      const { getByText } = renderWithProviders(<MyWalletScreen />);
 
       expect(getByText('Please try again')).toBeTruthy();
     });
@@ -398,7 +405,7 @@ describe('MyWalletScreen', () => {
       mockTransactionsData = { pages: [[]] };
       mockIsTransactionsError = true;
 
-      const { getAllByText } = render(<MyWalletScreen />);
+      const { getAllByText } = renderWithProviders(<MyWalletScreen />);
 
       const retryButtons = getAllByText('Retry');
       // Find the retry button in the error state
@@ -412,7 +419,9 @@ describe('MyWalletScreen', () => {
     it('should show footer loading when fetching next page', () => {
       mockIsFetchingNextPage = true;
 
-      const { getByText, UNSAFE_getAllByType } = render(<MyWalletScreen />);
+      const { getByText, UNSAFE_getAllByType } = renderWithProviders(
+        <MyWalletScreen />,
+      );
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { ActivityIndicator } = require('react-native');
 
@@ -427,7 +436,7 @@ describe('MyWalletScreen', () => {
       mockRefetchWallet.mockResolvedValue({});
       mockRefetchTransactions.mockResolvedValue({});
 
-      const { UNSAFE_getByType } = render(<MyWalletScreen />);
+      const { UNSAFE_getByType } = renderWithProviders(<MyWalletScreen />);
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { RefreshControl } = require('react-native');
 
@@ -443,13 +452,13 @@ describe('MyWalletScreen', () => {
 
   describe('Floating Top Up Button', () => {
     it('should render floating top up button', () => {
-      const { getByTestId } = render(<MyWalletScreen />);
+      const { getByTestId } = renderWithProviders(<MyWalletScreen />);
 
       expect(getByTestId('wallet-icon')).toBeTruthy();
     });
 
     it('should navigate to top up when floating button is pressed', () => {
-      const { getByTestId } = render(<MyWalletScreen />);
+      const { getByTestId } = renderWithProviders(<MyWalletScreen />);
 
       const topUpIcon = getByTestId('wallet-icon');
       const topUpButton = topUpIcon.parent;
@@ -463,7 +472,7 @@ describe('MyWalletScreen', () => {
 
   describe('Accessibility', () => {
     it('should have accessibility label for wallet card', () => {
-      const { getByTestId } = render(<MyWalletScreen />);
+      const { getByTestId } = renderWithProviders(<MyWalletScreen />);
 
       const walletCard = getByTestId('wallet-card');
       expect(walletCard.props.accessibilityLabel).toBe(
@@ -529,7 +538,7 @@ describe('MyWalletScreen', () => {
     it('should handle empty pages array', () => {
       mockTransactionsData = { pages: [] };
 
-      const { getByText } = render(<MyWalletScreen />);
+      const { getByText } = renderWithProviders(<MyWalletScreen />);
 
       expect(getByText('No transactions yet')).toBeTruthy();
     });

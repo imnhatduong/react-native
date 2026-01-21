@@ -102,12 +102,9 @@ export const EditableAvatarEffect = memo(
         onChangeImage?.('');
       } else {
         pickImage.mutate(undefined, {
-          onSuccess: (uri) => {
+          onSuccess: uri => {
             setAvatarUri(uri);
             onChangeImage?.(uri);
-          },
-          onError: (error) => {
-            console.error('Failed to pick image:', error.message);
           },
         });
       }

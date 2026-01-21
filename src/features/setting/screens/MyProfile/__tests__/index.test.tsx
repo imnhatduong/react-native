@@ -1,4 +1,5 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
+import { fireEvent } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
 // Screen
@@ -36,7 +37,7 @@ jest.mock('expo-router', () => ({
   },
 }));
 
-jest.mock('@/features/auth/hooks/useAuth', () => ({
+jest.mock('@/features/auth/hooks/useAuth.effect', () => ({
   useAuth: () => ({
     signOut: mockSignOut,
     user: {
@@ -47,15 +48,15 @@ jest.mock('@/features/auth/hooks/useAuth', () => ({
   }),
 }));
 
-jest.mock('@/features/setting/hooks/useProfile', () => ({
-  useProfile: () => ({
+jest.mock('@/features/setting/hooks/useProfile.effect', () => ({
+  useProfileEffect: () => ({
     data: mockIsLoading ? null : mockProfile,
     isLoading: mockIsLoading,
   }),
 }));
 
-jest.mock('@/hooks/usePushNotifications', () => ({
-  usePushNotifications: () => ({
+jest.mock('@/hooks/usePushNotifications.effect', () => ({
+  usePushNotificationsEffect: () => ({
     sendTestNotification: mockSendTestNotification,
   }),
 }));
@@ -67,8 +68,8 @@ jest.mock('@/hooks/useToast', () => ({
   }),
 }));
 
-jest.mock('@/services/notification/push-notification', () => ({
-  pushNotificationService: {
+jest.mock('@/services/notification/push-notification.effect', () => ({
+  pushNotificationServiceEffect: {
     cancelAllScheduledNotifications: () =>
       mockCancelAllScheduledNotifications(),
     registerForPushNotifications: () => mockRegisterForPushNotifications(),
@@ -96,24 +97,24 @@ describe('MyProfileScreen', () => {
 
   describe('Rendering', () => {
     it('should render without crashing', () => {
-      const { getByText } = render(<MyProfileScreen />);
+      const { getByText } = renderWithProviders(<MyProfileScreen />);
       expect(getByText('John Doe')).toBeTruthy();
     });
 
     it('should render user profile information', () => {
-      const { getByText } = render(<MyProfileScreen />);
+      const { getByText } = renderWithProviders(<MyProfileScreen />);
 
       expect(getByText('John Doe')).toBeTruthy();
       expect(getByText('john@example.com')).toBeTruthy();
     });
 
     it('should render avatar', () => {
-      const { getByTestId } = render(<MyProfileScreen />);
+      const { getByTestId } = renderWithProviders(<MyProfileScreen />);
       expect(getByTestId('avatar-container')).toBeTruthy();
     });
 
     it('should render all setting items', () => {
-      const { getByTestId } = render(<MyProfileScreen />);
+      const { getByTestId } = renderWithProviders(<MyProfileScreen />);
 
       expect(getByTestId('edit')).toBeTruthy();
       expect(getByTestId('my_wallet')).toBeTruthy();
@@ -125,7 +126,7 @@ describe('MyProfileScreen', () => {
     });
 
     it('should render setting item titles', () => {
-      const { getByText } = render(<MyProfileScreen />);
+      const { getByText } = renderWithProviders(<MyProfileScreen />);
 
       expect(getByText('Edit')).toBeTruthy();
       expect(getByText('My Wallet')).toBeTruthy();
@@ -141,7 +142,9 @@ describe('MyProfileScreen', () => {
     it('should show loading indicator when profile is loading', () => {
       mockIsLoading = true;
 
-      const { getByText, getByLabelText } = render(<MyProfileScreen />);
+      const { getByText, getByLabelText } = renderWithProviders(
+        <MyProfileScreen />,
+      );
 
       expect(getByText('Loading profile...')).toBeTruthy();
       expect(getByLabelText('Loading Profile')).toBeTruthy();
@@ -150,7 +153,7 @@ describe('MyProfileScreen', () => {
     it('should not show profile content when loading', () => {
       mockIsLoading = true;
 
-      const { queryByText } = render(<MyProfileScreen />);
+      const { queryByText } = renderWithProviders(<MyProfileScreen />);
 
       expect(queryByText('John Doe')).toBeNull();
       expect(queryByText('john@example.com')).toBeNull();
@@ -159,7 +162,7 @@ describe('MyProfileScreen', () => {
 
   describe('Setting Item Actions', () => {
     it('should navigate to edit profile when Edit is pressed', () => {
-      const { getByTestId } = render(<MyProfileScreen />);
+      const { getByTestId } = renderWithProviders(<MyProfileScreen />);
       const editItem = getByTestId('edit');
 
       fireEvent.press(editItem);
@@ -168,7 +171,7 @@ describe('MyProfileScreen', () => {
     });
 
     it('should navigate to change password when Change Password is pressed', () => {
-      const { getByTestId } = render(<MyProfileScreen />);
+      const { getByTestId } = renderWithProviders(<MyProfileScreen />);
       const changePasswordItem = getByTestId('change_password');
 
       fireEvent.press(changePasswordItem);
@@ -177,7 +180,7 @@ describe('MyProfileScreen', () => {
     });
 
     it('should call signOut when Logout is pressed', () => {
-      const { getByTestId } = render(<MyProfileScreen />);
+      const { getByTestId } = renderWithProviders(<MyProfileScreen />);
       const logoutItem = getByTestId('logout');
 
       fireEvent.press(logoutItem);
@@ -186,7 +189,7 @@ describe('MyProfileScreen', () => {
     });
 
     it('should handle My Wallet press', () => {
-      const { getByTestId } = render(<MyProfileScreen />);
+      const { getByTestId } = renderWithProviders(<MyProfileScreen />);
       const myWalletItem = getByTestId('my_wallet');
 
       // Should not throw when pressed (returns null)
@@ -194,7 +197,7 @@ describe('MyProfileScreen', () => {
     });
 
     it('should handle Change Language press', () => {
-      const { getByTestId } = render(<MyProfileScreen />);
+      const { getByTestId } = renderWithProviders(<MyProfileScreen />);
       const changeLanguageItem = getByTestId('change_language');
 
       // Should not throw when pressed (returns null)
@@ -202,7 +205,7 @@ describe('MyProfileScreen', () => {
     });
 
     it('should show rate app alert when Rate Flutix App is pressed', () => {
-      const { getByTestId } = render(<MyProfileScreen />);
+      const { getByTestId } = renderWithProviders(<MyProfileScreen />);
       const rateAppItem = getByTestId('rate_app');
 
       fireEvent.press(rateAppItem);
@@ -218,7 +221,7 @@ describe('MyProfileScreen', () => {
     });
 
     it('should handle Rate now button press in alert', () => {
-      const { getByTestId } = render(<MyProfileScreen />);
+      const { getByTestId } = renderWithProviders(<MyProfileScreen />);
       const rateAppItem = getByTestId('rate_app');
 
       fireEvent.press(rateAppItem);
@@ -235,14 +238,14 @@ describe('MyProfileScreen', () => {
 
   describe('Accessibility', () => {
     it('should have correct accessibility labels', () => {
-      const { getByLabelText } = render(<MyProfileScreen />);
+      const { getByLabelText } = renderWithProviders(<MyProfileScreen />);
 
       expect(getByLabelText('Profile screen')).toBeTruthy();
       expect(getByLabelText('Profile avatar')).toBeTruthy();
     });
 
     it('should have accessibility labels on setting items', () => {
-      const { getByLabelText } = render(<MyProfileScreen />);
+      const { getByLabelText } = renderWithProviders(<MyProfileScreen />);
 
       expect(getByLabelText('Edit setting')).toBeTruthy();
       expect(getByLabelText('My Wallet setting')).toBeTruthy();
@@ -256,7 +259,7 @@ describe('MyProfileScreen', () => {
 
   describe('Snapshot', () => {
     it('should match snapshot', () => {
-      const { toJSON } = render(<MyProfileScreen />);
+      const { toJSON } = renderWithProviders(<MyProfileScreen />);
       expect(toJSON()).toMatchSnapshot();
     });
   });

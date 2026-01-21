@@ -1,6 +1,5 @@
 import { GenreMovie, Movie, MovieStatus } from '@/features/booking/types/movie';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
 import { LinkProps } from 'expo-router';
 import HomeScreen from '../index';
 
@@ -34,8 +33,8 @@ jest.mock('expo-router', () => ({
   Link: ({ children, href }: LinkProps) => children,
 }));
 
-jest.mock('@/features/booking/hooks/useMovies', () => ({
-  useMoviesInfinite: (options: { status?: MovieStatus }) => {
+jest.mock('@/features/booking/hooks/useMovies.effect', () => ({
+  useMoviesInfiniteEffect: (options: { status?: MovieStatus }) => {
     if (options?.status === mockMovieStatus.NOW_PLAYING) {
       return {
         data: mockNowPlayingData,
@@ -57,7 +56,7 @@ jest.mock('@/features/booking/hooks/useMovies', () => ({
       isRefetching: mockIsRefetchingComingSoon,
     };
   },
-  useMoviesByGenreInfinite: (options: { genre?: string }) => {
+  useMoviesByGenreInfiniteEffect: (options: { genre?: string }) => {
     if (options?.genre === 'action') {
       return {
         data: mockNowPlayingData,
@@ -153,22 +152,6 @@ jest.mock('@/mocks', () => ({
   ],
 }));
 
-const createWrapper = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false, gcTime: 0 },
-      mutations: { retry: false },
-    },
-  });
-
-  const Wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-  Wrapper.displayName = 'QueryClientWrapper';
-
-  return Wrapper;
-};
-
 describe('HomeScreen', () => {
   const mockMovie: Movie = {
     id: '1',
@@ -221,18 +204,14 @@ describe('HomeScreen', () => {
   describe('Loading State', () => {
     it('should show skeleton when coming soon is loading', () => {
       mockIsLoadingComingSoon = true;
-      const { getAllByTestId } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByTestId } = renderWithProviders(<HomeScreen />);
       expect(getAllByTestId('movie-banner-carousel-skeleton')).toBeTruthy();
     });
 
     it('should show skeleton for both sections when both are loading', () => {
       mockIsLoadingNowPlaying = true;
       mockIsLoadingComingSoon = true;
-      const { getAllByTestId } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByTestId } = renderWithProviders(<HomeScreen />);
       const skeletons = getAllByTestId('movie-banner-carousel-skeleton');
       expect(skeletons.length).toBeGreaterThanOrEqual(1);
     });
@@ -240,51 +219,37 @@ describe('HomeScreen', () => {
 
   describe('Rendering', () => {
     it('should render without crashing', () => {
-      const { getByTestId } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<HomeScreen />);
       expect(getByTestId('tabs-container')).toBeTruthy();
     });
 
     it('should render search input', () => {
-      const { getByPlaceholderText } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByPlaceholderText } = renderWithProviders(<HomeScreen />);
       expect(getByPlaceholderText('Search movies')).toBeTruthy();
     });
 
     it('should render category tabs', () => {
-      const { getByTestId } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<HomeScreen />);
       expect(getByTestId('tabs-scroll-view')).toBeTruthy();
     });
 
     it('should render "Now Playing" section', () => {
-      const { getByText } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<HomeScreen />);
       expect(getByText('Now Playing')).toBeTruthy();
     });
 
     it('should render "Coming Soon" section', () => {
-      const { getByText } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<HomeScreen />);
       expect(getByText('Coming Soon')).toBeTruthy();
     });
 
     it('should render promotions section', () => {
-      const { getByText } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<HomeScreen />);
       expect(getByText('Promotions')).toBeTruthy();
     });
 
     it('should render promotion cards', () => {
-      const { getByText } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<HomeScreen />);
       expect(getByText('Promotion 1')).toBeTruthy();
       expect(getByText('Promotion 2')).toBeTruthy();
     });
@@ -293,18 +258,14 @@ describe('HomeScreen', () => {
   describe('Movie Display', () => {
     it('should show empty state when no coming soon movies', () => {
       mockComingSoonData = { pages: [] };
-      const { getByText } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<HomeScreen />);
       expect(getByText('No upcoming movies in this category')).toBeTruthy();
     });
   });
 
   describe('Category Filtering', () => {
     it('should render category tabs', () => {
-      const { getByTestId } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<HomeScreen />);
       expect(getByTestId('tabs-container')).toBeTruthy();
     });
   });
@@ -313,9 +274,7 @@ describe('HomeScreen', () => {
     it('should not show load more button when hasNextPage is false', () => {
       mockNowPlayingData = { pages: [] };
       mockHasNextNowPlaying = false;
-      const { queryByText } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByText } = renderWithProviders(<HomeScreen />);
 
       const loadMoreButton = queryByText('Load more movies');
       expect(loadMoreButton).toBeNull();
@@ -326,9 +285,7 @@ describe('HomeScreen', () => {
     it('should handle empty pages array', () => {
       mockNowPlayingData = { pages: [] };
       mockComingSoonData = { pages: [] };
-      const { getByText } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<HomeScreen />);
 
       expect(getByText('No movies available in this category')).toBeTruthy();
       expect(getByText('No upcoming movies in this category')).toBeTruthy();
@@ -337,9 +294,7 @@ describe('HomeScreen', () => {
     it('should handle null data', () => {
       mockNowPlayingData = null;
       mockComingSoonData = null;
-      const { getByText } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<HomeScreen />);
 
       expect(getByText('No movies available in this category')).toBeTruthy();
       expect(getByText('No upcoming movies in this category')).toBeTruthy();
@@ -352,9 +307,7 @@ describe('HomeScreen', () => {
       }));
 
       mockNowPlayingData = { pages: [manyMovies] };
-      const { getAllByTestId } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByTestId } = renderWithProviders(<HomeScreen />);
 
       const carousel = getAllByTestId('movie-banner-carousel');
       expect(carousel).toBeTruthy();
@@ -374,9 +327,7 @@ describe('HomeScreen', () => {
       ];
 
       mockNowPlayingData = { pages: [moviesWithoutGenre] };
-      const { getAllByText } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByText } = renderWithProviders(<HomeScreen />);
 
       // Should still render movies
       expect(getAllByText('Movie 1').length).toBeGreaterThan(0);
@@ -396,9 +347,7 @@ describe('HomeScreen', () => {
       ];
 
       mockNowPlayingData = { pages: [moviesWithoutRating] };
-      const { getAllByText } = render(<HomeScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByText } = renderWithProviders(<HomeScreen />);
 
       expect(getAllByText('Movie 1').length).toBeGreaterThan(0);
       expect(getAllByText('Movie 2').length).toBeGreaterThan(0);

@@ -1,4 +1,5 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
 import { Alert } from 'react-native';
 import ForgotPasswordScreen from '../index';
 
@@ -18,8 +19,8 @@ jest.mock('expo-router', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useSession', () => ({
-  useResetPassword: () => ({
+jest.mock('@/hooks/useSession.effect', () => ({
+  useResetPasswordEffect: () => ({
     mutate: mockMutate,
     get isPending() {
       return mockIsPending;
@@ -45,17 +46,17 @@ describe('ForgotPasswordScreen', () => {
 
   describe('Rendering', () => {
     it('should render without crashing', () => {
-      const { getByText } = render(<ForgotPasswordScreen />);
+      const { getByText } = renderWithProviders(<ForgotPasswordScreen />);
       expect(getByText('Forgot Password?')).toBeTruthy();
     });
 
     it('should render title', () => {
-      const { getByText } = render(<ForgotPasswordScreen />);
+      const { getByText } = renderWithProviders(<ForgotPasswordScreen />);
       expect(getByText('Forgot Password?')).toBeTruthy();
     });
 
     it('should render description text', () => {
-      const { getByText } = render(<ForgotPasswordScreen />);
+      const { getByText } = renderWithProviders(<ForgotPasswordScreen />);
       expect(
         getByText(
           "Enter your email address and we'll send you a link to reset your password.",
@@ -64,24 +65,24 @@ describe('ForgotPasswordScreen', () => {
     });
 
     it('should render email input field', () => {
-      const { getByLabelText } = render(<ForgotPasswordScreen />);
+      const { getByLabelText } = renderWithProviders(<ForgotPasswordScreen />);
       expect(getByLabelText('Email Address input field')).toBeTruthy();
     });
 
     it('should render submit button', () => {
-      const { getByText } = render(<ForgotPasswordScreen />);
+      const { getByText } = renderWithProviders(<ForgotPasswordScreen />);
       expect(getByText('Send Reset Link')).toBeTruthy();
     });
 
     it('should render back to login button', () => {
-      const { getByText } = render(<ForgotPasswordScreen />);
+      const { getByText } = renderWithProviders(<ForgotPasswordScreen />);
       expect(getByText('Back to Login')).toBeTruthy();
     });
   });
 
   describe('Form Interaction', () => {
     it('should allow typing in email input', () => {
-      const { getByLabelText } = render(<ForgotPasswordScreen />);
+      const { getByLabelText } = renderWithProviders(<ForgotPasswordScreen />);
       const emailInput = getByLabelText('Email Address input field');
 
       fireEvent.changeText(emailInput, 'test@example.com');
@@ -90,14 +91,14 @@ describe('ForgotPasswordScreen', () => {
 
     it('should show "Sending..." when isPending is true', () => {
       mockIsPending = true;
-      const { getByText } = render(<ForgotPasswordScreen />);
+      const { getByText } = renderWithProviders(<ForgotPasswordScreen />);
       expect(getByText('Sending...')).toBeTruthy();
     });
   });
 
   describe('Form Validation', () => {
     it('should not show alert when email is provided', () => {
-      const { getByLabelText } = render(<ForgotPasswordScreen />);
+      const { getByLabelText } = renderWithProviders(<ForgotPasswordScreen />);
       const emailInput = getByLabelText('Email Address input field');
       const submitButton = getByLabelText('Send password reset link');
 
@@ -110,7 +111,7 @@ describe('ForgotPasswordScreen', () => {
 
   describe('Form Submission', () => {
     it('should call resetPassword mutation with email when form is submitted', async () => {
-      const { getByLabelText } = render(<ForgotPasswordScreen />);
+      const { getByLabelText } = renderWithProviders(<ForgotPasswordScreen />);
       const emailInput = getByLabelText('Email Address input field');
       const submitButton = getByLabelText('Send password reset link');
 
@@ -135,7 +136,7 @@ describe('ForgotPasswordScreen', () => {
     });
 
     it('should show success toast and navigate to login on success', async () => {
-      const { getByLabelText } = render(<ForgotPasswordScreen />);
+      const { getByLabelText } = renderWithProviders(<ForgotPasswordScreen />);
       const emailInput = getByLabelText('Email Address input field');
       const submitButton = getByLabelText('Send password reset link');
 
@@ -174,7 +175,7 @@ describe('ForgotPasswordScreen', () => {
     });
 
     it('should show error toast on error', async () => {
-      const { getByLabelText } = render(<ForgotPasswordScreen />);
+      const { getByLabelText } = renderWithProviders(<ForgotPasswordScreen />);
       const emailInput = getByLabelText('Email Address input field');
       const submitButton = getByLabelText('Send password reset link');
 
@@ -202,7 +203,7 @@ describe('ForgotPasswordScreen', () => {
 
   describe('Accessibility', () => {
     it('should have correct accessibility labels', () => {
-      const { getByLabelText } = render(<ForgotPasswordScreen />);
+      const { getByLabelText } = renderWithProviders(<ForgotPasswordScreen />);
 
       expect(getByLabelText('Email Address input field')).toBeTruthy();
       expect(getByLabelText('Send password reset link')).toBeTruthy();
@@ -210,7 +211,7 @@ describe('ForgotPasswordScreen', () => {
     });
 
     it('should have correct accessibility hints', () => {
-      const { getByLabelText } = render(<ForgotPasswordScreen />);
+      const { getByLabelText } = renderWithProviders(<ForgotPasswordScreen />);
 
       const emailInput = getByLabelText('Email Address input field');
       expect(emailInput.props.accessibilityHint).toBe(

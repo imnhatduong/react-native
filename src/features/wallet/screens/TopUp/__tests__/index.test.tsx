@@ -1,4 +1,5 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 import { ReactNode } from 'react';
 
 import TopUpScreen from '../index';
@@ -44,8 +45,8 @@ jest.mock('@/layouts/KeyboardLayout', () => ({
   },
 }));
 
-jest.mock('@/features/wallet/hooks/useWallet', () => ({
-  useTopUp: () => ({
+jest.mock('@/features/wallet/hooks/useWallet.effect', () => ({
+  useTopUpEffect: () => ({
     mutate: mockTopUp,
     isPending: mockIsPending,
   }),
@@ -104,14 +105,14 @@ describe('TopUpScreen', () => {
 
   describe('Rendering', () => {
     it('should render amount input', () => {
-      const { getByTestId, getByText } = render(<TopUpScreen />);
+      const { getByTestId, getByText } = renderWithProviders(<TopUpScreen />);
 
       expect(getByTestId('top-up-amount-input-input')).toBeTruthy();
       expect(getByText('Amount')).toBeTruthy();
     });
 
     it('should render predefined amount buttons', () => {
-      const { getByText } = render(<TopUpScreen />);
+      const { getByText } = renderWithProviders(<TopUpScreen />);
 
       expect(getByText('50.000')).toBeTruthy();
       expect(getByText('100.000')).toBeTruthy();
@@ -124,7 +125,7 @@ describe('TopUpScreen', () => {
     });
 
     it('should render Top Up Now button', () => {
-      const { getByText } = render(<TopUpScreen />);
+      const { getByText } = renderWithProviders(<TopUpScreen />);
 
       expect(getByText('Top Up Now')).toBeTruthy();
     });
@@ -132,7 +133,7 @@ describe('TopUpScreen', () => {
 
   describe('Amount Selection', () => {
     it('should select predefined amount when button is pressed', () => {
-      const { getByText, getByTestId } = render(<TopUpScreen />);
+      const { getByText, getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const amountButton = getByText('50.000').parent?.parent;
       if (amountButton) {
@@ -144,7 +145,7 @@ describe('TopUpScreen', () => {
     });
 
     it('should update input when manual amount is entered', () => {
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input-input');
       fireEvent.changeText(input, '75000');
@@ -153,7 +154,7 @@ describe('TopUpScreen', () => {
     });
 
     it('should clear amount when input is cleared', () => {
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input-input');
       fireEvent.changeText(input, '50000');
@@ -163,7 +164,7 @@ describe('TopUpScreen', () => {
     });
 
     it('should match predefined amount when manual input equals predefined value', () => {
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input-input');
       fireEvent.changeText(input, '100000');
@@ -174,7 +175,7 @@ describe('TopUpScreen', () => {
 
   describe('Validation', () => {
     it('should show error when amount is below minimum', () => {
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input-input');
       fireEvent.changeText(input, '5000');
@@ -183,7 +184,7 @@ describe('TopUpScreen', () => {
     });
 
     it('should show error when amount is above maximum', () => {
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input-input');
       fireEvent.changeText(input, '15000000');
@@ -192,7 +193,9 @@ describe('TopUpScreen', () => {
     });
 
     it('should clear error when valid amount is entered', () => {
-      const { getByTestId, queryByTestId } = render(<TopUpScreen />);
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <TopUpScreen />,
+      );
 
       const input = getByTestId('top-up-amount-input-input');
       fireEvent.changeText(input, '5000');
@@ -205,14 +208,14 @@ describe('TopUpScreen', () => {
 
   describe('Top Up Button', () => {
     it('should be disabled when amount is empty', () => {
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const button = getByTestId('top-up-button');
       expect(button.props.accessibilityState?.disabled).toBe(true);
     });
 
     it('should be disabled when amount is 0', () => {
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input-input');
       fireEvent.changeText(input, '0');
@@ -222,7 +225,7 @@ describe('TopUpScreen', () => {
     });
 
     it('should be disabled when there is an error', () => {
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input-input');
       fireEvent.changeText(input, '5000');
@@ -232,7 +235,7 @@ describe('TopUpScreen', () => {
     });
 
     it('should be enabled when valid amount is entered', () => {
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input-input');
       fireEvent.changeText(input, '50000');
@@ -244,7 +247,7 @@ describe('TopUpScreen', () => {
 
   describe('Top Up Action', () => {
     it('should call topUp mutation with correct amount', () => {
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input');
       fireEvent.changeText(input, '50000');
@@ -260,7 +263,7 @@ describe('TopUpScreen', () => {
         options.onSuccess();
       });
 
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input');
       fireEvent.changeText(input, '50000');
@@ -282,7 +285,7 @@ describe('TopUpScreen', () => {
         options.onSuccess();
       });
 
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input');
       fireEvent.changeText(input, '50000');
@@ -304,7 +307,7 @@ describe('TopUpScreen', () => {
         options.onError(error);
       });
 
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input');
       fireEvent.changeText(input, '50000');
@@ -323,7 +326,7 @@ describe('TopUpScreen', () => {
         options.onError(error);
       });
 
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input');
       fireEvent.changeText(input, '50000');
@@ -343,7 +346,7 @@ describe('TopUpScreen', () => {
         options.onSuccess();
       });
 
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       const input = getByTestId('top-up-amount-input');
       fireEvent.changeText(input, '50000');
@@ -359,7 +362,7 @@ describe('TopUpScreen', () => {
 
   describe('Accessibility', () => {
     it('should render within KeyboardLayout', () => {
-      const { getByTestId } = render(<TopUpScreen />);
+      const { getByTestId } = renderWithProviders(<TopUpScreen />);
 
       expect(getByTestId('keyboard-layout')).toBeTruthy();
     });

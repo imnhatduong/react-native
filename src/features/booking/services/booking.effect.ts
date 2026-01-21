@@ -144,8 +144,6 @@ export class BookingsServiceEffect {
   static getBookingById(bookingId: string) {
     return Effect.tryPromise({
       try: async () => {
-        console.log('[getBookingById] Fetching booking:', bookingId);
-
         const { data, error } = await supabase
           .from('bookings')
           .select(
@@ -165,28 +163,19 @@ export class BookingsServiceEffect {
           .eq('id', bookingId)
           .single();
 
-        console.log('[getBookingById] Query result:', {
-          hasData: !!data,
-          error,
-        });
-
         if (error) {
-          console.error('[getBookingById] Database error:', error);
           if (error.code === 'PGRST116') {
             throw BookingError.notFound(bookingId);
           }
           throw BookingError.networkError(error);
         }
 
-        console.log('[getBookingById] Booking fetched successfully');
         return keysToCamel(data) as Booking;
       },
-      catch: error => {
-        console.error('[getBookingById] Exception:', error);
-        return error instanceof BookingError
+      catch: error =>
+        error instanceof BookingError
           ? error
-          : BookingError.networkError(error);
-      },
+          : BookingError.networkError(error),
     });
   }
 
@@ -212,15 +201,6 @@ export class BookingsServiceEffect {
     return Effect.gen(function* () {
       const subtotal = data.totalAmount + (data.discountAmount || 0);
 
-      console.log('[createBooking] Starting booking creation:', {
-        userId: data.userId,
-        walletId: data.walletId,
-        showtimeId: data.showtimeId,
-        seats: data.seats,
-        totalAmount: data.totalAmount,
-      });
-
-      // Call database function for atomic transaction
       const rpcResult = yield* Effect.tryPromise({
         try: async () => {
           const { data: rpcData, error } = await supabase.rpc(
@@ -237,10 +217,7 @@ export class BookingsServiceEffect {
             },
           );
 
-          console.log('[createBooking] RPC response:', { rpcData, error });
-
           if (error) {
-            console.error('[createBooking] RPC error:', error);
             if (error.message.includes('Insufficient wallet balance')) {
               throw BookingError.paymentFailed(
                 'Insufficient wallet balance',
@@ -266,21 +243,17 @@ export class BookingsServiceEffect {
           }
 
           if (!rpcData || rpcData.length === 0) {
-            console.error('[createBooking] No data returned from RPC');
             throw BookingError.paymentFailed(
               'No result returned from booking transaction',
             );
           }
 
-          console.log('[createBooking] RPC successful, tx result:', rpcData[0]);
           return rpcData;
         },
-        catch: error => {
-          console.error('[createBooking] Exception in RPC call:', error);
-          return error instanceof BookingError
+        catch: error =>
+          error instanceof BookingError
             ? error
-            : BookingError.paymentFailed('Failed to create booking', error);
-        },
+            : BookingError.paymentFailed('Failed to create booking', error),
       });
 
       const txResult = keysToCamel(rpcResult[0]);

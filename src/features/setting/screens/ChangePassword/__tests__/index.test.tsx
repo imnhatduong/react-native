@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
 
 // Screen
 import ChangePasswordScreen from '../';
@@ -44,12 +45,12 @@ describe('ChangePasswordScreen', () => {
 
   describe('Rendering', () => {
     it('should render without crashing', () => {
-      const { getByTestId } = render(<ChangePasswordScreen />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordScreen />);
       expect(getByTestId('current-password-input')).toBeTruthy();
     });
 
     it('should render ChangePasswordForm', () => {
-      const { getByTestId } = render(<ChangePasswordScreen />);
+      const { getByTestId } = renderWithProviders(<ChangePasswordScreen />);
 
       expect(getByTestId('current-password-input')).toBeTruthy();
       expect(getByTestId('new-password-input')).toBeTruthy();
@@ -58,7 +59,7 @@ describe('ChangePasswordScreen', () => {
     });
 
     it('should render all password input fields', () => {
-      const { getByText } = render(<ChangePasswordScreen />);
+      const { getByText } = renderWithProviders(<ChangePasswordScreen />);
 
       expect(getByText('Current Password')).toBeTruthy();
       expect(getByText('Password')).toBeTruthy();
@@ -66,14 +67,14 @@ describe('ChangePasswordScreen', () => {
     });
 
     it('should render submit button', () => {
-      const { getByText } = render(<ChangePasswordScreen />);
+      const { getByText } = renderWithProviders(<ChangePasswordScreen />);
       expect(getByText('Change Password')).toBeTruthy();
     });
   });
 
   describe('Snapshot', () => {
     it('should match snapshot', () => {
-      const { toJSON } = render(<ChangePasswordScreen />);
+      const { toJSON } = renderWithProviders(<ChangePasswordScreen />);
       expect(toJSON()).toMatchSnapshot();
     });
   });

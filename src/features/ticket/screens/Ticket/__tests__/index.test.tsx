@@ -1,4 +1,5 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
+import { fireEvent } from '@testing-library/react-native';
 
 import TicketDetailScreen from '../index';
 
@@ -90,8 +91,8 @@ let mockTicketData: Ticket | undefined;
 let mockIsLoading = false;
 let mockIsError = false;
 
-jest.mock('@/features/ticket/hooks/useTickets', () => ({
-  useTicket: () => ({
+jest.mock('@/features/ticket/hooks/useTickets.effect', () => ({
+  useTicketEffect: () => ({
     data: mockTicketData,
     isLoading: mockIsLoading,
     isError: mockIsError,
@@ -192,7 +193,7 @@ describe('TicketDetailScreen', () => {
     it('should show ticket detail skeleton when loading', () => {
       mockIsLoading = true;
 
-      const { getByTestId } = render(<TicketDetailScreen />);
+      const { getByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByTestId('ticket-detail-skeleton')).toBeTruthy();
     });
@@ -200,7 +201,7 @@ describe('TicketDetailScreen', () => {
     it('should render all skeleton elements when loading', () => {
       mockIsLoading = true;
 
-      const { getByTestId } = render(<TicketDetailScreen />);
+      const { getByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByTestId('ticket-detail-skeleton')).toBeTruthy();
       expect(getByTestId('horizontal-card-skeleton')).toBeTruthy();
@@ -210,7 +211,7 @@ describe('TicketDetailScreen', () => {
     it('should have correct accessibility label for skeleton', () => {
       mockIsLoading = true;
 
-      const { getByLabelText } = render(<TicketDetailScreen />);
+      const { getByLabelText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByLabelText('Loading ticket details')).toBeTruthy();
     });
@@ -220,7 +221,7 @@ describe('TicketDetailScreen', () => {
     it('should show retry button when error occurs', () => {
       mockIsError = true;
 
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByText('Retry')).toBeTruthy();
     });
@@ -228,7 +229,7 @@ describe('TicketDetailScreen', () => {
     it('should call refetch when retry button is pressed', () => {
       mockIsError = true;
 
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       fireEvent.press(getByText('Retry'));
 
@@ -238,7 +239,7 @@ describe('TicketDetailScreen', () => {
     it('should have accessibility label for retry button', () => {
       mockIsError = true;
 
-      const { getByLabelText } = render(<TicketDetailScreen />);
+      const { getByLabelText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByLabelText('Retry loading ticket')).toBeTruthy();
     });
@@ -246,7 +247,7 @@ describe('TicketDetailScreen', () => {
     it('should show retry when ticket data is missing', () => {
       mockTicketData = undefined;
 
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByText('Retry')).toBeTruthy();
     });
@@ -258,68 +259,68 @@ describe('TicketDetailScreen', () => {
     });
 
     it('should display movie title', () => {
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByText('Test Movie')).toBeTruthy();
     });
 
     it('should display cinema name', () => {
-      const { getByTestId } = render(<TicketDetailScreen />);
+      const { getByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       const cinemaRow = getByTestId('cinema-name');
       expect(cinemaRow).toBeTruthy();
     });
 
     it('should display date and time', () => {
-      const { getByTestId } = render(<TicketDetailScreen />);
+      const { getByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       const dateTimeRow = getByTestId('order-datetime');
       expect(dateTimeRow).toBeTruthy();
     });
 
     it('should display seat number', () => {
-      const { getByTestId } = render(<TicketDetailScreen />);
+      const { getByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       const seatRow = getByTestId('order-seat');
       expect(seatRow).toBeTruthy();
     });
 
     it('should display seats number', () => {
-      const { getByTestId } = render(<TicketDetailScreen />);
+      const { getByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       const seatsRow = getByTestId('order-seats');
       expect(seatsRow).toBeTruthy();
     });
 
     it('should display paid amount', () => {
-      const { getByTestId } = render(<TicketDetailScreen />);
+      const { getByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       const paidRow = getByTestId('paid');
       expect(paidRow).toBeTruthy();
     });
 
     it('should display ticket status', () => {
-      const { getByTestId } = render(<TicketDetailScreen />);
+      const { getByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       const statusRow = getByTestId('ticket-status');
       expect(statusRow).toBeTruthy();
     });
 
     it('should display QR code for active ticket', () => {
-      const { getByTestId } = render(<TicketDetailScreen />);
+      const { getByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByTestId('qr-code')).toBeTruthy();
     });
 
     it('should display order ID', () => {
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByText('ID Order')).toBeTruthy();
       expect(getByText('BKG-001')).toBeTruthy();
     });
 
     it('should have screen accessibility label', () => {
-      const { getByLabelText } = render(<TicketDetailScreen />);
+      const { getByLabelText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByLabelText('Ticket Detail screen')).toBeTruthy();
     });
@@ -331,13 +332,13 @@ describe('TicketDetailScreen', () => {
     });
 
     it('should not display QR code for expired ticket', () => {
-      const { queryByTestId } = render(<TicketDetailScreen />);
+      const { queryByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       expect(queryByTestId('qr-code')).toBeNull();
     });
 
     it('should display expired message', () => {
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(
         getByText('This ticket has expired and can no longer be used.'),
@@ -345,7 +346,7 @@ describe('TicketDetailScreen', () => {
     });
 
     it('should display ticket details', () => {
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByText('Test Movie')).toBeTruthy();
     });
@@ -357,13 +358,13 @@ describe('TicketDetailScreen', () => {
     });
 
     it('should not display QR code for used ticket', () => {
-      const { queryByTestId } = render(<TicketDetailScreen />);
+      const { queryByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       expect(queryByTestId('qr-code')).toBeNull();
     });
 
     it('should display used message', () => {
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(
         getByText('This ticket has already been scanned and used.'),
@@ -377,13 +378,13 @@ describe('TicketDetailScreen', () => {
     });
 
     it('should not display QR code for cancelled ticket', () => {
-      const { queryByTestId } = render(<TicketDetailScreen />);
+      const { queryByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       expect(queryByTestId('qr-code')).toBeNull();
     });
 
     it('should display cancelled message', () => {
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByText('This booking has been cancelled.')).toBeTruthy();
     });
@@ -396,7 +397,7 @@ describe('TicketDetailScreen', () => {
         booking: undefined,
       } as Ticket;
 
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByText('Retry')).toBeTruthy();
     });
@@ -406,7 +407,7 @@ describe('TicketDetailScreen', () => {
       (ticket.booking!.showtime as any).movie = undefined;
       mockTicketData = ticket;
 
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByText('Retry')).toBeTruthy();
     });
@@ -416,7 +417,7 @@ describe('TicketDetailScreen', () => {
       (ticket.booking!.showtime!.cinemaHall as any).cinema = undefined;
       mockTicketData = ticket;
 
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByText('Retry')).toBeTruthy();
     });
@@ -427,7 +428,7 @@ describe('TicketDetailScreen', () => {
       mockTicketId = '';
       mockTicketData = undefined;
 
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByText('Retry')).toBeTruthy();
     });
@@ -439,7 +440,7 @@ describe('TicketDetailScreen', () => {
     });
 
     it('should display all order detail rows', () => {
-      const { getByTestId } = render(<TicketDetailScreen />);
+      const { getByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByTestId('cinema-name')).toBeTruthy();
       expect(getByTestId('order-datetime')).toBeTruthy();
@@ -450,7 +451,7 @@ describe('TicketDetailScreen', () => {
     });
 
     it('should display correct labels', () => {
-      const { getByText } = render(<TicketDetailScreen />);
+      const { getByText } = renderWithProviders(<TicketDetailScreen />);
 
       expect(getByText('Cinema')).toBeTruthy();
       expect(getByText('Date & Time')).toBeTruthy();
@@ -465,7 +466,7 @@ describe('TicketDetailScreen', () => {
     it('should apply success color for active status', () => {
       mockTicketData = createMockTicket(TicketStatus.ACTIVE);
 
-      const { getByTestId } = render(<TicketDetailScreen />);
+      const { getByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       const statusRow = getByTestId('ticket-status');
       // Check that the component exists - styling verification would require
@@ -476,7 +477,7 @@ describe('TicketDetailScreen', () => {
     it('should apply error color for expired status', () => {
       mockTicketData = createMockTicket(TicketStatus.EXPIRED);
 
-      const { getByTestId } = render(<TicketDetailScreen />);
+      const { getByTestId } = renderWithProviders(<TicketDetailScreen />);
 
       const statusRow = getByTestId('ticket-status');
       expect(statusRow).toBeTruthy();

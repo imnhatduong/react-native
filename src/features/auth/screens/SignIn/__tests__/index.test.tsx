@@ -1,7 +1,7 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 import { StatusBar } from 'expo-status-bar';
 
-//
+import { renderWithProviders } from '@/test-utils';
 import LoginScreen from '../index';
 
 // Mock dependencies
@@ -22,16 +22,16 @@ jest.mock('expo-router', () => ({
   Link: ({ children, href }: any) => children,
 }));
 
-jest.mock('@/features/auth/hooks/useSignIn', () => ({
-  useSignIn: () => ({
+jest.mock('@/features/auth/hooks/useSignIn.effect', () => ({
+  useSignInEffect: () => ({
     mutate: mockSignIn,
     isPending: false,
   }),
-  useSignInWithGoogle: () => ({
+  useSignInWithGoogleEffect: () => ({
     mutate: mockSignInWithGoogle,
     isPending: false,
   }),
-  useSignInWithFacebook: () => ({
+  useSignInWithFacebookEffect: () => ({
     mutate: mockSignInWithFacebook,
     isPending: false,
   }),
@@ -50,39 +50,39 @@ describe('LoginScreen', () => {
 
   describe('Rendering', () => {
     it('should render welcome message', () => {
-      const { getByText } = render(<LoginScreen />);
+      const { getByText } = renderWithProviders(<LoginScreen />);
       expect(getByText('Welcome Back,')).toBeTruthy();
       expect(getByText('Movie Lover!')).toBeTruthy();
     });
 
     it('should render app icon', () => {
-      const { getByTestId } = render(<LoginScreen />);
+      const { getByTestId } = renderWithProviders(<LoginScreen />);
       expect(getByTestId('app-icon')).toBeTruthy();
     });
 
     it('should render SignInForm', () => {
-      const { getByTestId } = render(<LoginScreen />);
+      const { getByTestId } = renderWithProviders(<LoginScreen />);
       expect(getByTestId('signin-form')).toBeTruthy();
     });
 
     it('should render "Create new account?" text', () => {
-      const { getByText } = render(<LoginScreen />);
+      const { getByText } = renderWithProviders(<LoginScreen />);
       expect(getByText('Create new account?')).toBeTruthy();
     });
 
     it('should render "Sign Up" link', () => {
-      const { getByText } = render(<LoginScreen />);
+      const { getByText } = renderWithProviders(<LoginScreen />);
       expect(getByText('Sign Up')).toBeTruthy();
     });
 
     it('should render third-party sign-in buttons', () => {
-      const { getByTestId } = render(<LoginScreen />);
+      const { getByTestId } = renderWithProviders(<LoginScreen />);
       expect(getByTestId('signin-google-button')).toBeTruthy();
       expect(getByTestId('signin-facebook-button')).toBeTruthy();
     });
 
     it('should render StatusBar', () => {
-      const { UNSAFE_getByType } = render(<LoginScreen />);
+      const { UNSAFE_getByType } = renderWithProviders(<LoginScreen />);
       const statusBar = UNSAFE_getByType(StatusBar);
       expect(statusBar).toBeTruthy();
     });
@@ -90,7 +90,7 @@ describe('LoginScreen', () => {
 
   describe('Form Submission', () => {
     const fillFormAndSubmit = async (
-      getByTestId: ReturnType<typeof render>['getByTestId'],
+      getByTestId: ReturnType<typeof renderWithProviders>['getByTestId'],
     ) => {
       const emailInput = getByTestId('signin-email-input');
       const passwordInput = getByTestId('signin-password-input');
@@ -114,7 +114,7 @@ describe('LoginScreen', () => {
     };
 
     it('should call signIn mutation when form is submitted', async () => {
-      const { getByTestId } = render(<LoginScreen />);
+      const { getByTestId } = renderWithProviders(<LoginScreen />);
 
       await fillFormAndSubmit(getByTestId);
 
@@ -127,7 +127,7 @@ describe('LoginScreen', () => {
     });
 
     it('should show error toast when signIn fails', async () => {
-      const { getByTestId } = render(<LoginScreen />);
+      const { getByTestId } = renderWithProviders(<LoginScreen />);
 
       await fillFormAndSubmit(getByTestId);
 
@@ -150,7 +150,7 @@ describe('LoginScreen', () => {
     });
 
     it('should show default error message when error has no message', async () => {
-      const { getByTestId } = render(<LoginScreen />);
+      const { getByTestId } = renderWithProviders(<LoginScreen />);
 
       await fillFormAndSubmit(getByTestId);
 
@@ -173,7 +173,7 @@ describe('LoginScreen', () => {
 
   describe('Third-Party Sign In', () => {
     it('should call signInWithGoogle when Google button is pressed', () => {
-      const { getByTestId } = render(<LoginScreen />);
+      const { getByTestId } = renderWithProviders(<LoginScreen />);
       const googleButton = getByTestId('signin-google-button');
 
       fireEvent.press(googleButton);
@@ -187,7 +187,7 @@ describe('LoginScreen', () => {
     });
 
     it('should show error toast when Google sign in fails', () => {
-      const { getByTestId } = render(<LoginScreen />);
+      const { getByTestId } = renderWithProviders(<LoginScreen />);
       const googleButton = getByTestId('signin-google-button');
 
       fireEvent.press(googleButton);
@@ -209,7 +209,7 @@ describe('LoginScreen', () => {
     });
 
     it('should call signInWithFacebook when Facebook button is pressed', () => {
-      const { getByTestId } = render(<LoginScreen />);
+      const { getByTestId } = renderWithProviders(<LoginScreen />);
       const facebookButton = getByTestId('signin-facebook-button');
 
       fireEvent.press(facebookButton);
@@ -223,7 +223,7 @@ describe('LoginScreen', () => {
     });
 
     it('should show error toast when Facebook sign in fails', () => {
-      const { getByTestId } = render(<LoginScreen />);
+      const { getByTestId } = renderWithProviders(<LoginScreen />);
       const facebookButton = getByTestId('signin-facebook-button');
 
       fireEvent.press(facebookButton);
@@ -247,14 +247,14 @@ describe('LoginScreen', () => {
 
   describe('Accessibility', () => {
     it('should have correct accessibility labels', () => {
-      const { getByLabelText } = render(<LoginScreen />);
+      const { getByLabelText } = renderWithProviders(<LoginScreen />);
 
       expect(getByLabelText('Welcome back, Movie Lover!')).toBeTruthy();
       expect(getByLabelText('Sign up')).toBeTruthy();
     });
 
     it('should have correct accessibility hints', () => {
-      const { getByLabelText } = render(<LoginScreen />);
+      const { getByLabelText } = renderWithProviders(<LoginScreen />);
       const signUpLink = getByLabelText('Sign up');
 
       expect(signUpLink.props.accessibilityHint).toBe(
