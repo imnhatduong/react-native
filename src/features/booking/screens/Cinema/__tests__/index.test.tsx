@@ -1,5 +1,6 @@
+import { renderWithProviders } from '@/test-utils';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 
 import CinemaScreen from '../index';
 
@@ -25,8 +26,8 @@ jest.mock('expo-router', () => ({
   },
 }));
 
-jest.mock('@/features/booking/hooks/useShowtimes', () => ({
-  useShowtimes: () => ({
+jest.mock('@/features/booking/hooks/useShowtimes.effect', () => ({
+  useShowtimesEffect: () => ({
     data: mockShowtimesData,
     isLoading: mockIsLoading,
     isError: mockIsError,
@@ -176,39 +177,29 @@ describe('CinemaScreen', () => {
 
   describe('Rendering', () => {
     it('should render LocationDropdown in header', () => {
-      const { getByTestId } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CinemaScreen />);
       expect(getByTestId('location-dropdown')).toBeTruthy();
     });
 
     it('should render date selection in header', () => {
-      const { getByText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<CinemaScreen />);
       expect(getByText('Choose Date')).toBeTruthy();
     });
 
     it('should render all date options', () => {
-      const { getByText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<CinemaScreen />);
       expect(getByText('Today')).toBeTruthy();
       expect(getByText('Tomorrow')).toBeTruthy();
       expect(getByText('Wed')).toBeTruthy();
     });
 
     it('should render cinemas with showtimes', () => {
-      const { getByText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<CinemaScreen />);
       expect(getByText('Cinema 1')).toBeTruthy();
     });
 
     it('should render showtime options', () => {
-      const { getByText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<CinemaScreen />);
       expect(getByText('14:00')).toBeTruthy();
       expect(getByText('16:00')).toBeTruthy();
     });
@@ -217,9 +208,7 @@ describe('CinemaScreen', () => {
   describe('Loading State', () => {
     it('should not show navigation button when loading', () => {
       mockIsLoading = true;
-      const { queryByTestId } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByTestId } = renderWithProviders(<CinemaScreen />);
       expect(queryByTestId('arrow-right-icon')).toBeNull();
     });
   });
@@ -227,18 +216,14 @@ describe('CinemaScreen', () => {
   describe('Empty State', () => {
     it('should show empty state when no showtimes available', () => {
       mockShowtimesData = [];
-      const { getByText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<CinemaScreen />);
       expect(getByText('No showtimes available')).toBeTruthy();
       expect(getByText('Please select a different date')).toBeTruthy();
     });
 
     it('should not show navigation button when no showtimes', () => {
       mockShowtimesData = [];
-      const { queryByTestId } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByTestId } = renderWithProviders(<CinemaScreen />);
       expect(queryByTestId('arrow-right-icon')).toBeNull();
     });
   });
@@ -248,9 +233,7 @@ describe('CinemaScreen', () => {
       mockIsError = true;
       mockError = new Error('Failed to fetch showtimes');
 
-      render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      renderWithProviders(<CinemaScreen />);
 
       waitFor(() => {
         expect(mockShowToast).toHaveBeenCalledWith('Failed to fetch showtimes');
@@ -261,9 +244,7 @@ describe('CinemaScreen', () => {
       mockIsError = true;
       mockError = new Error('');
 
-      render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      renderWithProviders(<CinemaScreen />);
 
       await waitFor(() => {
         expect(mockShowToast).toHaveBeenCalledWith(
@@ -274,33 +255,28 @@ describe('CinemaScreen', () => {
 
     it('should not show navigation button when error', () => {
       mockIsError = true;
-      const { queryByTestId } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByTestId } = renderWithProviders(<CinemaScreen />);
       expect(queryByTestId('arrow-right-icon')).toBeNull();
     });
   });
 
   describe('Date Selection', () => {
     it('should select date when date option is pressed', () => {
-      const { getByText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<CinemaScreen />);
       const tomorrowButton = getByText('Tomorrow').parent;
 
       fireEvent.press(tomorrowButton!);
 
       // Date should be selected (check by re-rendering)
-      const { getByText: getByTextAfter } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText: getByTextAfter } = renderWithProviders(
+        <CinemaScreen />,
+        {},
+      );
       expect(getByTextAfter('Tomorrow')).toBeTruthy();
     });
 
     it('should clear selected showtime when date changes', () => {
-      const { getByText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<CinemaScreen />);
 
       // First select a showtime
       const showtimeButton = getByText('14:00').parent;
@@ -317,9 +293,7 @@ describe('CinemaScreen', () => {
 
   describe('Location Selection', () => {
     it('should update location when location changes', () => {
-      const { getByTestId } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CinemaScreen />);
       const locationButton = getByTestId('location-change-button');
 
       fireEvent.press(locationButton);
@@ -331,9 +305,7 @@ describe('CinemaScreen', () => {
 
   describe('Showtime Selection', () => {
     it('should select showtime when showtime option is pressed', () => {
-      const { getByText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<CinemaScreen />);
       const showtimeButton = getByText('14:00').parent;
 
       fireEvent.press(showtimeButton!);
@@ -342,9 +314,7 @@ describe('CinemaScreen', () => {
     });
 
     it('should set showtime in booking store when selected', () => {
-      const { getByText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<CinemaScreen />);
       const showtimeButton = getByText('14:00').parent;
 
       fireEvent.press(showtimeButton!);
@@ -359,9 +329,7 @@ describe('CinemaScreen', () => {
 
   describe('Navigation', () => {
     it('should not navigate when showtime is not selected', () => {
-      const { queryByLabelText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByLabelText } = renderWithProviders(<CinemaScreen />);
 
       // Don't select showtime, button should be disabled
       const navButton = queryByLabelText('Continue to seat selection');
@@ -372,9 +340,10 @@ describe('CinemaScreen', () => {
     });
 
     it('should not navigate when date is not selected', () => {
-      const { queryByLabelText, queryByTestId } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByLabelText, queryByTestId } = renderWithProviders(
+        <CinemaScreen />,
+        {},
+      );
 
       // Select showtime but not date
       const showtimeButton = queryByTestId('selectbox-14:00');
@@ -392,9 +361,10 @@ describe('CinemaScreen', () => {
 
   describe('Navigation Button State', () => {
     it('should enable navigation button when date and showtime are selected', () => {
-      const { getByText, getByLabelText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText, getByLabelText } = renderWithProviders(
+        <CinemaScreen />,
+        {},
+      );
 
       // Select date
       const dateButton = getByText('Today').parent;
@@ -433,9 +403,7 @@ describe('CinemaScreen', () => {
         },
       ];
 
-      const { queryByText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByText } = renderWithProviders(<CinemaScreen />);
 
       // Should not show empty state messages
       expect(queryByText('No showtimes available')).toBeNull();
@@ -480,9 +448,7 @@ describe('CinemaScreen', () => {
         },
       ];
 
-      const { getByText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<CinemaScreen />);
 
       expect(getByText('Cinema 1')).toBeTruthy();
       // Note: formatShowtimes groups by cinema, so both should be visible
@@ -491,9 +457,7 @@ describe('CinemaScreen', () => {
 
   describe('Accessibility', () => {
     it('should have correct accessibility label for navigation button', () => {
-      const { getByLabelText } = render(<CinemaScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByLabelText } = renderWithProviders(<CinemaScreen />);
 
       const navButton = getByLabelText('Continue to seat selection').parent;
       expect(navButton?.props.accessibilityRole).toBe('button');

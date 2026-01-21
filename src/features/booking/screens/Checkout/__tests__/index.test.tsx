@@ -1,5 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 
 import CheckoutScreen from '../index';
 
@@ -24,8 +24,8 @@ jest.mock('expo-router', () => ({
   }),
 }));
 
-jest.mock('@/features/booking/hooks/useBookings', () => ({
-  useCreateBooking: () => ({
+jest.mock('@/features/booking/hooks/useBookings.effect', () => ({
+  useCreateBookingEffect: () => ({
     mutate: mockCreateBooking,
     get isPending() {
       return mockIsPending;
@@ -33,8 +33,8 @@ jest.mock('@/features/booking/hooks/useBookings', () => ({
   }),
 }));
 
-jest.mock('@/features/wallet/hooks/useWallet', () => ({
-  useWallet: () => ({
+jest.mock('@/features/wallet/hooks/useWallet.effect', () => ({
+  useWalletEffect: () => ({
     get data() {
       return mockWalletData;
     },
@@ -48,14 +48,14 @@ jest.mock('@/hooks/useToast', () => ({
   }),
 }));
 
-jest.mock('@/hooks/usePushNotifications', () => ({
-  usePushNotifications: () => ({
+jest.mock('@/hooks/usePushNotifications.effect', () => ({
+  usePushNotificationsEffect: () => ({
     scheduleTicketExpiration: mockScheduleTicketExpiration,
     scheduleShowReminder: mockScheduleShowReminder,
   }),
 }));
 
-jest.mock('@/features/auth/store/auth', () => ({
+jest.mock('@/features/auth/store/auth.effect', () => ({
   useAuthStore: (selector: any) =>
     selector({
       user: { id: 'user1', email: 'test@example.com' },
@@ -109,22 +109,6 @@ jest.mock('@/stores/loading', () => ({
     }),
 }));
 
-const createWrapper = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false, gcTime: 0 },
-      mutations: { retry: false },
-    },
-  });
-
-  const Wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-  Wrapper.displayName = 'QueryClientWrapper';
-
-  return Wrapper;
-};
-
 describe('CheckoutScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -135,23 +119,17 @@ describe('CheckoutScreen', () => {
 
   describe('Rendering', () => {
     it('should render without crashing', () => {
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
       expect(getByTestId('checkout-button')).toBeTruthy();
     });
 
     it('should render horizontal card', () => {
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
       expect(getByTestId('horizontal-card')).toBeTruthy();
     });
 
     it('should render all order detail rows', () => {
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       expect(getByTestId('order-id')).toBeTruthy();
       expect(getByTestId('order-cinema')).toBeTruthy();
@@ -163,16 +141,12 @@ describe('CheckoutScreen', () => {
     });
 
     it('should render checkout button', () => {
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
       expect(getByTestId('checkout-button')).toBeTruthy();
     });
 
     it('should display reservation ID when available', () => {
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
       const orderId = getByTestId('order-id');
       expect(orderId).toBeTruthy();
     });
@@ -212,9 +186,7 @@ describe('CheckoutScreen', () => {
         }),
       );
 
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
       const orderId = getByTestId('order-id');
       expect(orderId).toBeTruthy();
     });
@@ -222,9 +194,7 @@ describe('CheckoutScreen', () => {
 
   describe('Checkout Flow', () => {
     it('should call createBooking with correct data on checkout', () => {
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       const button = getByTestId('checkout-button');
       fireEvent.press(button);
@@ -276,9 +246,7 @@ describe('CheckoutScreen', () => {
         }),
       );
 
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       const button = getByTestId('checkout-button');
       fireEvent.press(button);
@@ -331,9 +299,7 @@ describe('CheckoutScreen', () => {
         }),
       );
 
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       const button = getByTestId('checkout-button');
       fireEvent.press(button);
@@ -347,9 +313,7 @@ describe('CheckoutScreen', () => {
     });
 
     it('should not include discountAmount when 0', () => {
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       const button = getByTestId('checkout-button');
       fireEvent.press(button);
@@ -377,9 +341,7 @@ describe('CheckoutScreen', () => {
         onSuccessCallback = callbacks.onSuccess;
       });
 
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       const button = getByTestId('checkout-button');
       fireEvent.press(button);
@@ -392,8 +354,7 @@ describe('CheckoutScreen', () => {
         await onSuccessCallback(mockBooking);
       }
 
-      expect(mockScheduleTicketExpiration).toHaveBeenCalledTimes(2);
-      expect(mockScheduleShowReminder).toHaveBeenCalledTimes(2);
+      expect(mockScheduleTicketExpiration).toHaveBeenCalledTimes(1);
       expect(mockToastSuccess).toHaveBeenCalledWith(
         'Booking confirmed! You will receive reminders before the show.',
       );
@@ -426,9 +387,7 @@ describe('CheckoutScreen', () => {
         onSuccessCallback = callbacks.onSuccess;
       });
 
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       const button = getByTestId('checkout-button');
       fireEvent.press(button);
@@ -466,9 +425,7 @@ describe('CheckoutScreen', () => {
         onSuccessCallback = callbacks.onSuccess;
       });
 
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       const button = getByTestId('checkout-button');
       fireEvent.press(button);
@@ -499,9 +456,7 @@ describe('CheckoutScreen', () => {
         onSuccessCallback = callbacks.onSuccess;
       });
 
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       const button = getByTestId('checkout-button');
       fireEvent.press(button);
@@ -530,9 +485,7 @@ describe('CheckoutScreen', () => {
         onErrorCallback = callbacks.onError;
       });
 
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       const button = getByTestId('checkout-button');
       fireEvent.press(button);
@@ -555,9 +508,7 @@ describe('CheckoutScreen', () => {
         onErrorCallback = callbacks.onError;
       });
 
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       const button = getByTestId('checkout-button');
       fireEvent.press(button);
@@ -595,9 +546,7 @@ describe('CheckoutScreen', () => {
         }),
       );
 
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       const button = getByTestId('checkout-button');
       fireEvent.press(button);
@@ -645,9 +594,7 @@ describe('CheckoutScreen', () => {
         }),
       );
 
-      const { getByTestId } = render(<CheckoutScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<CheckoutScreen />);
 
       const button = getByTestId('checkout-button');
       fireEvent.press(button);

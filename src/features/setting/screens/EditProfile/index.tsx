@@ -52,19 +52,15 @@ const EditProfileScreen = () => {
           userId: profile?.id!,
           file: {
             uri: data.avatarUrl!,
-            oldAvatarUrl: profile?.avatarUrl || undefined, // Ensure undefined instead of empty string
+            oldAvatarUrl: profile?.avatarUrl || undefined,
           },
         });
       } catch (error) {
-        // Log the actual error for debugging
-        console.error('[EditProfile] Avatar upload failed:', error);
         toast.error(ERROR_MESSAGES.UPDATE_PROFILE_FAILED);
-        // Don't return - let the profile update continue without avatar change
       }
     }
 
     try {
-      // Update profile
       const updatePayload = {
         ...data,
         ...(avatarUploadUrl ? { avatarUrl: avatarUploadUrl } : {}),
@@ -86,7 +82,6 @@ const EditProfileScreen = () => {
         },
       );
     } catch (error) {
-      console.error('[EditProfile] Profile update failed:', error);
       toast.alert(
         ERROR_MESSAGES.UPDATE_FAILED,
         error instanceof Error

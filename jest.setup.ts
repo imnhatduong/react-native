@@ -4,6 +4,43 @@ if (process.env.NODE_ENV === 'test') {
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = 'test-anon-key';
 }
 
+// CRITICAL: Mock msgpackr BEFORE any Effect imports
+jest.mock('msgpackr', () => ({
+  Packr: jest.fn(),
+  Encoder: jest.fn(),
+  addExtension: jest.fn(),
+  pack: jest.fn(),
+  encode: jest.fn(),
+  NEVER: 'NEVER',
+  ALWAYS: 'ALWAYS',
+  DECIMAL_ROUND: 'DECIMAL_ROUND',
+  DECIMAL_FIT: 'DECIMAL_FIT',
+  REUSE_BUFFER_MODE: 'REUSE_BUFFER_MODE',
+  RESET_BUFFER_MODE: 'RESET_BUFFER_MODE',
+  RESERVE_START_SPACE: 'RESERVE_START_SPACE',
+}));
+
+// Mock @effect/platform to prevent msgpackr usage
+jest.mock('@effect/platform', () => ({
+  MsgPack: jest.fn(),
+  FileSystem: jest.fn(),
+  Path: jest.fn(),
+  Terminal: jest.fn(),
+}));
+
+// Mock @effect/experimental
+jest.mock('@effect/experimental', () => ({
+  DevTools: {
+    layer: jest.fn(() => ({ __tag: 'DevTools' })),
+  },
+  Console: {
+    layer: jest.fn(() => ({ __tag: 'Console' })),
+  },
+  Runtime: {
+    layer: jest.fn(() => ({ __tag: 'Runtime' })),
+  },
+}));
+
 // Mock dependencies
 jest.mock('react-native-reanimated', () => ({
   ...jest.requireActual('react-native-reanimated/mock'),
@@ -41,9 +78,10 @@ jest.mock('base64-arraybuffer', () => ({
   decode: jest.fn(),
 }));
 
-// Mock dependencies
+// Mock expo
 jest.mock('expo', () => ({
   useEvent: jest.fn((player, event, initialState) => initialState),
+  isRunningInExpoGo: jest.fn(() => false),
 }));
 
 const mockBack = jest.fn();

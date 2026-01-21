@@ -1,5 +1,6 @@
+import { renderWithProviders } from '@/test-utils';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent } from '@testing-library/react-native';
 import React from 'react';
 
 import SearchScreen from '../index';
@@ -36,8 +37,8 @@ jest.mock('expo-router', () => ({
   }),
 }));
 
-jest.mock('@/features/booking/hooks/useMovies', () => ({
-  useSearchMoviesInfinite: () => ({
+jest.mock('@/features/booking/hooks/useMovies.effect', () => ({
+  useSearchMoviesInfiniteEffect: () => ({
     movies: mockMovies,
     isLoading: mockIsLoading,
     isFetchingNextPage: mockIsFetchingNextPage,
@@ -101,39 +102,29 @@ describe('SearchScreen', () => {
 
   describe('Rendering', () => {
     it('should render without crashing', () => {
-      const { getByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<SearchScreen />);
       expect(getByTestId('search-input')).toBeTruthy();
     });
 
     it('should render search input', () => {
-      const { getByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<SearchScreen />);
       expect(getByTestId('search-input')).toBeTruthy();
     });
 
     it('should render rating filter tabs', () => {
-      const { getByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<SearchScreen />);
       expect(getByTestId('tabs-container')).toBeTruthy();
     });
 
     it('should render horizontal cards', () => {
-      const { getAllByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByTestId } = renderWithProviders(<SearchScreen />);
       expect(getAllByTestId('horizontal-card').length).toBe(2);
     });
   });
 
   describe('Search Functionality', () => {
     it('should update search query when input changes', () => {
-      const { getByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<SearchScreen />);
       const searchInput = getByTestId('search-input-input');
       fireEvent.changeText(searchInput, 'test query');
 
@@ -141,9 +132,10 @@ describe('SearchScreen', () => {
     });
 
     it('should show clear button when search query has text', () => {
-      const { getByTestId, queryByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <SearchScreen />,
+        {},
+      );
       const searchInput = getByTestId('search-input-input');
 
       // Initially no clear button
@@ -157,9 +149,7 @@ describe('SearchScreen', () => {
     });
 
     it('should clear search when clear button is pressed', () => {
-      const { getByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<SearchScreen />);
       const searchInput = getByTestId('search-input-input');
 
       // Type in search
@@ -190,9 +180,7 @@ describe('SearchScreen', () => {
       ];
       mockDebouncedValue = 'test';
 
-      const { getAllByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByTestId } = renderWithProviders(<SearchScreen />);
 
       // Should show search results
       expect(getAllByTestId('horizontal-card').length).toBe(2);
@@ -201,16 +189,12 @@ describe('SearchScreen', () => {
 
   describe('Movie Display', () => {
     it('should display all movies when no search query', () => {
-      const { getAllByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByTestId } = renderWithProviders(<SearchScreen />);
       expect(getAllByTestId('horizontal-card').length).toBe(2);
     });
 
     it('should navigate to movie details when card is pressed', () => {
-      const { getAllByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByTestId } = renderWithProviders(<SearchScreen />);
       const horizontalCards = getAllByTestId('horizontal-card');
       fireEvent.press(horizontalCards[0]);
 
@@ -220,9 +204,10 @@ describe('SearchScreen', () => {
 
   describe('Rating Filter', () => {
     it('should filter movies by rating', () => {
-      const { getByTestId, getAllByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId, getAllByTestId } = renderWithProviders(
+        <SearchScreen />,
+        {},
+      );
 
       // Select 4+ rating filter
       const highRatingTab = getByTestId('tab-4+');
@@ -233,9 +218,10 @@ describe('SearchScreen', () => {
     });
 
     it('should show all movies when "All" rating is selected', () => {
-      const { getByTestId, getAllByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId, getAllByTestId } = renderWithProviders(
+        <SearchScreen />,
+        {},
+      );
 
       const allTab = getByTestId('tab-all');
       fireEvent.press(allTab);
@@ -261,9 +247,10 @@ describe('SearchScreen', () => {
       ];
       mockDebouncedValue = 'test';
 
-      const { getByTestId, getAllByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId, getAllByTestId } = renderWithProviders(
+        <SearchScreen />,
+        {},
+      );
 
       // Select 4+ rating filter
       const highRatingTab = getByTestId('tab-4+');
@@ -276,9 +263,7 @@ describe('SearchScreen', () => {
 
   describe('Results Count', () => {
     it('should display results count when movies are shown', () => {
-      const { getByText } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<SearchScreen />);
       expect(getByText(/Showing 2 movies/)).toBeTruthy();
     });
 
@@ -293,17 +278,16 @@ describe('SearchScreen', () => {
       ];
       mockDebouncedValue = 'test';
 
-      const { getByText } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<SearchScreen />);
 
       expect(getByText(/Found 1 movie for "test"/)).toBeTruthy();
     });
 
     it('should display rating filter in results count', () => {
-      const { getByTestId, getByText } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId, getByText } = renderWithProviders(
+        <SearchScreen />,
+        {},
+      );
 
       // Select 4+ rating filter
       const highRatingTab = getByTestId('tab-4+');
@@ -321,9 +305,7 @@ describe('SearchScreen', () => {
           posterUrl: 'https://example.com/1.jpg',
         },
       ];
-      const { getByText } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<SearchScreen />);
 
       expect(getByText(/Showing 1 movie$/)).toBeTruthy();
     });
@@ -333,9 +315,7 @@ describe('SearchScreen', () => {
     it('should show loading indicator when loading movies', () => {
       mockIsLoading = true;
       mockMovies = [];
-      const { getByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<SearchScreen />);
 
       expect(getByTestId('empty-loading')).toBeTruthy();
     });
@@ -344,9 +324,10 @@ describe('SearchScreen', () => {
       mockIsLoading = true;
       mockDebouncedValue = 'test';
       mockMovies = [];
-      const { getByTestId, getByText } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId, getByText } = renderWithProviders(
+        <SearchScreen />,
+        {},
+      );
 
       expect(getByTestId('empty-loading')).toBeTruthy();
       expect(getByText('Searching movies...')).toBeTruthy();
@@ -355,18 +336,14 @@ describe('SearchScreen', () => {
     it('should show footer loading when fetching next page', () => {
       mockIsFetchingNextPage = true;
       mockHasNextPage = true;
-      const { getByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<SearchScreen />);
 
       expect(getByTestId('footer-loading')).toBeTruthy();
     });
 
     it('should not show footer loading when not fetching', () => {
       mockIsFetchingNextPage = false;
-      const { queryByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByTestId } = renderWithProviders(<SearchScreen />);
 
       expect(queryByTestId('footer-loading')).toBeNull();
     });
@@ -377,9 +354,7 @@ describe('SearchScreen', () => {
       mockHasNextPage = true;
       mockIsFetchingNextPage = false;
 
-      const { getByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<SearchScreen />);
 
       const flashList = getByTestId('search-input').parent?.parent;
 
@@ -393,9 +368,7 @@ describe('SearchScreen', () => {
       mockHasNextPage = true;
       mockIsFetchingNextPage = true;
 
-      const { getByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<SearchScreen />);
 
       const flashList = getByTestId('search-input').parent?.parent;
 
@@ -418,9 +391,7 @@ describe('SearchScreen', () => {
       mockHasNextPage = true;
       mockIsFetchingNextPage = false;
 
-      const { getByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<SearchScreen />);
 
       const flashList = getByTestId('search-input').parent?.parent;
       fireEvent(flashList!, 'onEndReached');
@@ -431,9 +402,7 @@ describe('SearchScreen', () => {
 
   describe('Pull to Refresh', () => {
     it('should support pull to refresh for browse mode', () => {
-      const { UNSAFE_getByType } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { UNSAFE_getByType } = renderWithProviders(<SearchScreen />);
 
       // Find RefreshControl and trigger refresh
       const refreshControl = UNSAFE_getByType(
@@ -446,9 +415,7 @@ describe('SearchScreen', () => {
 
     it('should support pull to refresh for search mode', () => {
       mockDebouncedValue = 'test';
-      const { UNSAFE_getByType } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { UNSAFE_getByType } = renderWithProviders(<SearchScreen />);
 
       const refreshControl = UNSAFE_getByType(
         require('react-native').RefreshControl,
@@ -460,9 +427,7 @@ describe('SearchScreen', () => {
 
     it('should show refreshing state', () => {
       mockIsRefetching = true;
-      const { UNSAFE_getByType } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { UNSAFE_getByType } = renderWithProviders(<SearchScreen />);
 
       const refreshControl = UNSAFE_getByType(
         require('react-native').RefreshControl,
@@ -476,9 +441,7 @@ describe('SearchScreen', () => {
       mockIsError = true;
       mockError = new Error('Network error');
       mockMovies = [];
-      const { getByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<SearchScreen />);
 
       expect(getByTestId('empty-error')).toBeTruthy();
     });
@@ -487,9 +450,7 @@ describe('SearchScreen', () => {
       mockIsError = true;
       mockError = new Error('Network error');
       mockMovies = [];
-      const { getByText } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<SearchScreen />);
 
       const retryButton = getByText('Retry');
       expect(retryButton).toBeTruthy();
@@ -502,9 +463,7 @@ describe('SearchScreen', () => {
       mockIsError = true;
       mockDebouncedValue = 'test';
       mockMovies = [];
-      const { getByText } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<SearchScreen />);
 
       expect(
         getByText('No results found. Please try a different search.'),
@@ -515,9 +474,7 @@ describe('SearchScreen', () => {
   describe('Empty States', () => {
     it('should show "No movies found" when no results', () => {
       mockMovies = [];
-      const { getByText } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<SearchScreen />);
 
       expect(getByText(/No movies found/)).toBeTruthy();
     });
@@ -525,9 +482,7 @@ describe('SearchScreen', () => {
     it('should show search-specific empty message', () => {
       mockMovies = [];
       mockDebouncedValue = 'test query';
-      const { getByText } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByText } = renderWithProviders(<SearchScreen />);
 
       expect(
         getByText(/Try searching with different keywords for "test query"/),
@@ -535,9 +490,7 @@ describe('SearchScreen', () => {
     });
 
     it('should not show empty states when there are movies', () => {
-      const { queryByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByTestId } = renderWithProviders(<SearchScreen />);
 
       expect(queryByTestId('empty-loading')).toBeNull();
       expect(queryByTestId('empty-no-results')).toBeNull();
@@ -554,18 +507,17 @@ describe('SearchScreen', () => {
           posterUrl: 'https://example.com/1.jpg',
         },
       ];
-      const { getAllByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByTestId } = renderWithProviders(<SearchScreen />);
 
       expect(getAllByTestId('horizontal-card').length).toBe(1);
     });
 
     it('should handle empty pages array', () => {
       mockMovies = [];
-      const { getByPlaceholderText } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByPlaceholderText } = renderWithProviders(
+        <SearchScreen />,
+        {},
+      );
 
       expect(getByPlaceholderText('Search movies...')).toBeTruthy();
     });
@@ -598,9 +550,7 @@ describe('SearchScreen', () => {
         },
       ];
 
-      const { getAllByTestId } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByTestId } = renderWithProviders(<SearchScreen />);
 
       // Should display all movies (hook now handles flattening internally)
       expect(getAllByTestId('horizontal-card').length).toBe(4);
@@ -609,17 +559,16 @@ describe('SearchScreen', () => {
 
   describe('Accessibility', () => {
     it('should have correct accessibility label on search input', () => {
-      const { getByLabelText } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByLabelText } = renderWithProviders(<SearchScreen />);
 
       expect(getByLabelText('Search movies input')).toBeTruthy();
     });
 
     it('should have correct accessibility label on clear button', () => {
-      const { getByTestId, getByLabelText } = render(<SearchScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId, getByLabelText } = renderWithProviders(
+        <SearchScreen />,
+        {},
+      );
 
       const searchInput = getByTestId('search-input-input');
       fireEvent.changeText(searchInput, 'test');

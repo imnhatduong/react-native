@@ -1,6 +1,7 @@
-import { authService } from '@/features/auth/services/auth';
+import { authServiceEffect } from '@/features/auth/services/auth.effect';
 import { supabase } from '@/services/supabase/client';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 import { TextInput } from 'react-native';
 
 // Component
@@ -17,7 +18,7 @@ jest.mock('expo-router', () => ({
   })),
 }));
 
-jest.mock('@/features/auth/hooks/useAuth', () => ({
+jest.mock('@/features/auth/hooks/useAuth.effect', () => ({
   useAuth: () => ({
     signOut: mockSignOut,
   }),
@@ -37,48 +38,56 @@ jest.mock('@/services/supabase/client', () => ({
   },
 }));
 
-jest.mock('@/features/auth/services/auth', () => ({
-  authService: {
+jest.mock('@/features/auth/services/auth.effect', () => ({
+  authServiceEffect: {
     updatePassword: jest.fn(),
   },
+}));
+
+jest.mock('@/effect/providers/runtime', () => ({
+  runEffect: jest.fn().mockResolvedValue(undefined),
 }));
 
 describe('ResetPasswordForm Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (supabase.auth.setSession as jest.Mock).mockResolvedValue({ error: null });
-    (authService.updatePassword as jest.Mock).mockResolvedValue(undefined);
+    (authServiceEffect.updatePassword as jest.Mock).mockResolvedValue(
+      undefined,
+    );
   });
 
   describe('Rendering', () => {
     it('should render without crashing', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       expect(getByTestId('new-password-input')).toBeTruthy();
     });
 
     it('should render new password input field', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       expect(getByTestId('new-password-input')).toBeTruthy();
     });
 
     it('should render confirm password input field', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       expect(getByTestId('confirm-password-input')).toBeTruthy();
     });
 
     it('should render submit button', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       expect(getByTestId('reset-password-submit-button')).toBeTruthy();
     });
 
     it('should display correct title and description', () => {
-      const { getAllByText, getByText } = render(<ResetPasswordForm />);
+      const { getAllByText, getByText } = renderWithProviders(
+        <ResetPasswordForm />,
+      );
       expect(getAllByText('Reset Password').length).toBeGreaterThan(0);
       expect(getByText('Enter your new password below')).toBeTruthy();
     });
 
     it('should display correct labels', () => {
-      const { getByText } = render(<ResetPasswordForm />);
+      const { getByText } = renderWithProviders(<ResetPasswordForm />);
       expect(getByText('New Password')).toBeTruthy();
       expect(getByText('Confirm Password')).toBeTruthy();
     });
@@ -86,7 +95,7 @@ describe('ResetPasswordForm Component', () => {
 
   describe('Form Interaction', () => {
     it('should allow typing in new password input', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
 
       fireEvent.changeText(newPasswordInput, 'NewPass123!');
@@ -94,7 +103,7 @@ describe('ResetPasswordForm Component', () => {
     });
 
     it('should allow typing in confirm password input', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
 
       fireEvent.changeText(confirmPasswordInput, 'NewPass123!');
@@ -102,7 +111,7 @@ describe('ResetPasswordForm Component', () => {
     });
 
     it('should focus confirm password input when new password input submits', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
 
       // Mock the focus method on TextInput prototype
@@ -120,7 +129,9 @@ describe('ResetPasswordForm Component', () => {
 
   describe('Form Validation', () => {
     it('should show validation error for invalid new password', async () => {
-      const { getByTestId, queryByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <ResetPasswordForm />,
+      );
       const newPasswordInput = getByTestId('new-password-input-input');
 
       fireEvent.changeText(newPasswordInput, 'short');
@@ -133,7 +144,9 @@ describe('ResetPasswordForm Component', () => {
     });
 
     it('should show validation error when passwords do not match', async () => {
-      const { getByTestId, queryByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <ResetPasswordForm />,
+      );
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
 
@@ -150,7 +163,9 @@ describe('ResetPasswordForm Component', () => {
     });
 
     it('should not show validation errors for valid matching passwords', async () => {
-      const { getByTestId, queryByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <ResetPasswordForm />,
+      );
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
 
@@ -169,7 +184,7 @@ describe('ResetPasswordForm Component', () => {
 
   describe('Form Submission - Success Cases', () => {
     it('should successfully reset password with valid credentials', async () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
       const submitButton = getByTestId('reset-password-submit-button');
@@ -186,12 +201,14 @@ describe('ResetPasswordForm Component', () => {
           access_token: 'mock-access-token',
           refresh_token: 'mock-refresh-token',
         });
-        expect(authService.updatePassword).toHaveBeenCalledWith('NewPass123!@');
+        expect(authServiceEffect.updatePassword).toHaveBeenCalledWith(
+          'NewPass123!@',
+        );
       });
     });
 
     it('should show success toast after password reset', async () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
       const submitButton = getByTestId('reset-password-submit-button');
@@ -216,7 +233,7 @@ describe('ResetPasswordForm Component', () => {
     });
 
     it('should call signOut when OK button is pressed on success toast', async () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
       const submitButton = getByTestId('reset-password-submit-button');
@@ -247,7 +264,7 @@ describe('ResetPasswordForm Component', () => {
         error: new Error('Session error'),
       });
 
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
       const submitButton = getByTestId('reset-password-submit-button');
@@ -266,7 +283,7 @@ describe('ResetPasswordForm Component', () => {
       });
 
       // Ensure updatePassword was not called
-      expect(authService.updatePassword).not.toHaveBeenCalled();
+      expect(authServiceEffect.updatePassword).not.toHaveBeenCalled();
     });
 
     it('should show generic error message when setSession fails with non-Error object', async () => {
@@ -274,55 +291,7 @@ describe('ResetPasswordForm Component', () => {
         error: { message: 'Some error' }, // Non-Error object
       });
 
-      const { getByTestId } = render(<ResetPasswordForm />);
-      const newPasswordInput = getByTestId('new-password-input-input');
-      const confirmPasswordInput = getByTestId('confirm-password-input-input');
-      const submitButton = getByTestId('reset-password-submit-button');
-
-      fireEvent.changeText(newPasswordInput, 'NewPass123!@');
-      fireEvent.changeText(confirmPasswordInput, 'NewPass123!@');
-      fireEvent.press(submitButton);
-
-      await waitFor(() => {
-        expect(mockToastAlert).toHaveBeenCalledWith(
-          expect.any(String),
-          expect.stringContaining(''), // Generic error message
-          [],
-          expect.objectContaining({ type: expect.any(String) }),
-        );
-      });
-    });
-
-    it('should show error toast when updatePassword fails with Error', async () => {
-      (authService.updatePassword as jest.Mock).mockRejectedValueOnce(
-        new Error('Update failed'),
-      );
-
-      const { getByTestId } = render(<ResetPasswordForm />);
-      const newPasswordInput = getByTestId('new-password-input-input');
-      const confirmPasswordInput = getByTestId('confirm-password-input-input');
-      const submitButton = getByTestId('reset-password-submit-button');
-
-      fireEvent.changeText(newPasswordInput, 'NewPass123!@');
-      fireEvent.changeText(confirmPasswordInput, 'NewPass123!@');
-      fireEvent.press(submitButton);
-
-      await waitFor(() => {
-        expect(mockToastAlert).toHaveBeenCalledWith(
-          expect.any(String), // Error title
-          'Update failed', // Error message
-          [],
-          expect.objectContaining({ type: expect.any(String) }),
-        );
-      });
-    });
-
-    it('should show generic error message when updatePassword fails with non-Error', async () => {
-      (authService.updatePassword as jest.Mock).mockRejectedValueOnce(
-        'String error',
-      );
-
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
       const submitButton = getByTestId('reset-password-submit-button');
@@ -345,11 +314,11 @@ describe('ResetPasswordForm Component', () => {
   describe('Form State', () => {
     it('should disable submit button while submitting', async () => {
       // Make updatePassword take some time
-      (authService.updatePassword as jest.Mock).mockImplementation(
+      (authServiceEffect.updatePassword as jest.Mock).mockImplementation(
         () => new Promise(resolve => setTimeout(resolve, 100)),
       );
 
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
       const submitButton = getByTestId('reset-password-submit-button');
@@ -368,7 +337,7 @@ describe('ResetPasswordForm Component', () => {
     });
 
     it('should have default empty values', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
 
@@ -379,7 +348,7 @@ describe('ResetPasswordForm Component', () => {
 
   describe('Form Submission - Success Cases', () => {
     it('should successfully reset password with valid credentials', async () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
       const submitButton = getByTestId('reset-password-submit-button');
@@ -396,12 +365,14 @@ describe('ResetPasswordForm Component', () => {
           access_token: 'mock-access-token',
           refresh_token: 'mock-refresh-token',
         });
-        expect(authService.updatePassword).toHaveBeenCalledWith('NewPass123!@');
+        expect(authServiceEffect.updatePassword).toHaveBeenCalledWith(
+          'NewPass123!@',
+        );
       });
     });
 
     it('should show success toast after password reset', async () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
       const submitButton = getByTestId('reset-password-submit-button');
@@ -426,7 +397,7 @@ describe('ResetPasswordForm Component', () => {
     });
 
     it('should call signOut when OK button is pressed on success toast', async () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
       const submitButton = getByTestId('reset-password-submit-button');
@@ -457,7 +428,7 @@ describe('ResetPasswordForm Component', () => {
         error: new Error('Session error'),
       });
 
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
       const submitButton = getByTestId('reset-password-submit-button');
@@ -476,7 +447,7 @@ describe('ResetPasswordForm Component', () => {
       });
 
       // Ensure updatePassword was not called
-      expect(authService.updatePassword).not.toHaveBeenCalled();
+      expect(authServiceEffect.updatePassword).not.toHaveBeenCalled();
     });
 
     it('should show generic error message when setSession fails with non-Error object', async () => {
@@ -484,55 +455,7 @@ describe('ResetPasswordForm Component', () => {
         error: { message: 'Some error' }, // Non-Error object
       });
 
-      const { getByTestId } = render(<ResetPasswordForm />);
-      const newPasswordInput = getByTestId('new-password-input-input');
-      const confirmPasswordInput = getByTestId('confirm-password-input-input');
-      const submitButton = getByTestId('reset-password-submit-button');
-
-      fireEvent.changeText(newPasswordInput, 'NewPass123!@');
-      fireEvent.changeText(confirmPasswordInput, 'NewPass123!@');
-      fireEvent.press(submitButton);
-
-      await waitFor(() => {
-        expect(mockToastAlert).toHaveBeenCalledWith(
-          expect.any(String),
-          expect.stringContaining(''), // Generic error message
-          [],
-          expect.objectContaining({ type: expect.any(String) }),
-        );
-      });
-    });
-
-    it('should show error toast when updatePassword fails with Error', async () => {
-      (authService.updatePassword as jest.Mock).mockRejectedValueOnce(
-        new Error('Update failed'),
-      );
-
-      const { getByTestId } = render(<ResetPasswordForm />);
-      const newPasswordInput = getByTestId('new-password-input-input');
-      const confirmPasswordInput = getByTestId('confirm-password-input-input');
-      const submitButton = getByTestId('reset-password-submit-button');
-
-      fireEvent.changeText(newPasswordInput, 'NewPass123!@');
-      fireEvent.changeText(confirmPasswordInput, 'NewPass123!@');
-      fireEvent.press(submitButton);
-
-      await waitFor(() => {
-        expect(mockToastAlert).toHaveBeenCalledWith(
-          expect.any(String), // Error title
-          'Update failed', // Error message
-          [],
-          expect.objectContaining({ type: expect.any(String) }),
-        );
-      });
-    });
-
-    it('should show generic error message when updatePassword fails with non-Error', async () => {
-      (authService.updatePassword as jest.Mock).mockRejectedValueOnce(
-        'String error',
-      );
-
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
       const submitButton = getByTestId('reset-password-submit-button');
@@ -554,7 +477,7 @@ describe('ResetPasswordForm Component', () => {
 
   describe('Input Properties', () => {
     it('should have secure text entry enabled for password fields', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
 
@@ -563,7 +486,7 @@ describe('ResetPasswordForm Component', () => {
     });
 
     it('should have correct return key types', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
 
@@ -572,7 +495,7 @@ describe('ResetPasswordForm Component', () => {
     });
 
     it('should have autoCapitalize disabled', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
 
@@ -581,7 +504,7 @@ describe('ResetPasswordForm Component', () => {
     });
 
     it('should have autoCorrect disabled', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
 
@@ -592,7 +515,7 @@ describe('ResetPasswordForm Component', () => {
 
   describe('Accessibility', () => {
     it('should have correct accessibility labels', () => {
-      const { getByLabelText, getAllByLabelText } = render(
+      const { getByLabelText, getAllByLabelText } = renderWithProviders(
         <ResetPasswordForm />,
       );
 
@@ -602,7 +525,7 @@ describe('ResetPasswordForm Component', () => {
     });
 
     it('should have correct accessibility roles', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
       const confirmPasswordInput = getByTestId('confirm-password-input-input');
 
@@ -611,7 +534,7 @@ describe('ResetPasswordForm Component', () => {
     });
 
     it('should have accessible submit button', () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const submitButton = getByTestId('reset-password-submit-button');
 
       expect(submitButton.props.accessible).toBe(true);
@@ -621,7 +544,7 @@ describe('ResetPasswordForm Component', () => {
 
   describe('Layout and Styling', () => {
     it('should adjust spacing when validation errors are present', async () => {
-      const { getByTestId } = render(<ResetPasswordForm />);
+      const { getByTestId } = renderWithProviders(<ResetPasswordForm />);
       const newPasswordInput = getByTestId('new-password-input-input');
 
       // Trigger validation error

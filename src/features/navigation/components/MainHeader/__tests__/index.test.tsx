@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
 
 // Component
 import { MainHeader } from '..';
@@ -23,8 +23,8 @@ jest.mock('uniwind', () => ({
 // Mock useProfile hook
 const mockUseProfile = jest.fn();
 
-jest.mock('@/features/setting/hooks/useProfile', () => ({
-  useProfile: () => mockUseProfile(),
+jest.mock('@/features/setting/hooks/useProfile.effect', () => ({
+  useProfileEffect: () => mockUseProfile(),
 }));
 
 // Mock react-native-safe-area-context
@@ -55,31 +55,31 @@ describe('MainHeader', () => {
   };
 
   it('renders without crashing', () => {
-    const { getByText } = render(<MainHeader {...headerProps} />);
+    const { getByText } = renderWithProviders(<MainHeader {...headerProps} />);
     expect(getByText('Find Your Best Movie')).toBeTruthy();
   });
 
   it('displays title from MAIN_TITLE_MAP based on pathname', () => {
-    const { getByText } = render(<MainHeader {...headerProps} />);
+    const { getByText } = renderWithProviders(<MainHeader {...headerProps} />);
     expect(getByText('Find Your Best Movie')).toBeTruthy();
   });
 
   it('displays different title for different pathname', () => {
-    const { getByText } = render(
+    const { getByText } = renderWithProviders(
       <MainHeader {...headerProps} options={{ title: 'Wallet' }} />,
     );
     expect(getByText('My Wallet')).toBeTruthy();
   });
 
   it('displays title for my-ticket pathname', () => {
-    const { getByText } = render(
+    const { getByText } = renderWithProviders(
       <MainHeader {...headerProps} options={{ title: 'My Ticket' }} />,
     );
     expect(getByText('My Ticket')).toBeTruthy();
   });
 
   it('applies left alignment when isLeftTitle is true', () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderWithProviders(
       <MainHeader isLeftTitle {...headerProps} />,
     );
     const headerView = getByLabelText('Find Your Best Movie');
@@ -87,7 +87,7 @@ describe('MainHeader', () => {
   });
 
   it('applies center alignment when isLeftTitle is false', () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderWithProviders(
       <MainHeader isLeftTitle={false} {...headerProps} />,
     );
     const headerView = getByLabelText('Find Your Best Movie');

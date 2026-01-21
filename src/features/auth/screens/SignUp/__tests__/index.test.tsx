@@ -1,4 +1,5 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { renderWithProviders } from '@/test-utils';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 import SignupScreen from '../index';
 
 // Mock dependencies
@@ -7,21 +8,21 @@ const mockUploadAvatar = jest.fn();
 const mockSetSigningUp = jest.fn();
 const mockToastError = jest.fn();
 
-jest.mock('@/features/auth/hooks/useSignUp', () => ({
-  useSignUp: () => ({
+jest.mock('@/features/auth/hooks/useSignUp.effect', () => ({
+  useSignUpEffect: () => ({
     mutateAsync: mockSignUp,
     isPending: false,
   }),
 }));
 
-jest.mock('@/features/setting/hooks/useProfile', () => ({
-  useUploadAvatar: () => ({
+jest.mock('@/features/setting/hooks/useProfile.effect', () => ({
+  useUploadAvatarEffect: () => ({
     mutateAsync: mockUploadAvatar,
     isPending: false,
   }),
 }));
 
-jest.mock('@/features/auth/store/auth', () => ({
+jest.mock('@/features/auth/store/auth.effect', () => ({
   useAuthStore: () => ({
     setSigningUp: mockSetSigningUp,
   }),
@@ -56,17 +57,17 @@ describe('SignupScreen', () => {
 
   describe('Rendering', () => {
     it('should render without crashing', () => {
-      const { getByTestId } = render(<SignupScreen />);
+      const { getByTestId } = renderWithProviders(<SignupScreen />);
       expect(getByTestId('signup-form')).toBeTruthy();
     });
 
     it('should render SignUpForm', () => {
-      const { getByTestId } = render(<SignupScreen />);
+      const { getByTestId } = renderWithProviders(<SignupScreen />);
       expect(getByTestId('signup-form')).toBeTruthy();
     });
 
     it('should pass isPending to SignUpForm', () => {
-      const { getByTestId } = render(<SignupScreen />);
+      const { getByTestId } = renderWithProviders(<SignupScreen />);
       const form = getByTestId('signup-form');
       expect(form.props['data-pending']).toBe(undefined);
     });
@@ -74,7 +75,7 @@ describe('SignupScreen', () => {
 
   describe('Form Submission', () => {
     const fillFormAndSubmit = async (
-      getByTestId: ReturnType<typeof render>['getByTestId'],
+      getByTestId: ReturnType<typeof renderWithProviders>['getByTestId'],
     ) => {
       // Fill in valid form data - note: input testIDs have '-input' suffix
       const fullNameInput = getByTestId('signup-fullname-input-input');
@@ -104,7 +105,7 @@ describe('SignupScreen', () => {
     };
 
     it('should call setSigningUp(true) when form is submitted', async () => {
-      const { getByTestId } = render(<SignupScreen />);
+      const { getByTestId } = renderWithProviders(<SignupScreen />);
 
       await fillFormAndSubmit(getByTestId);
 
@@ -112,7 +113,7 @@ describe('SignupScreen', () => {
     });
 
     it('should call signUp with correct data', async () => {
-      const { getByTestId } = render(<SignupScreen />);
+      const { getByTestId } = renderWithProviders(<SignupScreen />);
 
       await fillFormAndSubmit(getByTestId);
 
@@ -124,7 +125,7 @@ describe('SignupScreen', () => {
     });
 
     it('should not call uploadAvatar when avatarUrl is not provided', async () => {
-      const { getByTestId } = render(<SignupScreen />);
+      const { getByTestId } = renderWithProviders(<SignupScreen />);
 
       await fillFormAndSubmit(getByTestId);
 
@@ -133,7 +134,7 @@ describe('SignupScreen', () => {
     });
 
     it('should call setSigningUp(false) after submission', async () => {
-      const { getByTestId } = render(<SignupScreen />);
+      const { getByTestId } = renderWithProviders(<SignupScreen />);
 
       await fillFormAndSubmit(getByTestId);
 

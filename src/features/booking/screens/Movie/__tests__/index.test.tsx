@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent } from '@testing-library/react-native';
 import React from 'react';
 
+import { renderWithProviders } from '@/test-utils';
 import MovieScreen from '../index';
 
 // Mock dependencies
@@ -44,8 +45,8 @@ jest.mock('expo-router', () => ({
   },
 }));
 
-jest.mock('@/features/booking/hooks/useMovies', () => ({
-  useMovie: () => ({
+jest.mock('@/features/booking/hooks/useMovies.effect', () => ({
+  useMovieEffect: () => ({
     data: mockMovieData,
     isLoading: mockIsLoading,
     isError: mockIsError,
@@ -173,24 +174,6 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 
-// Helper to create wrapper with QueryClient
-const createWrapper = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-      },
-    },
-  });
-
-  const Wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-  Wrapper.displayName = 'QueryClientWrapper';
-
-  return Wrapper;
-};
-
 describe('MovieScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -218,30 +201,22 @@ describe('MovieScreen', () => {
 
   describe('Rendering', () => {
     it('should render without crashing', () => {
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('safe-area-view')).toBeTruthy();
     });
 
     it('should render movie banner container', () => {
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('movie-banner-container')).toBeTruthy();
     });
 
     it('should render horizontal card container', () => {
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('horizontal-card-container')).toBeTruthy();
     });
 
     it('should render horizontal card with correct props', () => {
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('horizontal-card')).toBeTruthy();
       expect(getByTestId('horizontal-card-title')).toBeTruthy();
       expect(getByTestId('horizontal-card-title').props.children).toBe(
@@ -258,32 +233,24 @@ describe('MovieScreen', () => {
     });
 
     it('should render tabs', () => {
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('tabs')).toBeTruthy();
     });
 
     it('should render booking button', () => {
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('booking-button')).toBeTruthy();
     });
   });
 
   describe('Content Items', () => {
     it('should render synopsis content', () => {
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('expandable-container')).toBeTruthy();
     });
 
     it('should render cast and crew when available', () => {
-      const { getAllByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByTestId } = renderWithProviders(<MovieScreen />);
       const userCards = getAllByTestId('user-card');
       expect(userCards.length).toBeGreaterThan(0);
       expect(getAllByTestId('user-card-full-name')[0].props.children).toBe(
@@ -295,9 +262,7 @@ describe('MovieScreen', () => {
     });
 
     it('should render trailer carousel when trailers are available', () => {
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('movie-trailer-carousel')).toBeTruthy();
       expect(getByTestId('trailer-0').props.children).toBe(
         'https://example.com/trailer1.mp4',
@@ -309,9 +274,7 @@ describe('MovieScreen', () => {
         ...mockMovieData,
         castCrew: { actors: [] },
       };
-      const { queryByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByTestId } = renderWithProviders(<MovieScreen />);
       // Cast & Crew section should not be rendered when empty
       const userCards = queryByTestId('user-card');
       expect(userCards).toBeNull();
@@ -322,9 +285,7 @@ describe('MovieScreen', () => {
         ...mockMovieData,
         trailerUrl: [],
       };
-      const { queryByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByTestId } = renderWithProviders(<MovieScreen />);
       expect(queryByTestId('movie-trailer-carousel')).toBeNull();
     });
 
@@ -333,9 +294,7 @@ describe('MovieScreen', () => {
         ...mockMovieData,
         castCrew: undefined,
       };
-      const { queryByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByTestId } = renderWithProviders(<MovieScreen />);
       const userCards = queryByTestId('user-card');
       expect(userCards).toBeNull();
     });
@@ -345,16 +304,12 @@ describe('MovieScreen', () => {
         ...mockMovieData,
         trailerUrl: undefined,
       };
-      const { queryByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { queryByTestId } = renderWithProviders(<MovieScreen />);
       expect(queryByTestId('movie-trailer-carousel')).toBeNull();
     });
 
     it('should call keyExtractor for main FlashList', () => {
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       // Verify vertical FlashList is rendered (line 287)
       const verticalList = getByTestId('vertical-flash-list');
       expect(verticalList).toBeTruthy();
@@ -364,9 +319,10 @@ describe('MovieScreen', () => {
       // This test verifies the default case in renderItem (line 203)
       // Since we can't directly inject invalid content types,
       // we verify that all known types are handled and default would return null
-      const { getAllByTestId, getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByTestId, getByTestId } = renderWithProviders(
+        <MovieScreen />,
+        {},
+      );
 
       // All valid content types should render something
       expect(getByTestId('expandable-container')).toBeTruthy(); // SYNOPSIS
@@ -381,9 +337,10 @@ describe('MovieScreen', () => {
 
   describe('Tab Change', () => {
     it('should change active tab when tab is pressed', () => {
-      const { getByTestId, queryByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <MovieScreen />,
+        {},
+      );
       // Initially should show content for "About Movie" tab
       expect(getByTestId('expandable-container')).toBeTruthy();
 
@@ -398,17 +355,16 @@ describe('MovieScreen', () => {
     });
 
     it('should show content when "About Movie" tab is active', () => {
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       // Should show content for first tab (about_movie)
       expect(getByTestId('expandable-container')).toBeTruthy();
     });
 
     it('should return empty array when tab is not "About Movie" (line 127)', () => {
-      const { getByTestId, queryByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId, queryByTestId } = renderWithProviders(
+        <MovieScreen />,
+        {},
+      );
       // Initially should show content
       expect(getByTestId('expandable-container')).toBeTruthy();
 
@@ -424,9 +380,7 @@ describe('MovieScreen', () => {
 
   describe('Navigation', () => {
     it('should go back when back button is pressed', () => {
-      const { UNSAFE_getAllByType } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { UNSAFE_getAllByType } = renderWithProviders(<MovieScreen />);
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { TouchableOpacity } = require('react-native');
       const touchableButtons = UNSAFE_getAllByType(TouchableOpacity);
@@ -441,18 +395,14 @@ describe('MovieScreen', () => {
   describe('Edge Cases', () => {
     it('should handle missing movie id', () => {
       mockParams = { id: '' };
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       // Should still render, but with empty data
       expect(getByTestId('safe-area-view')).toBeTruthy();
     });
 
     it('should handle missing movie data', () => {
       mockMovieData = null;
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       // Should render with default values
       expect(getByTestId('horizontal-card')).toBeTruthy();
       expect(getByTestId('horizontal-card-title').props.children).toBe('');
@@ -463,9 +413,7 @@ describe('MovieScreen', () => {
         ...mockMovieData,
         title: undefined,
       };
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('horizontal-card-title').props.children).toBe('');
     });
 
@@ -474,9 +422,7 @@ describe('MovieScreen', () => {
         ...mockMovieData,
         posterUrl: undefined,
       };
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('horizontal-card-image').props.children).toBe('');
     });
 
@@ -485,9 +431,7 @@ describe('MovieScreen', () => {
         ...mockMovieData,
         genre: undefined,
       };
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('horizontal-card-genre').props.children).toBe('');
     });
 
@@ -496,16 +440,12 @@ describe('MovieScreen', () => {
         ...mockMovieData,
         synopsis: undefined,
       };
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('expandable-container')).toBeTruthy();
     });
 
     it('should handle actor with null imageUrl', () => {
-      const { getAllByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getAllByTestId } = renderWithProviders(<MovieScreen />);
       const userCards = getAllByTestId('user-card');
       expect(userCards.length).toBe(2);
       // Actor 2 has null imageUrl, should still render
@@ -523,9 +463,7 @@ describe('MovieScreen', () => {
           'https://example.com/trailer3.mp4',
         ],
       };
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       expect(getByTestId('trailer-0')).toBeTruthy();
       expect(getByTestId('trailer-1')).toBeTruthy();
       expect(getByTestId('trailer-2')).toBeTruthy();
@@ -534,18 +472,14 @@ describe('MovieScreen', () => {
 
   describe('Accessibility', () => {
     it('should have correct accessibility labels', () => {
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       const safeAreaView = getByTestId('safe-area-view');
       expect(safeAreaView.props.accessibilityLabel).toBe('Movie screen');
       expect(safeAreaView.props.accessibilityHint).toBe('Movie screen');
     });
 
     it('should have correct accessibility labels for booking button', () => {
-      const { getByTestId } = render(<MovieScreen />, {
-        wrapper: createWrapper(),
-      });
+      const { getByTestId } = renderWithProviders(<MovieScreen />);
       const bookingButton = getByTestId('booking-button');
       expect(bookingButton.props.accessibilityLabel).toBe('Booking Movie');
       expect(bookingButton.props.accessibilityHint).toBe(
