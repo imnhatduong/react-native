@@ -201,67 +201,62 @@ export class BookingsServiceEffect {
     return Effect.gen(function* () {
       const subtotal = data.totalAmount + (data.discountAmount || 0);
 
-      const rpcResult = yield* Effect.tryPromise({
+      // Call Edge Function instead of direct RPC
+      const booking = yield* Effect.tryPromise({
         try: async () => {
-          const { data: rpcData, error } = await supabase.rpc(
-            'create_booking_with_payment',
+          const { data: responseData, error } = await supabase.functions.invoke(
+            'create-booking',
             {
-              p_user_id: data.userId,
-              p_wallet_id: data.walletId,
-              p_showtime_id: data.showtimeId,
-              p_seat_numbers: data.seats,
-              p_subtotal: subtotal,
-              p_total_amount: data.totalAmount,
-              p_discount_amount: data.discountAmount || 0,
-              p_promo_code_id: data.promoCodeId,
+              body: {
+                userId: data.userId,
+                walletId: data.walletId,
+                showtimeId: data.showtimeId,
+                seats: data.seats,
+                totalAmount: data.totalAmount,
+                subtotal,
+                discountAmount: data.discountAmount || 0,
+                promoCodeId: data.promoCodeId,
+              },
             },
           );
 
           if (error) {
-            if (error.message.includes('Insufficient wallet balance')) {
+            const errorMessage =
+              typeof error === 'object' && error !== null && 'message' in error
+                ? (error.message as string)
+                : String(error);
+
+            if (errorMessage.includes('Insufficient wallet balance')) {
               throw BookingError.paymentFailed(
                 'Insufficient wallet balance',
                 error,
               );
-            } else if (error.message.includes('Wallet not found')) {
+            } else if (errorMessage.includes('Wallet not found')) {
               throw BookingError.paymentFailed(
                 'Wallet not found or inactive',
                 error,
               );
-            } else if (error.message.includes('Seats no longer available')) {
+            } else if (errorMessage.includes('Seats no longer available')) {
               throw BookingError.seatsNotAvailable(data.seats);
-            } else if (error.message.includes('Showtime not found')) {
+            } else if (errorMessage.includes('Showtime not found')) {
               throw BookingError.showtimeNotFound(data.showtimeId);
-            } else if (error.message.includes('already started')) {
+            } else if (errorMessage.includes('already started')) {
               throw BookingError.showtimeAlreadyStarted();
             } else {
               throw BookingError.paymentFailed(
-                error.message || 'Booking creation failed',
+                errorMessage || 'Booking creation failed',
                 error,
               );
             }
           }
 
-          if (!rpcData || rpcData.length === 0) {
-            throw BookingError.paymentFailed(
-              'No result returned from booking transaction',
-            );
-          }
-
-          return rpcData;
+          return responseData as Booking;
         },
         catch: error =>
           error instanceof BookingError
             ? error
             : BookingError.paymentFailed('Failed to create booking', error),
       });
-
-      const txResult = keysToCamel(rpcResult[0]);
-
-      // Fetch complete booking with all relations
-      const booking = yield* BookingsServiceEffect.getBookingById(
-        txResult.bookingId,
-      );
 
       return booking;
     });
