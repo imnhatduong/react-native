@@ -1,5 +1,5 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '@/test-utils';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 import { TextInput } from 'react-native';
 
 // Component

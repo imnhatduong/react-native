@@ -30,7 +30,7 @@ import {
 import { keysToCamel } from '@/utils/convert';
 
 // Error
-import { WalletError } from '@/effect';
+import { WalletError } from '@/effect/errors';
 
 // Schedules
 import { retrySchedule } from '@/effect/utils';

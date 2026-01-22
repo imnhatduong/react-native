@@ -1,4 +1,3 @@
-import { render } from '@testing-library/react-native';
 import { renderWithProviders } from '@/test-utils';
 
 // Screen

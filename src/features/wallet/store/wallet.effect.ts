@@ -16,7 +16,7 @@ import { Wallet } from '@/features/wallet/types/wallet';
 import { walletServiceEffect } from '@/features/wallet/services/wallet.effect';
 
 // Error
-import { WalletError } from '@/effect';
+import { WalletError } from '@/effect/errors';
 
 interface WalletState {
   wallet: Wallet | null;

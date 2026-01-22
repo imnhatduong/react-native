@@ -23,7 +23,7 @@ import { keysToCamel } from '@/utils/convert';
 import { supabase } from '@/services/supabase/client';
 
 // Error
-import { CinemaError } from '@/effect';
+import { CinemaError } from '@/effect/errors';
 
 // Schedules
 import { retrySchedule } from '@/effect/utils';

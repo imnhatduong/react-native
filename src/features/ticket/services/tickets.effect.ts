@@ -26,7 +26,7 @@ import { ERROR_MESSAGES, MESSAGES, PAGINATION } from '@/constants';
 import { supabase } from '@/services/supabase/client';
 
 // Error
-import { TicketError } from '@/effect';
+import { TicketError } from '@/effect/errors';
 
 // Schedules
 import { retrySchedule } from '@/effect/utils';
@@ -72,18 +72,20 @@ export class TicketsServiceEffect {
       yield* TicketsServiceEffect.expireOldTickets();
 
       // Get all bookings for user first (RLS will filter automatically)
-      const { data: bookings, error: bookingsError } = yield* Effect.tryPromise({
-        try: async () => {
-          const result = await supabase
-            .from('bookings')
-            .select('id')
-            .eq('user_id', userId);
+      const { data: bookings, error: bookingsError } = yield* Effect.tryPromise(
+        {
+          try: async () => {
+            const result = await supabase
+              .from('bookings')
+              .select('id')
+              .eq('user_id', userId);
 
-          return result;
+            return result;
+          },
+          catch: error =>
+            TicketError.loadFailed('Failed to fetch bookings', error),
         },
-        catch: error =>
-          TicketError.loadFailed('Failed to fetch bookings', error),
-      });
+      );
 
       if (bookingsError) {
         throw TicketError.loadFailed('Failed to fetch bookings', bookingsError);
@@ -175,9 +177,7 @@ export class TicketsServiceEffect {
       TicketsServiceEffect.getTickets(userId),
       Effect.retry(retrySchedule),
       Effect.timeout('15 seconds'),
-      Effect.mapError(() =>
-        TicketError.timeout('Fetching tickets timed out')
-      ),
+      Effect.mapError(() => TicketError.timeout('Fetching tickets timed out')),
     );
   }
 
@@ -279,7 +279,7 @@ export class TicketsServiceEffect {
       Effect.retry(retrySchedule),
       Effect.timeout('15 seconds'),
       Effect.mapError(() =>
-        TicketError.timeout('Fetching ticket details timed out')
+        TicketError.timeout('Fetching ticket details timed out'),
       ),
     );
   }
@@ -298,13 +298,17 @@ export class TicketsServiceEffect {
       try {
         parsedData = JSON.parse(qrData);
       } catch {
-        return yield* TicketError.qrCodeInvalid(ERROR_MESSAGES.TICKET_INVALID_FORMAT);
+        return yield* TicketError.qrCodeInvalid(
+          ERROR_MESSAGES.TICKET_INVALID_FORMAT,
+        );
       }
 
       const { booking_id, seat, timestamp } = parsedData;
 
       if (!booking_id || !seat) {
-        return yield* TicketError.qrCodeInvalid(ERROR_MESSAGES.TICKET_INVALID_FORMAT);
+        return yield* TicketError.qrCodeInvalid(
+          ERROR_MESSAGES.TICKET_INVALID_FORMAT,
+        );
       }
 
       // Get ticket with booking info
@@ -339,7 +343,9 @@ export class TicketsServiceEffect {
 
       // Check if already scanned
       if (ticket.scanned_at) {
-        return yield* TicketError.alreadyUsed(ERROR_MESSAGES.TICKET_ALREADY_USED);
+        return yield* TicketError.alreadyUsed(
+          ERROR_MESSAGES.TICKET_ALREADY_USED,
+        );
       }
 
       // Check if expired
@@ -394,9 +400,7 @@ export class TicketsServiceEffect {
       TicketsServiceEffect.validateTicket(qrData),
       Effect.retry(retrySchedule),
       Effect.timeout('15 seconds'),
-      Effect.mapError(() =>
-        TicketError.timeout('Ticket validation timed out')
-      ),
+      Effect.mapError(() => TicketError.timeout('Ticket validation timed out')),
     );
   }
 
@@ -414,18 +418,20 @@ export class TicketsServiceEffect {
       yield* TicketsServiceEffect.expireOldTickets();
 
       // Get bookings first (RLS filters automatically)
-      const { data: bookings, error: bookingsError } = yield* Effect.tryPromise({
-        try: async () => {
-          const result = await supabase
-            .from('bookings')
-            .select('id')
-            .eq('user_id', userId);
+      const { data: bookings, error: bookingsError } = yield* Effect.tryPromise(
+        {
+          try: async () => {
+            const result = await supabase
+              .from('bookings')
+              .select('id')
+              .eq('user_id', userId);
 
-          return result;
+            return result;
+          },
+          catch: error =>
+            TicketError.loadFailed('Failed to fetch bookings', error),
         },
-        catch: error =>
-          TicketError.loadFailed('Failed to fetch bookings', error),
-      });
+      );
 
       if (bookingsError) {
         throw TicketError.loadFailed('Failed to fetch bookings', bookingsError);
@@ -499,7 +505,10 @@ export class TicketsServiceEffect {
         catch: error =>
           error instanceof TicketError
             ? error
-            : TicketError.paginationFailed('Failed to get paginated tickets', error),
+            : TicketError.paginationFailed(
+                'Failed to get paginated tickets',
+                error,
+              ),
       });
 
       return keysToCamel(tickets) as Ticket[];
@@ -519,7 +528,7 @@ export class TicketsServiceEffect {
       Effect.retry(retrySchedule),
       Effect.timeout('15 seconds'),
       Effect.mapError(() =>
-        TicketError.timeout('Fetching paginated tickets timed out')
+        TicketError.timeout('Fetching paginated tickets timed out'),
       ),
     );
   }
