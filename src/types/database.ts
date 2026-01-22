@@ -16,6 +16,8 @@ export type Database = {
     Tables: {
       bookings: {
         Row: {
+          balance_after: number | null;
+          balance_before: number | null;
           booking_number: string;
           booking_status: string | null;
           created_at: string | null;
@@ -33,8 +35,11 @@ export type Database = {
           total_seats: number;
           updated_at: string | null;
           user_id: string;
+          wallet_id: string | null;
         };
         Insert: {
+          balance_after?: number | null;
+          balance_before?: number | null;
           booking_number: string;
           booking_status?: string | null;
           created_at?: string | null;
@@ -52,8 +57,11 @@ export type Database = {
           total_seats: number;
           updated_at?: string | null;
           user_id: string;
+          wallet_id?: string | null;
         };
         Update: {
+          balance_after?: number | null;
+          balance_before?: number | null;
           booking_number?: string;
           booking_status?: string | null;
           created_at?: string | null;
@@ -71,6 +79,7 @@ export type Database = {
           total_seats?: number;
           updated_at?: string | null;
           user_id?: string;
+          wallet_id?: string | null;
         };
         Relationships: [
           {

@@ -146,38 +146,50 @@ export class BookingsService {
     try {
       const subtotal = data.totalAmount + (data.discountAmount || 0);
 
-      const { data: result, error } = await supabase.rpc(
-        'create_booking_with_payment',
+      // Call Edge Function which handles wallet update with service_role privileges
+      const { data: booking, error } = await supabase.functions.invoke(
+        'create-booking',
         {
-          p_user_id: data.userId,
-          p_wallet_id: data.walletId,
-          p_showtime_id: data.showtimeId,
-          p_seat_numbers: data.seats,
-          p_subtotal: subtotal,
-          p_total_amount: data.totalAmount,
-          p_discount_amount: data.discountAmount || 0,
-          p_promo_code_id: data.promoCodeId,
+          body: {
+            userId: data.userId,
+            walletId: data.walletId,
+            showtimeId: data.showtimeId,
+            seats: data.seats,
+            totalAmount: data.totalAmount,
+            subtotal,
+            discountAmount: data.discountAmount || 0,
+            promoCodeId: data.promoCodeId,
+          },
         },
       );
 
       if (error) {
-        if (error.message.includes('Insufficient wallet balance')) {
+        const errorMessage =
+          typeof error === 'object' && error !== null && 'message' in error
+            ? (error.message as string)
+            : String(error);
+
+        if (errorMessage.includes('Insufficient wallet balance')) {
           throw new Error('Insufficient wallet balance');
-        } else if (error.message.includes('Wallet not found')) {
+        } else if (errorMessage.includes('Wallet not found')) {
           throw new Error('Wallet not found or inactive');
+        } else if (errorMessage.includes('Seats no longer available')) {
+          throw new Error('Selected seats are no longer available');
+        } else if (errorMessage.includes('Showtime not found')) {
+          throw new Error('Showtime not found');
+        } else if (errorMessage.includes('already started')) {
+          throw new Error('Showtime has already started');
         } else {
-          throw new Error(error.message || 'Booking creation failed');
+          throw new Error(errorMessage || 'Booking creation failed');
         }
       }
 
-      if (!result || result.length === 0) {
-        throw new Error('No result returned from booking transaction');
+      if (!booking) {
+        throw new Error('No result returned from booking creation');
       }
 
-      const txResult = keysToCamel(result[0]) as BookingTransactionResult;
-
-      // Fetch complete booking with all relations
-      return await this.getBookingById(txResult.bookingId);
+      // Edge Function returns complete booking with all relations
+      return booking as Booking;
     } catch (error) {
       throw error;
     }

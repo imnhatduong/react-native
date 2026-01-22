@@ -28,6 +28,9 @@ jest.mock('@/services/supabase/client', () => ({
   supabase: {
     from: jest.fn(() => mockQueryBuilder),
     rpc: jest.fn(),
+    functions: {
+      invoke: jest.fn(),
+    },
   },
 }));
 
@@ -37,6 +40,7 @@ describe('BookingsService', () => {
   let service: BookingsService;
   const from = supabase.from as jest.Mock;
   const rpc = supabase.rpc as jest.Mock;
+  const functionsInvoke = supabase.functions.invoke as jest.Mock;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -66,6 +70,9 @@ describe('BookingsService', () => {
 
     // Default RPC mock
     rpc.mockResolvedValue({ data: null, error: null });
+
+    // Default Edge Function mock
+    functionsInvoke.mockResolvedValue({ data: null, error: null });
   });
 
   it('should be a singleton', () => {
@@ -179,16 +186,6 @@ describe('BookingsService', () => {
     };
 
     it('should create a booking with payment successfully', async () => {
-      const mockRpcResult = [
-        {
-          booking_id: 'booking1',
-          booking_number: 'BK123',
-          ticket_ids: ['ticket1', 'ticket2'],
-          wallet_transaction_id: 'tx1',
-          new_wallet_balance: 800,
-        },
-      ];
-
       const mockBooking = {
         id: 'booking1',
         booking_number: 'BK123',
@@ -199,26 +196,24 @@ describe('BookingsService', () => {
         },
       } as unknown as Booking;
 
-      // Mock RPC call
-      rpc.mockResolvedValueOnce({ data: mockRpcResult, error: null });
-
-      // Mock getBookingById
-      jest.spyOn(service, 'getBookingById').mockResolvedValue(mockBooking);
+      // Mock Edge Function call
+      functionsInvoke.mockResolvedValueOnce({ data: mockBooking, error: null });
 
       const result = await service.createBooking(createData);
 
-      expect(rpc).toHaveBeenCalledWith('create_booking_with_payment', {
-        p_user_id: 'user1',
-        p_wallet_id: 'wallet1',
-        p_showtime_id: 'show1',
-        p_seat_numbers: ['A1', 'A2'],
-        p_subtotal: 200,
-        p_total_amount: 200,
-        p_discount_amount: 0,
-        p_promo_code_id: undefined,
+      expect(functionsInvoke).toHaveBeenCalledWith('create-booking', {
+        body: {
+          userId: 'user1',
+          walletId: 'wallet1',
+          showtimeId: 'show1',
+          seats: ['A1', 'A2'],
+          totalAmount: 200,
+          subtotal: 200,
+          discountAmount: 0,
+          promoCodeId: undefined,
+        },
       });
 
-      expect(service.getBookingById).toHaveBeenCalledWith('booking1');
       expect(result).toEqual(mockBooking);
     });
 
@@ -229,42 +224,33 @@ describe('BookingsService', () => {
         discountAmount: 20,
       };
 
-      const mockRpcResult = [
-        {
-          booking_id: 'booking1',
-          booking_number: 'BK123',
-          ticket_ids: ['ticket1'],
-          wallet_transaction_id: 'tx1',
-          new_wallet_balance: 800,
-        },
-      ];
-
       const mockBooking = {
         id: 'booking1',
         booking_number: 'BK123',
       } as unknown as Booking;
 
-      rpc.mockResolvedValueOnce({ data: mockRpcResult, error: null });
-      jest.spyOn(service, 'getBookingById').mockResolvedValue(mockBooking);
+      functionsInvoke.mockResolvedValueOnce({ data: mockBooking, error: null });
 
       await service.createBooking(dataWithPromo);
 
-      expect(rpc).toHaveBeenCalledWith('create_booking_with_payment', {
-        p_user_id: 'user1',
-        p_wallet_id: 'wallet1',
-        p_showtime_id: 'show1',
-        p_seat_numbers: ['A1', 'A2'],
-        p_subtotal: 220, // totalAmount + discountAmount
-        p_total_amount: 200,
-        p_discount_amount: 20,
-        p_promo_code_id: 'promo123',
+      expect(functionsInvoke).toHaveBeenCalledWith('create-booking', {
+        body: {
+          userId: 'user1',
+          walletId: 'wallet1',
+          showtimeId: 'show1',
+          seats: ['A1', 'A2'],
+          totalAmount: 200,
+          subtotal: 220, // totalAmount + discountAmount
+          discountAmount: 20,
+          promoCodeId: 'promo123',
+        },
       });
     });
 
     it('should throw an error with custom message for insufficient balance', async () => {
-      const error = { message: 'Insufficient wallet balance for booking' };
+      const error = { message: 'Insufficient wallet balance' };
 
-      rpc.mockResolvedValueOnce({ data: null, error });
+      functionsInvoke.mockResolvedValueOnce({ data: null, error });
 
       await expect(service.createBooking(createData)).rejects.toThrow(
         'Insufficient wallet balance',
@@ -274,17 +260,17 @@ describe('BookingsService', () => {
     it('should throw an error with custom message for wallet not found', async () => {
       const error = { message: 'Wallet not found or inactive' };
 
-      rpc.mockResolvedValueOnce({ data: null, error });
+      functionsInvoke.mockResolvedValueOnce({ data: null, error });
 
       await expect(service.createBooking(createData)).rejects.toThrow(
         'Wallet not found or inactive',
       );
     });
 
-    it('should throw generic error for other RPC failures', async () => {
+    it('should throw generic error for other Edge Function failures', async () => {
       const error = { message: 'Some database error' };
 
-      rpc.mockResolvedValueOnce({ data: null, error });
+      functionsInvoke.mockResolvedValueOnce({ data: null, error });
 
       await expect(service.createBooking(createData)).rejects.toThrow(
         'Some database error',
@@ -292,18 +278,18 @@ describe('BookingsService', () => {
     });
 
     it('should throw an error if no result returned', async () => {
-      rpc.mockResolvedValueOnce({ data: [], error: null });
+      functionsInvoke.mockResolvedValueOnce({ data: null, error: null });
 
       await expect(service.createBooking(createData)).rejects.toThrow(
-        'No result returned from booking transaction',
+        'No result returned from booking creation',
       );
     });
 
     it('should throw an error if result is null', async () => {
-      rpc.mockResolvedValueOnce({ data: null, error: null });
+      functionsInvoke.mockResolvedValueOnce({ data: null, error: null });
 
       await expect(service.createBooking(createData)).rejects.toThrow(
-        'No result returned from booking transaction',
+        'No result returned from booking creation',
       );
     });
   });
