@@ -14,8 +14,8 @@
 import { Effect, pipe } from 'effect';
 
 // Types
-import { GenreMovie, Movie, MovieStatus } from '@/features/booking/types/movie';
 import { Showtime, ShowtimeStatus } from '@/features/booking/types/cinema';
+import { GenreMovie, Movie, MovieStatus } from '@/features/booking/types/movie';
 
 // Utils
 import { keysToCamel } from '@/utils/convert';
@@ -27,7 +27,7 @@ import { PAGINATION } from '@/constants';
 import { supabase } from '@/services/supabase/client';
 
 // Error
-import { MovieError } from '@/effect';
+import { MovieError } from '@/effect/errors';
 
 // Schedules
 import { retrySchedule } from '@/effect/utils';
@@ -121,7 +121,9 @@ export class MoviesServiceEffect {
       MoviesServiceEffect.getMovieById(movieId),
       Effect.retry(retrySchedule),
       Effect.timeout('10 seconds'),
-      Effect.mapError(() => MovieError.timeout('Fetching movie details timed out')),
+      Effect.mapError(() =>
+        MovieError.timeout('Fetching movie details timed out'),
+      ),
     );
   }
 
@@ -193,8 +195,7 @@ export class MoviesServiceEffect {
 
           return result;
         },
-        catch: error =>
-          MovieError.genreFilterFailed(genre, error),
+        catch: error => MovieError.genreFilterFailed(genre, error),
       });
 
       if (error) {
@@ -251,8 +252,7 @@ export class MoviesServiceEffect {
 
       const { data, error } = yield* Effect.tryPromise({
         try: async () => await query,
-        catch: error =>
-          MovieError.genreFilterFailed(genre, error),
+        catch: error => MovieError.genreFilterFailed(genre, error),
       });
 
       if (error) {

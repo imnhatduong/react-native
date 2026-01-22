@@ -6,245 +6,420 @@
  *
  * @example
  * ```ts
- * import { MockPushNotificationServiceLayer } from "@/effect/utils/test-mocks"
- * import { runEffectWithLayer } from "@/effect/providers/runtime"
- * import { PushNotificationService } from "@/effect/services"
+ * import { MockAuthServiceLayer } from "@/effect/utils/test-mocks"
+ * import { runEffect } from "@/effect/utils/test-utils"
+ * import { AuthService } from "@/effect/services"
  *
- * test("should register for push notifications", async () => {
+ * test("should sign in user", async () => {
  *   const program = Effect.gen(function* () {
- *     const service = yield* PushNotificationService
- *     return yield* service.registerForPushNotifications()
+ *     const service = yield* AuthService
+ *     return yield* service.signIn({ email: "test@example.com", password: "password" })
  *   })
  *
- *   const result = await runEffectWithLayer(
- *     program,
- *     MockPushNotificationServiceLayer()
- *   )
- *
- *   expect(result).toBe("mock-token-123")
+ *   const result = await runEffect(program, MockAuthServiceLayer())
+ *   expect(result).toHaveProperty("user")
  * })
  * ```
  */
 
-import { Effect } from 'effect'
-import { createMockLayer } from './service-helpers'
+import type { AuthSession } from '@/effect/types/common';
+import type { CreateBookingData } from '@/features/booking/services/booking.effect';
+import type { Booking } from '@/features/booking/types/booking';
+import { BookingStatus, PaymentStatus } from '@/features/booking/types/booking';
+import type { Cinema } from '@/features/booking/types/cinema';
+import { SeatReservationStatus } from '@/features/booking/types/cinema';
+import type { Movie } from '@/features/booking/types/movie';
+import { MovieStatus } from '@/features/booking/types/movie';
+import type { Wallet, WalletTransaction } from '@/features/wallet/types/wallet';
+import {
+  WalletTransactionStatus,
+  WalletTransactionType,
+} from '@/features/wallet/types/wallet';
+import { Effect, Layer } from 'effect';
+import {
+  AuthService,
+  BookingService,
+  CinemaService,
+  MovieService,
+  WalletService,
+} from '../services';
+import { createMockLayer } from './service-helpers';
 
-// These will be imported after we create the service definitions
-// For now, we'll create placeholder types
+// ============================================
+// Mock Auth Service
+// ============================================
 
-/**
- * Mock Push Notification Service
- *
- * Provides mock implementations for all push notification operations.
- * All methods return successful responses by default.
- *
- * @example
- * ```ts
- * import { MockPushNotificationServiceLayer } from "@/effect/utils/test-mocks"
- *
- * // Use defaults
- * const testLayer = MockPushNotificationServiceLayer()
- *
- * // Override specific methods
- * const failingLayer = MockPushNotificationServiceLayer({
- *   registerForPushNotifications: Effect.fail(
- *     NotificationError.permissionDenied()
- *   )
- * })
- * ```
- *
- * NOTE: This will be fully implemented after service Tags are created
- */
-export const MockPushNotificationServiceLayer = createMockLayer(
-  // PushNotificationService, // Will be imported after service definition
-  (null as any), // Placeholder
-  {
-    registerForPushNotifications: Effect.succeed('mock-token-123'),
-    registerForPushNotificationsWithResilience: Effect.succeed('mock-token-123'),
-    scheduleLocalNotification: (_title: string, _body: string, _data?: any, _triggerSeconds?: number) =>
-      Effect.succeed('mock-notification-id'),
-    scheduleLocalNotificationWithResilience: (_title: string, _body: string, _data?: any, _triggerSeconds?: number) =>
-      Effect.succeed('mock-notification-id'),
-    sendLocalNotification: (_title: string, _body: string, _data?: any) =>
-      Effect.succeed('mock-notification-id'),
-    sendLocalNotificationWithResilience: (_title: string, _body: string, _data?: any) =>
-      Effect.succeed('mock-notification-id'),
-    cancelAllScheduledNotifications: Effect.succeed(undefined),
-    cancelNotification: (_id: string) => Effect.succeed(undefined),
-    getAllScheduledNotifications: Effect.succeed([]),
-    scheduleTicketExpirationNotification: (
-      _ticketId: string,
-      _movieTitle: string,
-      _showDate: string,
-      _showTime: string,
-      _expirationDate: Date,
-    ) => Effect.succeed('mock-notification-id'),
-    scheduleTicketExpirationNotificationWithResilience: (
-      _ticketId: string,
-      _movieTitle: string,
-      _showDate: string,
-      _showTime: string,
-      _expirationDate: Date,
-    ) => Effect.succeed('mock-notification-id'),
-    scheduleShowReminderNotification: (
-      _ticketId: string,
-      _movieTitle: string,
-      _showDate: string,
-      _showTime: string,
-      _showDateTime: Date,
-    ) => Effect.succeed('mock-notification-id'),
-    scheduleShowReminderNotificationWithResilience: (
-      _ticketId: string,
-      _movieTitle: string,
-      _showDate: string,
-      _showTime: string,
-      _showDateTime: Date,
-    ) => Effect.succeed('mock-notification-id'),
+const mockAuthSession: AuthSession = {
+  user: {
+    id: 'mock-user-id',
+    email: 'test@example.com',
+    aud: 'authenticated',
+    role: 'authenticated',
+    created_at: Date.now().toString(),
+    updated_at: Date.now().toString(),
+    app_metadata: {},
+    user_metadata: {},
   },
-)
+  session: {
+    access_token: 'mock-access-token',
+    refresh_token: 'mock-refresh-token',
+    expires_in: 3600,
+    token_type: 'bearer',
+    user: {
+      id: 'mock-user-id',
+      email: 'test@example.com',
+      aud: 'authenticated',
+      role: 'authenticated',
+      created_at: Date.now().toString(),
+      updated_at: Date.now().toString(),
+      app_metadata: {},
+      user_metadata: {},
+    },
+  },
+};
 
-/**
- * Mock Auth Service
- *
- * Provides mock implementations for authentication operations.
- *
- * NOTE: This will be fully implemented after service Tags are created
- */
+const defaultAuthService = {
+  signUp: (_data: any) => Effect.succeed(mockAuthSession),
+  signIn: (_data: any) => Effect.succeed(mockAuthSession),
+  signInWithResilience: (_data: any) =>
+    Effect.succeed({ result: mockAuthSession, weakPassword: false }),
+  signInWithGoogle: () => Effect.succeed(mockAuthSession),
+  signInWithFacebook: () => Effect.succeed(mockAuthSession),
+  signOut: () => Effect.succeed(undefined),
+  getSession: () => Effect.succeed(mockAuthSession),
+  refreshSession: () => Effect.succeed(mockAuthSession),
+  resetPassword: (_email: string) => Effect.succeed(undefined),
+  updatePassword: (_newPassword: string) => Effect.succeed(undefined),
+  verifyCurrentPassword: (_email: string, _password: string) =>
+    Effect.succeed(true),
+  changePassword: (_data: any) => Effect.succeed(undefined),
+};
+
 export const MockAuthServiceLayer = createMockLayer(
-  // AuthService, // Will be imported after service definition
-  (null as any), // Placeholder
-  {
-    signUp: (_data: any) => Effect.succeed({ user: { id: 'mock-user-id', email: 'test@example.com' } }),
-    signIn: (_data: any) => Effect.succeed({ session: { access_token: 'mock-token' } }),
-    signOut: () => Effect.succeed(undefined),
-    signUpWithResilience: (_data: any) =>
-      Effect.succeed({ user: { id: 'mock-user-id', email: 'test@example.com' } }),
-    signInWithResilience: (_data: any) => Effect.succeed({ session: { access_token: 'mock-token' } }),
-  },
-)
+  AuthService,
+  defaultAuthService,
+);
 
-/**
- * Mock Wallet Service
- *
- * Provides mock implementations for wallet operations.
- *
- * NOTE: This will be fully implemented after service Tags are created
- */
+// ============================================
+// Mock Wallet Service
+// ============================================
+
+const mockWallet: Wallet = {
+  id: 'mock-wallet-id',
+  userId: 'mock-user-id',
+  balance: 1000,
+  currency: 'IDR',
+  cardNumber: '',
+  isActive: true,
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+};
+
+const mockTopUpTransaction: WalletTransaction = {
+  id: 'mock-tx-id',
+  walletId: 'mock-wallet-id',
+  transactionType: WalletTransactionType.TOP_UP,
+  amount: 100,
+  balanceBefore: 900,
+  balanceAfter: 1000,
+  status: WalletTransactionStatus.COMPLETED,
+  description: 'Mock top-up',
+  referenceId: undefined,
+  createdAt: new Date().toISOString(),
+};
+
+const mockPaymentTransaction: WalletTransaction = {
+  id: 'mock-tx-payment-id',
+  walletId: 'mock-wallet-id',
+  transactionType: WalletTransactionType.PAYMENT,
+  amount: -100,
+  balanceBefore: 1000,
+  balanceAfter: 900,
+  status: WalletTransactionStatus.COMPLETED,
+  description: 'Mock payment',
+  referenceId: 'booking-123',
+  createdAt: new Date().toISOString(),
+};
+
+const mockRefundTransaction: WalletTransaction = {
+  id: 'mock-tx-refund-id',
+  walletId: 'mock-wallet-id',
+  transactionType: WalletTransactionType.REFUND,
+  amount: 100,
+  balanceBefore: 900,
+  balanceAfter: 1000,
+  status: WalletTransactionStatus.COMPLETED,
+  description: 'Mock refund',
+  referenceId: 'booking-123',
+  createdAt: new Date().toISOString(),
+};
+
+const defaultWalletService = {
+  createWallet: (_userId: string, _cardNumber?: string) =>
+    Effect.succeed(mockWallet),
+  getWallet: (_userId: string) => Effect.succeed(mockWallet),
+  getWalletWithResilience: (_userId: string) => Effect.succeed(mockWallet),
+  getTransactions: (_walletId: string, _page?: number, _pageSize?: number) =>
+    Effect.succeed([mockTopUpTransaction]),
+  getTransactionsWithResilience: (
+    _walletId: string,
+    _page?: number,
+    _pageSize?: number,
+  ) => Effect.succeed([mockTopUpTransaction]),
+  getTransactionsPaginated: (
+    _walletId: string,
+    _page?: number,
+    _pageSize?: number,
+  ) => Effect.succeed([mockTopUpTransaction]),
+  getTransactionsPaginatedWithResilience: (
+    _walletId: string,
+    _page?: number,
+    _pageSize?: number,
+  ) => Effect.succeed([mockTopUpTransaction]),
+  topUp: (_walletId: string, _amount: number) =>
+    Effect.succeed(mockTopUpTransaction),
+  topUpWithResilience: (_walletId: string, _amount: number) =>
+    Effect.succeed(mockTopUpTransaction),
+  processPurchase: (_walletId: string, _amount: number, _bookingId: string) =>
+    Effect.succeed(mockPaymentTransaction),
+  processPurchaseWithResilience: (
+    _walletId: string,
+    _amount: number,
+    _bookingId: string,
+  ) => Effect.succeed(mockPaymentTransaction),
+  refund: (_walletId: string, _amount: number, _bookingId: string) =>
+    Effect.succeed(mockRefundTransaction),
+  refundWithResilience: (
+    _walletId: string,
+    _amount: number,
+    _bookingId: string,
+  ) => Effect.succeed(mockRefundTransaction),
+};
+
 export const MockWalletServiceLayer = createMockLayer(
-  // WalletService, // Will be imported after service definition
-  (null as any), // Placeholder
-  {
-    getWallet: (_userId: string) =>
-      Effect.succeed({
-        id: 'mock-wallet-id',
-        userId: 'mock-user-id',
-        balance: 1000,
-      }),
-    topUp: (_walletId: string, _amount: number) =>
-      Effect.succeed({
-        id: 'mock-transaction-id',
-        amount: 100,
-        type: 'topup',
-      }),
+  WalletService,
+  defaultWalletService,
+);
+
+// ============================================
+// Mock Booking Service
+// ============================================
+
+const mockBooking: Booking = {
+  id: 'mock-booking-id',
+  userId: 'mock-user-id',
+  bookingNumber: 'BK123',
+  showtimeId: 'mock-showtime-id',
+  seatNumbers: ['A1', 'A2'],
+  totalSeats: 2,
+  subtotal: 200,
+  discountAmount: 0,
+  totalAmount: 200,
+  paymentMethod: 'wallet',
+  promoCodeId: undefined,
+  bookingStatus: BookingStatus.ACTIVE,
+  paymentStatus: PaymentStatus.PAID,
+  expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+};
+
+const mockSeatReservation = {
+  id: 'mock-reservation-id',
+  showtimeId: 'mock-showtime-id',
+  userId: 'mock-user-id',
+  seatNumbers: ['A1', 'A2'],
+  status: SeatReservationStatus.RESERVED,
+  reservedUntil: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+  createdAt: new Date().toISOString(),
+};
+
+const defaultBookingService = {
+  getBookings: (_userId: string, _status?: string) =>
+    Effect.succeed([mockBooking]),
+  getBookingsWithResilience: (_userId: string, _status?: string) =>
+    Effect.succeed([mockBooking]),
+  getBookingById: (_bookingId: string) => Effect.succeed(mockBooking),
+  getBookingByIdWithResilience: (_bookingId: string) =>
+    Effect.succeed(mockBooking),
+  createBooking: (_data: CreateBookingData) => Effect.succeed(mockBooking),
+  createBookingWithResilience: (_data: CreateBookingData) =>
+    Effect.succeed(mockBooking),
+  cancelBooking: (_bookingId: string) =>
+    Effect.succeed({ success: true, bookingId: _bookingId }),
+  cancelBookingWithResilience: (_bookingId: string) =>
+    Effect.succeed({ success: true, bookingId: _bookingId }),
+  reserveSeats: (_showtimeId: string, _userId: string, _seats: string[]) =>
+    Effect.succeed(mockSeatReservation),
+  reserveSeatsWithResilience: (
+    _showtimeId: string,
+    _userId: string,
+    _seats: string[],
+  ) => Effect.succeed(mockSeatReservation),
+  releaseSeats: (_reservationId: string) => Effect.succeed(undefined),
+  getBookingsPaginated: (
+    _userId: string,
+    _status?: string,
+    _page?: number,
+    _pageSize?: number,
+  ) => Effect.succeed([mockBooking]),
+  getBookingsPaginatedWithResilience: (
+    _userId: string,
+    _status?: string,
+    _page?: number,
+    _pageSize?: number,
+  ) => Effect.succeed([mockBooking]),
+};
+
+export const MockBookingServiceLayer = createMockLayer(
+  BookingService,
+  defaultBookingService,
+);
+
+// ============================================
+// Mock Movie Service
+// ============================================
+
+const mockMovie: Movie = {
+  id: 'mock-movie-id',
+  title: 'Test Movie',
+  synopsis: 'Test description',
+  durationMinutes: 120,
+  posterUrl: 'https://example.com/poster.jpg',
+  trailerUrl: ['https://youtube.com/watch?v=test'],
+  releaseDate: '2024-01-01',
+  status: MovieStatus.NOW_PLAYING,
+  genre: [],
+  rating: 4.5,
+  castCrew: {
+    actors: [],
+    directors: [],
+    producers: [],
+    writers: [],
   },
-)
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+};
+
+const mockShowtime = {
+  id: 'mock-showtime-id',
+  movieId: 'mock-movie-id',
+  cinemaId: 'mock-cinema-id',
+  showDate: '2024-01-01',
+  startTime: '10:00',
+  endTime: '12:00',
+  price: 100,
+  availableSeats: 100,
+};
+
+const defaultMovieService = {
+  getMovies: (_status?: any) => Effect.succeed([mockMovie]),
+  getMoviesWithResilience: (_status?: any) => Effect.succeed([mockMovie]),
+  getMovieById: (_movieId: string) => Effect.succeed(mockMovie),
+  getMovieByIdWithResilience: (_movieId: string) => Effect.succeed(mockMovie),
+  searchMoviesPaginated: (_query: string, _page?: number, _pageSize?: number) =>
+    Effect.succeed([mockMovie]),
+  searchMoviesPaginatedWithResilience: (
+    _query: string,
+    _page?: number,
+    _pageSize?: number,
+  ) => Effect.succeed([mockMovie]),
+  getMoviesByGenre: (_genre: any) => Effect.succeed([mockMovie]),
+  getMoviesByGenreWithResilience: (_genre: any) => Effect.succeed([mockMovie]),
+  getMoviesByGenrePaginated: (
+    _genre: any,
+    _status?: any,
+    _page?: number,
+    _pageSize?: number,
+  ) => Effect.succeed([mockMovie]),
+  getMoviesByGenrePaginatedWithResilience: (
+    _genre: any,
+    _status?: any,
+    _page?: number,
+    _pageSize?: number,
+  ) => Effect.succeed([mockMovie]),
+  getShowtimes: (_movieId: string, _date: string) =>
+    Effect.succeed([mockShowtime]),
+  getShowtimesWithResilience: (_movieId: string, _date: string) =>
+    Effect.succeed([mockShowtime]),
+  getShowtimeById: (_showtimeId: string) => Effect.succeed(mockShowtime),
+  getShowtimeByIdWithResilience: (_showtimeId: string) =>
+    Effect.succeed(mockShowtime),
+  getMoviesPaginated: (_status?: any, _page?: number, _pageSize?: number) =>
+    Effect.succeed([mockMovie]),
+  getMoviesPaginatedWithResilience: (
+    _status?: any,
+    _page?: number,
+    _pageSize?: number,
+  ) => Effect.succeed([mockMovie]),
+};
+
+export const MockMovieServiceLayer = createMockLayer(
+  MovieService,
+  defaultMovieService,
+);
+
+// ============================================
+// Mock Cinema Service
+// ============================================
+
+const mockCinema: Cinema = {
+  id: 'mock-cinema-id',
+  name: 'Test Cinema',
+  location: 'Jakarta',
+  address: '123 Test Street',
+  city: 'Jakarta',
+  facilities: [],
+  isActive: true,
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+};
+
+const defaultCinemaService = {
+  getCinemas: () => Effect.succeed([mockCinema]),
+  getCinemasWithResilience: () => Effect.succeed([mockCinema]),
+  getCinemaById: (_cinemaId: string) => Effect.succeed(mockCinema),
+  getCinemaByIdWithResilience: (_cinemaId: string) =>
+    Effect.succeed(mockCinema),
+  getCinemasByCity: (_city: string) => Effect.succeed([mockCinema]),
+  getCinemasByCityWithResilience: (_city: string) =>
+    Effect.succeed([mockCinema]),
+};
+
+export const MockCinemaServiceLayer = createMockLayer(
+  CinemaService,
+  defaultCinemaService,
+);
+
+// ============================================
+// Test Layer Composition Helpers
+// ============================================
 
 /**
- * Test Layer helper for easy composition
- *
- * Combines multiple mock layers into a single test layer.
+ * Create a test layer by combining multiple mock layers
  *
  * @example
  * ```ts
  * import { createTestLayer } from "@/effect/utils/test-mocks"
- * import { MockPushNotificationServiceLayer, MockAuthServiceLayer } from "@/effect/utils/test-mocks"
+ * import { MockAuthServiceLayer, MockWalletServiceLayer } from "@/effect/utils/test-mocks"
  *
  * const testLayer = createTestLayer(
- *   MockPushNotificationServiceLayer(),
- *   MockAuthServiceLayer()
+ *   MockAuthServiceLayer(),
+ *   MockWalletServiceLayer()
  * )
- *
- * const result = await runEffectWithLayer(program, testLayer)
  * ```
  */
-export const createTestLayer = (...layers: any[]) => {
-  // This will use Layer.mergeAll to combine all provided layers
-  // Implementation will be completed when we have actual service Tags
-  return layers
-}
+export const createTestLayer = (...layers: Layer.Layer<any, any, any>[]) => {
+  return Layer.mergeAll(layers[0], layers[1], layers[2], layers[3], layers[4]);
+};
 
 /**
- * Common test scenarios with pre-configured mock layers
- *
- * NOTE: These examples are commented out until we have proper service Tag definitions
- * They demonstrate how to create test scenarios with different behaviors
+ * Pre-configured test layer with all services mocked (happy path)
  */
-
-/**
- * All services succeed (happy path testing)
- *
- * @example
- * ```ts
- * import { AllServicesSuccessLayer } from "@/effect/utils/test-mocks"
- *
- * test("should work with all services", async () => {
- *   const program = Effect.gen(function* () {
- *     const push = yield* PushNotificationService
- *     return yield* push.registerForPushNotifications()
- *   })
- *
- *   const result = await runEffectWithLayer(program, AllServicesSuccessLayer)
- *   expect(result).toBe("mock-token-123")
- * })
- * ```
- */
-// export const AllServicesSuccessLayer = createTestLayer(
-//   MockPushNotificationServiceLayer(),
-//   MockAuthServiceLayer(),
-//   MockWalletServiceLayer(),
-// )
-
-/**
- * Network failure scenario for testing error handling
- *
- * NOTE: This would require proper error types in the service definitions
- *
- * @example
- * ```ts
- * test("should handle network failures", async () => {
- *   const program = Effect.gen(function* () {
- *     const auth = yield* AuthService
- *     return yield* auth.signIn(data)
- *   })
- *
- *   const result = await Effect.runPromise(
- *     Effect.either(
- *       Effect.provide(program, NetworkFailureLayer)
- *     )
- *   )
- *
- *   expect(result._tag).toBe("Left")
- * })
- * ```
- */
-// export const NetworkFailureLayer = createTestLayer(
-//   MockPushNotificationServiceLayer({
-//     registerForPushNotifications: Effect.fail(NotificationError.networkError('Network error')),
-//   }),
-//   MockAuthServiceLayer({
-//     signIn: (_data: any) => Effect.fail(AuthError.signInFailed('Network error')),
-//     signUp: (_data: any) => Effect.fail(AuthError.signUpFailed('Network error')),
-//   }),
-// )
-
-/**
- * Slow services scenario for testing timeouts and loading states
- */
-// export const SlowServicesLayer = createTestLayer(
-//   MockPushNotificationServiceLayer({
-//     registerForPushNotifications: Effect.delay('5 seconds')(Effect.succeed('slow-token')),
-//   }),
-//   MockAuthServiceLayer({
-//     signIn: (_data: any) => Effect.delay('3 seconds')(Effect.succeed({ session: { access_token: 'token' } })),
-//   }),
-// )
+export const AllServicesSuccessLayer = createTestLayer(
+  MockAuthServiceLayer(),
+  MockWalletServiceLayer(),
+  MockBookingServiceLayer(),
+  MockMovieServiceLayer(),
+  MockCinemaServiceLayer(),
+);

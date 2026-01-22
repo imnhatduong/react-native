@@ -26,7 +26,7 @@ import { useAuthStore } from '@/features/auth/store/auth.effect';
 import { useWalletStore } from '@/features/wallet/store/wallet.effect';
 
 // Types
-import { WalletError } from '@/effect';
+import { WalletError } from '@/effect/errors';
 
 /**
  * Get wallet (Effect version)

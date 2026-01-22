@@ -28,7 +28,7 @@ import { useWalletStore } from '@/features/wallet/store/wallet.effect';
 import { generateUUIDSync } from '@/utils/uuid';
 
 // Types
-import { BookingError } from '@/effect';
+import { BookingError } from '@/effect/errors';
 import { CreateBookingData } from '@/features/booking/services/booking';
 import {
   Booking,

@@ -30,7 +30,7 @@ import { keysToCamel } from '@/utils/convert';
 import { PAGINATION } from '@/constants';
 
 // Error
-import { BookingError } from '@/effect';
+import { BookingError } from '@/effect/errors';
 
 // Schedules
 import { retrySchedule } from '@/effect/utils';

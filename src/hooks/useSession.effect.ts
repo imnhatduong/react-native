@@ -12,14 +12,14 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { API_CONFIG, ERROR_MESSAGES, MESSAGES } from '@/constants';
 
 // Effect & DI
+import { AppLayer, AuthService } from '@/effect/layers';
 import { Effect } from 'effect';
-import { AuthService, AppLayer } from '@/effect/layers';
 
 // Store
 import { useAuthStore } from '@/features/auth/store/auth.effect';
 
 // Types
-import { AuthError } from '@/effect';
+import { AuthError } from '@/effect/errors';
 import { ChangePasswordData } from '@/features/auth/types/auth';
 import { useToastAlert } from './useToast';
 

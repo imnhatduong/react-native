@@ -20,7 +20,7 @@ import { TicketStatus } from '@/features/booking/types/booking';
 import { supabase } from '@/services/supabase/client';
 
 // Error
-import { TicketError } from '@/effect';
+import { TicketError } from '@/effect/errors';
 
 // Schedules
 import { retrySchedule } from '@/effect/utils';
@@ -72,9 +72,11 @@ export class TicketExpirationServiceEffect {
       TicketExpirationServiceEffect.checkAndExpireTickets(),
       Effect.retry(retrySchedule),
       Effect.timeout('30 seconds'),
-      Effect.catchAll((error) =>
+      Effect.catchAll(error =>
         error._tag === 'TimeoutException'
-          ? Effect.fail(TicketError.timeout('Ticket expiration check timed out'))
+          ? Effect.fail(
+              TicketError.timeout('Ticket expiration check timed out'),
+            )
           : Effect.fail(error),
       ),
     );
@@ -134,7 +136,7 @@ export class TicketExpirationServiceEffect {
       TicketExpirationServiceEffect.checkTicketStatus(ticketId),
       Effect.retry(retrySchedule),
       Effect.timeout('15 seconds'),
-      Effect.catchAll((error) =>
+      Effect.catchAll(error =>
         error._tag === 'TimeoutException'
           ? Effect.fail(TicketError.timeout('Ticket status check timed out'))
           : Effect.fail(error),
@@ -194,9 +196,11 @@ export class TicketExpirationServiceEffect {
       TicketExpirationServiceEffect.getExpiredTickets(userId),
       Effect.retry(retrySchedule),
       Effect.timeout('20 seconds'),
-      Effect.catchAll((error) =>
+      Effect.catchAll(error =>
         error._tag === 'TimeoutException'
-          ? Effect.fail(TicketError.timeout('Fetching expired tickets timed out'))
+          ? Effect.fail(
+              TicketError.timeout('Fetching expired tickets timed out'),
+            )
           : Effect.fail(error),
       ),
     );
