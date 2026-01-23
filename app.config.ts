@@ -1,4 +1,20 @@
 import { ConfigContext, ExpoConfig } from 'expo/config';
+import type { WithAndroidWidgetsParams } from 'react-native-android-widget';
+
+const widgetConfig: WithAndroidWidgetsParams = {
+  widgets: [
+    {
+      name: 'MoveaBookingWidget',
+      label: 'Movea - Next Movie',
+      minWidth: '250dp',
+      minHeight: '110dp',
+      targetCellWidth: 4,
+      targetCellHeight: 2,
+      updatePeriodMillis: 1800000, // 30 minutes
+      resizeMode: 'horizontal|vertical',
+    },
+  ],
+};
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -65,6 +81,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
+    ['react-native-android-widget', widgetConfig],
     [
       'expo-splash-screen',
       {

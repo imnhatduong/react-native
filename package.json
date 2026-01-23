@@ -81,7 +81,8 @@
     "tailwindcss": "^4.1.17",
     "uniwind": "^1.0.4",
     "valibot": "^1.2.0",
-    "zustand": "^5.0.9"
+    "zustand": "^5.0.9",
+    "react-native-android-widget": "^0.15.0"
   },
   "devDependencies": {
     "@babel/core": "^7.28.5",
