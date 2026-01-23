@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -17,6 +17,10 @@ import { TicketCheckedIcon } from '@/icons/TicketCheckedIcon';
 // Stores
 import { useBookingStore } from '@/features/booking/store/booking';
 
+// Hooks
+import { useBookingsEffect } from '@/features/booking/hooks/useBookings.effect';
+import { useUpdateWidgetWithNextBooking } from '@/utils/widgetHelper';
+
 const CheckoutSuccessScreen = () => {
   const router = useRouter();
   const { selectedSeats, removeSeat } = useBookingStore(
@@ -25,6 +29,17 @@ const CheckoutSuccessScreen = () => {
       removeSeat: state.removeSeat,
     })),
   );
+
+  // Get active bookings for widget
+  const { data: bookings } = useBookingsEffect('active');
+  const { updateWidgetFromBookings } = useUpdateWidgetWithNextBooking();
+
+  // Update widget with next booking when component mounts
+  useEffect(() => {
+    if (bookings) {
+      updateWidgetFromBookings(bookings);
+    }
+  }, [bookings, updateWidgetFromBookings]);
 
   const handleClearSeats = useCallback(() => {
     selectedSeats.forEach(seat => removeSeat(seat));
