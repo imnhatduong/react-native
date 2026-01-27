@@ -45,22 +45,29 @@ export class ProfileServiceEffect {
    * ```
    */
   static getProfile(userId: string) {
-    return Effect.tryPromise({
-      try: () =>
-        supabase
-          .from('user_profiles')
-          .select('*')
-          .eq('id', userId)
-          .single()
-          .then(({ data, error }) => {
-            if (error) throw error;
-            return keysToCamel(data) as UserProfile;
-          }),
-      catch: error =>
-        SettingError.profileLoadFailed(
+    return Effect.gen(function* () {
+      const result = yield* Effect.tryPromise({
+        try: () =>
+          supabase
+            .from('user_profiles')
+            .select('*')
+            .eq('id', userId)
+            .single(),
+        catch: error =>
+          SettingError.profileLoadFailed(
+            `Failed to load profile for user ${userId}`,
+            error,
+          ),
+      });
+
+      if (result.error) {
+        return yield* SettingError.profileLoadFailed(
           `Failed to load profile for user ${userId}`,
-          error,
-        ),
+          result.error,
+        );
+      }
+
+      return keysToCamel(result.data) as UserProfile;
     });
   }
 
@@ -101,11 +108,16 @@ export class ProfileServiceEffect {
     data: UpdateProfileData,
   ): Effect.Effect<UserProfile, SettingError> {
     return Effect.gen(function* () {
-      // Validate input data (throws SettingError if invalid)
-      yield* Effect.sync(() => validateUpdateProfileData(data));
+      // Validate input data
+      const validationError = yield* Effect.sync(() =>
+        validateUpdateProfileData(data),
+      );
+      if (validationError) {
+        return yield* validationError;
+      }
 
       // Update profile in database
-      const profile = yield* Effect.tryPromise({
+      const result = yield* Effect.tryPromise({
         try: () =>
           supabase
             .from('user_profiles')
@@ -119,11 +131,7 @@ export class ProfileServiceEffect {
             })
             .eq('id', userId)
             .select()
-            .single()
-            .then(({ data: profile, error }) => {
-              if (error) throw error;
-              return keysToCamel(profile) as UserProfile;
-            }),
+            .single(),
         catch: error =>
           SettingError.profileUpdateFailed(
             `Failed to update profile for user ${userId}`,
@@ -131,7 +139,14 @@ export class ProfileServiceEffect {
           ),
       });
 
-      return profile;
+      if (result.error) {
+        return yield* SettingError.profileUpdateFailed(
+          `Failed to update profile for user ${userId}`,
+          result.error,
+        );
+      }
+
+      return keysToCamel(result.data) as UserProfile;
     });
   }
 
@@ -299,27 +314,28 @@ export class ProfileServiceEffect {
       // Parse URL to get file path
       const urlParts = avatarUrl.split('/avatars/');
       if (urlParts.length < 2) {
-        return yield* Effect.fail(
-          SettingError.avatarDeleteFailed('Invalid avatar URL format'),
+        return yield* SettingError.avatarDeleteFailed(
+          'Invalid avatar URL format',
         );
       }
       const filePath = `avatars/${urlParts[1]}`;
 
       // Delete from Supabase storage
-      yield* Effect.tryPromise({
-        try: () =>
-          supabase.storage
-            .from('user-avatar')
-            .remove([filePath])
-            .then(({ error }) => {
-              if (error) throw error;
-            }),
+      const result = yield* Effect.tryPromise({
+        try: () => supabase.storage.from('user-avatar').remove([filePath]),
         catch: error =>
           SettingError.avatarDeleteFailed(
             `Failed to delete avatar at ${filePath}`,
             error,
           ),
       });
+
+      if (result.error) {
+        return yield* SettingError.avatarDeleteFailed(
+          `Failed to delete avatar at ${filePath}`,
+          result.error,
+        );
+      }
     }) as Effect.Effect<void, SettingError>;
   }
 }
@@ -327,14 +343,16 @@ export class ProfileServiceEffect {
 /**
  * Validate update profile data
  *
- * Simplified validation that returns undefined if valid, or throws if invalid
+ * Returns SettingError if invalid, undefined if valid
  */
-function validateUpdateProfileData(data: UpdateProfileData): void {
+function validateUpdateProfileData(
+  data: UpdateProfileData,
+): SettingError | undefined {
   // Validate email format
   if (data.email) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(data.email)) {
-      throw SettingError.invalidProfileData('Invalid email format');
+      return SettingError.invalidProfileData('Invalid email format');
     }
   }
 
@@ -342,7 +360,7 @@ function validateUpdateProfileData(data: UpdateProfileData): void {
   if (data.phoneNumber) {
     const phoneRegex = /^\d{10,15}$/;
     if (!phoneRegex.test(data.phoneNumber.replace(/[\s-]/g, ''))) {
-      throw SettingError.invalidProfileData(
+      return SettingError.invalidProfileData(
         'Invalid phone number format (must be 10-15 digits)',
       );
     }
@@ -350,10 +368,12 @@ function validateUpdateProfileData(data: UpdateProfileData): void {
 
   // Validate name length
   if (data.fullName && data.fullName.length < 2) {
-    throw SettingError.invalidProfileData(
+    return SettingError.invalidProfileData(
       'Full name must be at least 2 characters',
     );
   }
+
+  return undefined;
 }
 
 /**

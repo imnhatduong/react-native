@@ -63,35 +63,33 @@ export class AuthServiceEffect {
       AppMetrics.authSignUpFailed,
       traceExecutionTime(
         'Sign Up',
-        Effect.tryPromise({
-          try: async () => {
-            const { data: authData, error } = await supabase.auth.signUp({
-              email: data.email,
-              password: data.password,
-              options: {
-                data: {
-                  full_name: data.fullName ? data.fullName : undefined,
+        Effect.gen(function* () {
+          const { data: authData, error } = yield* Effect.tryPromise({
+            try: async () =>
+              await supabase.auth.signUp({
+                email: data.email,
+                password: data.password,
+                options: {
+                  data: {
+                    full_name: data.fullName ? data.fullName : undefined,
+                  },
                 },
-              },
-            });
+              }),
+            catch: error => AuthError.signUpFailed('Failed to sign up', error),
+          });
 
-            if (error) {
-              // Map Supabase errors to AuthError
-              if (error.message.includes('already registered')) {
-                throw AuthError.emailAlreadyExists(data.email);
-              }
-              if (error.message.includes('weak')) {
-                throw AuthError.weakPassword(error.message);
-              }
-              throw AuthError.signUpFailed(error.message, error);
+          if (error) {
+            // Map Supabase errors to AuthError
+            if (error.message.includes('already registered')) {
+              return yield* AuthError.emailAlreadyExists(data.email);
             }
+            if (error.message.includes('weak')) {
+              return yield* AuthError.weakPassword(error.message);
+            }
+            return yield* AuthError.signUpFailed(error.message, error);
+          }
 
-            return authData;
-          },
-          catch: error =>
-            error instanceof AuthError
-              ? error
-              : AuthError.signUpFailed('Failed to sign up', error),
+          return authData;
         }),
       ),
     );
@@ -120,30 +118,27 @@ export class AuthServiceEffect {
       AppMetrics.authSignInFailed,
       traceExecutionTime(
         'Sign In',
-        Effect.tryPromise({
-          try: async () => {
-            const { data: authData, error } =
+        Effect.gen(function* () {
+          const { data: authData, error } = yield* Effect.tryPromise({
+            try: async () =>
               await supabase.auth.signInWithPassword({
                 email: data.email,
                 password: data.password,
-              });
+              }),
+            catch: error => AuthError.signInFailed('Failed to sign in', error),
+          });
 
-            if (error) {
-              if (error.message.includes('Invalid login credentials')) {
-                throw AuthError.invalidCredentials();
-              }
-              if (error.message.includes('Email not confirmed')) {
-                throw AuthError.emailNotConfirmed();
-              }
-              throw AuthError.signInFailed(error.message, error);
+          if (error) {
+            if (error.message.includes('Invalid login credentials')) {
+              return yield* AuthError.invalidCredentials();
             }
+            if (error.message.includes('Email not confirmed')) {
+              return yield* AuthError.emailNotConfirmed();
+            }
+            return yield* AuthError.signInFailed(error.message, error);
+          }
 
-            return authData;
-          },
-          catch: error =>
-            error instanceof AuthError
-              ? error
-              : AuthError.signInFailed('Failed to sign in', error),
+          return authData;
         }),
       ),
     );
@@ -421,12 +416,15 @@ export class AuthServiceEffect {
       AppMetrics.authSignOutCount, // Use same counter for simplicity
       traceExecutionTime(
         'Sign Out',
-        Effect.tryPromise({
-          try: async () => {
-            const { error } = await supabase.auth.signOut();
-            if (error) throw error;
-          },
-          catch: error => AuthError.signOutFailed('Failed to sign out', error),
+        Effect.gen(function* () {
+          const { error } = yield* Effect.tryPromise({
+            try: async () => await supabase.auth.signOut(),
+            catch: error => error,
+          });
+
+          if (error) {
+            return yield* AuthError.signOutFailed('Failed to sign out', error);
+          }
         }),
       ),
     );
@@ -446,19 +444,19 @@ export class AuthServiceEffect {
    * ```
    */
   static getSession() {
-    return Effect.tryPromise({
-      try: async () => {
-        const {
-          data: { session },
-          error,
-        } = await supabase.auth.getSession();
-        if (error) throw error;
-        return session;
-      },
-      catch: error =>
-        AuthError.sessionNotFound(
-          error instanceof Error ? error.message : undefined,
-        ),
+    return Effect.gen(function* () {
+      const result = yield* Effect.tryPromise({
+        try: async () => await supabase.auth.getSession(),
+        catch: error => error,
+      });
+
+      if (result.error) {
+        return yield* AuthError.sessionNotFound(
+          result.error instanceof Error ? result.error.message : undefined,
+        );
+      }
+
+      return result.data.session;
     });
   }
 
@@ -476,20 +474,20 @@ export class AuthServiceEffect {
    * ```
    */
   static refreshSession() {
-    return Effect.tryPromise({
-      try: async () => {
-        const {
-          data: { session },
-          error,
-        } = await supabase.auth.refreshSession();
-        if (error) throw error;
-        return session;
-      },
-      catch: error =>
-        AuthError.refreshSessionFailed(
-          error instanceof Error ? error.message : undefined,
-          error,
-        ),
+    return Effect.gen(function* () {
+      const result = yield* Effect.tryPromise({
+        try: async () => await supabase.auth.refreshSession(),
+        catch: error => error,
+      });
+
+      if (result.error) {
+        return yield* AuthError.refreshSessionFailed(
+          result.error instanceof Error ? result.error.message : undefined,
+          result.error,
+        );
+      }
+
+      return result.data.session;
     });
   }
 
@@ -541,19 +539,21 @@ export class AuthServiceEffect {
    * ```
    */
   static updatePassword(newPassword: string) {
-    return Effect.tryPromise({
-      try: async () => {
-        const { error } = await supabase.auth.updateUser({
-          password: newPassword,
-        });
+    return Effect.gen(function* () {
+      const { error } = yield* Effect.tryPromise({
+        try: async () =>
+          await supabase.auth.updateUser({
+            password: newPassword,
+          }),
+        catch: error => error,
+      });
 
-        if (error) throw error;
-      },
-      catch: error =>
-        AuthError.updatePasswordFailed(
+      if (error) {
+        return yield* AuthError.updatePasswordFailed(
           error instanceof Error ? error.message : undefined,
           error,
-        ),
+        );
+      }
     });
   }
 
@@ -576,21 +576,21 @@ export class AuthServiceEffect {
    * ```
    */
   static verifyCurrentPassword(email: string, password: string) {
-    return Effect.tryPromise({
-      try: async () => {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+    return Effect.gen(function* () {
+      const { error } = yield* Effect.tryPromise({
+        try: async () =>
+          await supabase.auth.signInWithPassword({
+            email,
+            password,
+          }),
+        catch: error => AuthError.unknownError(error),
+      });
 
-        if (error) {
-          throw AuthError.currentPasswordIncorrect();
-        }
+      if (error) {
+        return yield* AuthError.currentPasswordIncorrect();
+      }
 
-        return true;
-      },
-      catch: error =>
-        error instanceof AuthError ? error : AuthError.unknownError(error),
+      return true;
     });
   }
 

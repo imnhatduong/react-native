@@ -39,26 +39,23 @@ export class TicketsServiceEffect {
    * Helper method to call database function for expiring old tickets
    */
   static expireOldTickets() {
-    return Effect.tryPromise({
-      try: async () => {
-        const { data, error } = await supabase.rpc('trigger_expire_tickets');
+    return Effect.gen(function* () {
+      const { data, error } = yield* Effect.tryPromise({
+        try: async () => await supabase.rpc('trigger_expire_tickets'),
+        catch: error => TicketError.expirationCheckFailed(
+          'Failed to expire old tickets',
+          error,
+        ),
+      });
 
-        if (error) {
-          throw TicketError.expirationCheckFailed(
-            'Failed to expire old tickets',
-            error,
-          );
-        }
+      if (error) {
+        return yield* TicketError.expirationCheckFailed(
+          'Failed to expire old tickets',
+          error,
+        );
+      }
 
-        return (data || 0) as number;
-      },
-      catch: error =>
-        error instanceof TicketError
-          ? error
-          : TicketError.expirationCheckFailed(
-              'Failed to expire old tickets',
-              error,
-            ),
+      return (data || 0) as number;
     });
   }
 
@@ -88,7 +85,7 @@ export class TicketsServiceEffect {
       );
 
       if (bookingsError) {
-        throw TicketError.loadFailed('Failed to fetch bookings', bookingsError);
+        return yield* TicketError.loadFailed('Failed to fetch bookings', bookingsError);
       }
 
       if (!bookings || bookings.length === 0) {
@@ -98,71 +95,73 @@ export class TicketsServiceEffect {
       const bookingIds = bookings.map(b => b.id);
 
       // Now get tickets for these bookings
-      const tickets = yield* Effect.tryPromise({
-        try: async () => {
-          const { data, error } = await supabase
-            .from('tickets')
-            .select(
-              `
-              id,
-              booking_id,
-              seat_number,
-              ticket_number,
-              qr_code_data,
-              price,
-              status,
-              scanned_at,
-              created_at,
-              booking:bookings!inner(
+      const tickets = yield* Effect.gen(function* () {
+        const { data, error } = yield* Effect.tryPromise({
+          try: async () => {
+            const result = await supabase
+              .from('tickets')
+              .select(
+                `
                 id,
-                booking_number,
-                booking_status,
-                total_seats,
-                seat_numbers,
-                total_amount,
+                booking_id,
+                seat_number,
+                ticket_number,
+                qr_code_data,
+                price,
+                status,
+                scanned_at,
                 created_at,
-                showtime:showtimes!inner(
+                booking:bookings!inner(
                   id,
-                  show_date,
-                  show_time,
-                  end_time,
-                  price,
-                  movie:movies!inner(
+                  booking_number,
+                  booking_status,
+                  total_seats,
+                  seat_numbers,
+                  total_amount,
+                  created_at,
+                  showtime:showtimes!inner(
                     id,
-                    title,
-                    poster_url,
-                    genre,
-                    duration_minutes,
-                    rating
-                  ),
-                  cinema_hall:cinema_halls!inner(
-                    id,
-                    name,
-                    hall_type,
-                    cinema:cinemas!inner(
+                    show_date,
+                    show_time,
+                    end_time,
+                    price,
+                    movie:movies!inner(
+                      id,
+                      title,
+                      poster_url,
+                      genre,
+                      duration_minutes,
+                      rating
+                    ),
+                    cinema_hall:cinema_halls!inner(
                       id,
                       name,
-                      city,
-                      address
+                      hall_type,
+                      cinema:cinemas!inner(
+                        id,
+                        name,
+                        city,
+                        address
+                      )
                     )
                   )
                 )
+              `,
               )
-            `,
-            )
-            .in('booking_id', bookingIds)
-            .order('created_at', { ascending: false });
+              .in('booking_id', bookingIds)
+              .order('created_at', { ascending: false });
 
-          if (error) {
-            throw TicketError.loadFailed('Failed to fetch tickets', error);
-          }
+            return result;
+          },
+          catch: error =>
+            TicketError.loadFailed('Failed to fetch tickets', error),
+        });
 
-          return data || [];
-        },
-        catch: error =>
-          error instanceof TicketError
-            ? error
-            : TicketError.loadFailed('Failed to fetch tickets', error),
+        if (error) {
+          return yield* TicketError.loadFailed('Failed to fetch tickets', error);
+        }
+
+        return data || [];
       });
 
       return keysToCamel(tickets) as Ticket[];
@@ -190,80 +189,82 @@ export class TicketsServiceEffect {
       // First, expire any old tickets
       yield* TicketsServiceEffect.expireOldTickets();
 
-      const ticket = yield* Effect.tryPromise({
-        try: async () => {
-          const { data, error } = await supabase
-            .from('tickets')
-            .select(
-              `
-              id,
-              booking_id,
-              seat_number,
-              ticket_number,
-              qr_code_data,
-              price,
-              status,
-              scanned_at,
-              created_at,
-              booking:bookings!inner(
+      const ticket = yield* Effect.gen(function* () {
+        const { data, error } = yield* Effect.tryPromise({
+          try: async () => {
+            const result = await supabase
+              .from('tickets')
+              .select(
+                `
                 id,
-                booking_number,
-                booking_status,
-                user_id,
-                total_seats,
-                seat_numbers,
-                total_amount,
-                payment_status,
+                booking_id,
+                seat_number,
+                ticket_number,
+                qr_code_data,
+                price,
+                status,
+                scanned_at,
                 created_at,
-                showtime:showtimes!inner(
+                booking:bookings!inner(
                   id,
-                  show_date,
-                  show_time,
-                  end_time,
-                  price,
-                  movie:movies!inner(
+                  booking_number,
+                  booking_status,
+                  user_id,
+                  total_seats,
+                  seat_numbers,
+                  total_amount,
+                  payment_status,
+                  created_at,
+                  showtime:showtimes!inner(
                     id,
-                    title,
-                    synopsis,
-                    poster_url,
-                    genre,
-                    duration_minutes,
-                    rating,
-                    language
-                  ),
-                  cinema_hall:cinema_halls!inner(
-                    id,
-                    name,
-                    hall_type,
-                    total_seats,
-                    cinema:cinemas!inner(
+                    show_date,
+                    show_time,
+                    end_time,
+                    price,
+                    movie:movies!inner(
+                      id,
+                      title,
+                      synopsis,
+                      poster_url,
+                      genre,
+                      duration_minutes,
+                      rating,
+                      language
+                    ),
+                    cinema_hall:cinema_halls!inner(
                       id,
                       name,
-                      city,
-                      address,
-                      phone_number
+                      hall_type,
+                      total_seats,
+                      cinema:cinemas!inner(
+                        id,
+                        name,
+                        city,
+                        address,
+                        phone_number
+                      )
                     )
                   )
                 )
+              `,
               )
-            `,
-            )
-            .eq('id', ticketId)
-            .single();
+              .eq('id', ticketId)
+              .single();
 
-          if (error) {
-            if (error.code === 'PGRST116') {
-              throw TicketError.notFound(`Ticket not found: ${ticketId}`);
-            }
-            throw TicketError.loadFailed('Failed to fetch ticket', error);
+            return result;
+          },
+          catch: error =>
+            TicketError.loadFailed('Failed to get ticket', error),
+        });
+
+        if (error) {
+          if (error.code === 'PGRST116') {
+            return yield* TicketError.notFound(`Ticket not found: ${ticketId}`);
           }
+          return yield* TicketError.loadFailed('Failed to fetch ticket', error);
+        }
 
-          return data;
-        },
-        catch: error =>
-          error instanceof TicketError
-            ? error
-            : TicketError.loadFailed('Failed to get ticket', error),
+        return data;
       });
 
       return keysToCamel(ticket) as Ticket;
@@ -312,33 +313,35 @@ export class TicketsServiceEffect {
       }
 
       // Get ticket with booking info
-      const ticket = yield* Effect.tryPromise({
-        try: async () => {
-          const { data, error } = await supabase
-            .from('tickets')
-            .select(
-              `
-              *,
-              booking:bookings!inner(
-                booking_status,
-                expires_at
+      const ticket = yield* Effect.gen(function* () {
+        const { data, error } = yield* Effect.tryPromise({
+          try: async () => {
+            const result = await supabase
+              .from('tickets')
+              .select(
+                `
+                *,
+                booking:bookings!inner(
+                  booking_status,
+                  expires_at
+                )
+              `,
               )
-            `,
-            )
-            .eq('booking_id', booking_id)
-            .eq('seat_number', seat)
-            .single();
+              .eq('booking_id', booking_id)
+              .eq('seat_number', seat)
+              .single();
 
-          if (error || !data) {
-            throw TicketError.notFound(ERROR_MESSAGES.INVALID_TICKET);
-          }
+            return result;
+          },
+          catch: error =>
+            TicketError.validationFailed('Failed to validate ticket', error),
+        });
 
-          return data;
-        },
-        catch: error =>
-          error instanceof TicketError
-            ? error
-            : TicketError.validationFailed('Failed to validate ticket', error),
+        if (error || !data) {
+          return yield* TicketError.notFound(ERROR_MESSAGES.INVALID_TICKET);
+        }
+
+        return data;
       });
 
       // Check if already scanned
@@ -359,29 +362,31 @@ export class TicketsServiceEffect {
       }
 
       // Update ticket as scanned
-      yield* Effect.tryPromise({
-        try: async () => {
-          const { error } = await supabase
-            .from('tickets')
-            .update({
-              scanned_at: new Date().toISOString(),
-              status: TicketStatus.USED,
-            })
-            .eq('id', ticket.id);
+      yield* Effect.gen(function* () {
+        const { error } = yield* Effect.tryPromise({
+          try: async () => {
+            const result = await supabase
+              .from('tickets')
+              .update({
+                scanned_at: new Date().toISOString(),
+                status: TicketStatus.USED,
+              })
+              .eq('id', ticket.id);
 
-          if (error) {
-            throw TicketError.updateFailed(
-              'Failed to update ticket status',
-              error,
-            );
-          }
+            return result;
+          },
+          catch: error =>
+            TicketError.updateFailed('Failed to mark ticket as used', error),
+        });
 
-          return true;
-        },
-        catch: error =>
-          error instanceof TicketError
-            ? error
-            : TicketError.updateFailed('Failed to mark ticket as used', error),
+        if (error) {
+          return yield* TicketError.updateFailed(
+            'Failed to update ticket status',
+            error,
+          );
+        }
+
+        return true;
       });
 
       return {
@@ -434,7 +439,7 @@ export class TicketsServiceEffect {
       );
 
       if (bookingsError) {
-        throw TicketError.loadFailed('Failed to fetch bookings', bookingsError);
+        return yield* TicketError.loadFailed('Failed to fetch bookings', bookingsError);
       }
 
       if (!bookings || bookings.length === 0) {
@@ -444,71 +449,73 @@ export class TicketsServiceEffect {
       const bookingIds = bookings.map(b => b.id);
 
       // Get paginated tickets
-      const tickets = yield* Effect.tryPromise({
-        try: async () => {
-          const { data, error } = await supabase
-            .from('tickets')
-            .select(
-              `
-              id,
-              booking_id,
-              seat_number,
-              ticket_number,
-              qr_code_data,
-              price,
-              status,
-              scanned_at,
-              created_at,
-              booking:bookings!inner(
+      const tickets = yield* Effect.gen(function* () {
+        const { data, error } = yield* Effect.tryPromise({
+          try: async () => {
+            const result = await supabase
+              .from('tickets')
+              .select(
+                `
                 id,
-                booking_number,
-                total_seats,
-                seat_numbers,
+                booking_id,
+                seat_number,
+                ticket_number,
+                qr_code_data,
+                price,
+                status,
+                scanned_at,
                 created_at,
-                showtime:showtimes!inner(
+                booking:bookings!inner(
                   id,
-                  show_date,
-                  show_time,
-                  movie:movies!inner(
+                  booking_number,
+                  total_seats,
+                  seat_numbers,
+                  created_at,
+                  showtime:showtimes!inner(
                     id,
-                    title,
-                    poster_url,
-                    genre,
-                    duration_minutes
-                  ),
-                  cinema_hall:cinema_halls!inner(
-                    id,
-                    name,
-                    cinema:cinemas!inner(
+                    show_date,
+                    show_time,
+                    movie:movies!inner(
+                      id,
+                      title,
+                      poster_url,
+                      genre,
+                      duration_minutes
+                    ),
+                    cinema_hall:cinema_halls!inner(
                       id,
                       name,
-                      city
+                      cinema:cinemas!inner(
+                        id,
+                        name,
+                        city
+                      )
                     )
                   )
                 )
+              `,
               )
-            `,
-            )
-            .in('booking_id', bookingIds)
-            .order('created_at', { ascending: false })
-            .range(page * limit, (page + 1) * limit - 1);
+              .in('booking_id', bookingIds)
+              .order('created_at', { ascending: false })
+              .range(page * limit, (page + 1) * limit - 1);
 
-          if (error) {
-            throw TicketError.paginationFailed(
-              'Failed to fetch paginated tickets',
+            return result;
+          },
+          catch: error =>
+            TicketError.paginationFailed(
+              'Failed to get paginated tickets',
               error,
-            );
-          }
+            ),
+        });
 
-          return data || [];
-        },
-        catch: error =>
-          error instanceof TicketError
-            ? error
-            : TicketError.paginationFailed(
-                'Failed to get paginated tickets',
-                error,
-              ),
+        if (error) {
+          return yield* TicketError.paginationFailed(
+            'Failed to fetch paginated tickets',
+            error,
+          );
+        }
+
+        return data || [];
       });
 
       return keysToCamel(tickets) as Ticket[];

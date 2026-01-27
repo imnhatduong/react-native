@@ -81,7 +81,7 @@ export class PushTokenServiceEffect {
         });
 
         if (error) {
-          throw NotificationError.tokenSaveFailed(error);
+          return yield* NotificationError.tokenSaveFailed(error);
         }
       } else {
         // Insert new token
@@ -102,7 +102,7 @@ export class PushTokenServiceEffect {
         });
 
         if (error) {
-          throw NotificationError.tokenSaveFailed(error);
+          return yield* NotificationError.tokenSaveFailed(error);
         }
       }
     });
@@ -152,7 +152,7 @@ export class PushTokenServiceEffect {
       });
 
       if (error) {
-        throw NotificationError.getUserTokensFailed(error);
+        return yield* NotificationError.getUserTokensFailed(error);
       }
 
       const tokens = keysToCamel(data || []) as PushToken[];
@@ -195,7 +195,7 @@ export class PushTokenServiceEffect {
       });
 
       if (error) {
-        throw NotificationError.deactivationFailed(error);
+        return yield* NotificationError.deactivationFailed(error);
       }
     });
   }
@@ -234,7 +234,7 @@ export class PushTokenServiceEffect {
       });
 
       if (error) {
-        throw NotificationError.deletionFailed(error);
+        return yield* NotificationError.deletionFailed(error);
       }
     });
   }

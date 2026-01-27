@@ -61,7 +61,7 @@ export class MoviesServiceEffect {
       });
 
       if (error) {
-        throw MovieError.networkError(error);
+        return yield* MovieError.networkError(error);
       }
 
       if (!data || data.length === 0) {
@@ -104,9 +104,9 @@ export class MoviesServiceEffect {
 
       if (error) {
         if (error.code === 'PGRST116') {
-          throw MovieError.notFound(movieId);
+          return yield* MovieError.notFound(movieId);
         }
-        throw MovieError.networkError(error);
+        return yield* MovieError.networkError(error);
       }
 
       return keysToCamel(data) as Movie;
@@ -153,7 +153,7 @@ export class MoviesServiceEffect {
       });
 
       if (error) {
-        throw MovieError.searchFailed(error.message, error);
+        return yield* MovieError.searchFailed(error.message, error);
       }
 
       if (!data || data.length === 0) {
@@ -199,7 +199,7 @@ export class MoviesServiceEffect {
       });
 
       if (error) {
-        throw MovieError.genreFilterFailed(genre, error);
+        return yield* MovieError.genreFilterFailed(genre, error);
       }
 
       if (!data || data.length === 0) {
@@ -256,7 +256,7 @@ export class MoviesServiceEffect {
       });
 
       if (error) {
-        throw MovieError.genreFilterFailed(genre, error);
+        return yield* MovieError.genreFilterFailed(genre, error);
       }
 
       if (!data || data.length === 0) {
@@ -310,7 +310,7 @@ export class MoviesServiceEffect {
       });
 
       if (error) {
-        throw MovieError.loadFailed('Failed to load showtimes', error);
+        return yield* MovieError.loadFailed('Failed to load showtimes', error);
       }
 
       // Return empty array instead of throwing error (matches old service behavior)
@@ -356,9 +356,9 @@ export class MoviesServiceEffect {
 
       if (error) {
         if (error.code === 'PGRST116') {
-          throw MovieError.showtimeNotFound(showtimeId);
+          return yield* MovieError.showtimeNotFound(showtimeId);
         }
-        throw MovieError.networkError(error);
+        return yield* MovieError.networkError(error);
       }
 
       return keysToCamel(data) as Showtime;
@@ -409,7 +409,7 @@ export class MoviesServiceEffect {
       });
 
       if (error) {
-        throw MovieError.networkError(error);
+        return yield* MovieError.networkError(error);
       }
 
       if (!data || data.length === 0) {

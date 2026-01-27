@@ -52,7 +52,7 @@ export class TicketExpirationServiceEffect {
       });
 
       if (error) {
-        throw TicketError.expirationCheckFailed(
+        return yield* TicketError.expirationCheckFailed(
           'Database error while expiring tickets',
           error,
         );
@@ -181,7 +181,7 @@ export class TicketExpirationServiceEffect {
       });
 
       if (error) {
-        throw TicketError.loadFailed('Failed to load expired tickets', error);
+        return yield* TicketError.loadFailed('Failed to load expired tickets', error);
       }
 
       return data || [];
