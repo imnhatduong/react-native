@@ -51,30 +51,28 @@ export class WalletServiceEffect {
    * ```
    */
   static createWallet(userId: string, cardNumber?: string) {
-    return Effect.tryPromise({
-      try: async () => {
-        const { data, error } = await supabase
-          .from('wallets')
-          .insert({
-            user_id: userId,
-            balance: 0,
-            currency: 'IDR',
-            card_number: cardNumber,
-            is_active: true,
-          })
-          .select()
-          .single();
+    return Effect.gen(function* () {
+      const { data, error } = yield* Effect.tryPromise({
+        try: async () =>
+          await supabase
+            .from('wallets')
+            .insert({
+              user_id: userId,
+              balance: 0,
+              currency: 'IDR',
+              card_number: cardNumber,
+              is_active: true,
+            })
+            .select()
+            .single(),
+        catch: error => error,
+      });
 
-        if (error) {
-          throw WalletError.transactionFailed('Failed to create wallet', error);
-        }
+      if (error) {
+        return yield* WalletError.transactionFailed('Failed to create wallet', error);
+      }
 
-        return keysToCamel(data) as Wallet;
-      },
-      catch: error =>
-        error instanceof WalletError
-          ? error
-          : WalletError.transactionFailed('Failed to create wallet', error),
+      return keysToCamel(data) as Wallet;
     });
   }
 
@@ -83,36 +81,34 @@ export class WalletServiceEffect {
    * Throws WalletError.notFound if wallet doesn't exist
    */
   static getWallet(userId: string) {
-    return Effect.tryPromise({
-      try: async () => {
-        const { data, error } = await supabase
-          .from('wallets')
-          .select(
-            'id, user_id, balance, currency, card_number, is_active, created_at, updated_at',
-          )
-          .eq('user_id', userId)
-          .single();
+    return Effect.gen(function* () {
+      const { data, error } = yield* Effect.tryPromise({
+        try: async () =>
+          await supabase
+            .from('wallets')
+            .select(
+              'id, user_id, balance, currency, card_number, is_active, created_at, updated_at',
+            )
+            .eq('user_id', userId)
+            .single(),
+        catch: error => error,
+      });
 
-        if (error) {
-          if (error.code === 'PGRST116') {
-            throw WalletError.notFound();
-          }
-          throw WalletError.transactionFailed('Failed to fetch wallet', error);
+      if (error) {
+        if (error.code === 'PGRST116') {
+          return yield* WalletError.notFound();
         }
+        return yield* WalletError.transactionFailed('Failed to fetch wallet', error);
+      }
 
-        const wallet = keysToCamel(data) as Wallet;
+      const wallet = keysToCamel(data) as Wallet;
 
-        // Check if wallet is active
-        if (!wallet.isActive) {
-          throw WalletError.inactive(wallet.id);
-        }
+      // Check if wallet is active
+      if (!wallet.isActive) {
+        return yield* WalletError.inactive(wallet.id);
+      }
 
-        return wallet;
-      },
-      catch: error =>
-        error instanceof WalletError
-          ? error
-          : WalletError.transactionFailed('Failed to get wallet', error),
+      return wallet;
     });
   }
 
@@ -137,39 +133,39 @@ export class WalletServiceEffect {
       const wallet = yield* WalletServiceEffect.getWallet(userId);
 
       // Get transactions for this wallet
-      const transactions = yield* Effect.tryPromise({
-        try: async () => {
-          const { data, error } = await supabase
-            .from('wallet_transactions')
-            .select(
-              `
-              id,
-              wallet_id,
-              transaction_type,
-              amount,
-              balance_before,
-              balance_after,
-              description,
-              reference_id,
-              status,
-              created_at
-            `,
-            )
-            .eq('wallet_id', wallet.id)
-            .order('created_at', { ascending: false })
-            .limit(limit);
+      const transactions = yield* Effect.gen(function* () {
+        const { data, error } = yield* Effect.tryPromise({
+          try: async () =>
+            await supabase
+              .from('wallet_transactions')
+              .select(
+                `
+                id,
+                wallet_id,
+                transaction_type,
+                amount,
+                balance_before,
+                balance_after,
+                description,
+                reference_id,
+                status,
+                created_at
+              `,
+              )
+              .eq('wallet_id', wallet.id)
+              .order('created_at', { ascending: false })
+              .limit(limit),
+          catch: error => error,
+        });
 
-          if (error) {
-            throw WalletError.transactionFailed(
-              'Failed to fetch transactions',
-              error,
-            );
-          }
+        if (error) {
+          return yield* WalletError.transactionFailed(
+            'Failed to fetch transactions',
+            error,
+          );
+        }
 
-          return data || [];
-        },
-        catch: error =>
-          WalletError.transactionFailed('Failed to get transactions', error),
+        return data || [];
       });
 
       // Enrich transactions with booking data
@@ -278,89 +274,82 @@ export class WalletServiceEffect {
       }
 
       // Get current wallet balance
-      const wallet = yield* Effect.tryPromise({
-        try: async () => {
-          const { data, error } = await supabase
-            .from('wallets')
-            .select('balance')
-            .eq('id', walletId)
-            .single();
+      const wallet = yield* Effect.gen(function* () {
+        const { data, error } = yield* Effect.tryPromise({
+          try: async () =>
+            await supabase
+              .from('wallets')
+              .select('balance')
+              .eq('id', walletId)
+              .single(),
+          catch: error => error,
+        });
 
-          if (error) {
-            throw WalletError.transactionFailed(
-              'Failed to fetch wallet balance',
-              error,
-            );
-          }
+        if (error) {
+          return yield* WalletError.transactionFailed(
+            'Failed to fetch wallet balance',
+            error,
+          );
+        }
 
-          return data;
-        },
-        catch: error =>
-          error instanceof WalletError
-            ? error
-            : WalletError.transactionFailed(
-                'Failed to get wallet balance',
-                error,
-              ),
+        return data;
       });
 
       const balanceBefore = wallet.balance || 0;
       const balanceAfter = balanceBefore + amount;
 
       // Create transaction
-      const transaction = yield* Effect.tryPromise({
-        try: async () => {
-          const { data, error } = await supabase
-            .from('wallet_transactions')
-            .insert({
-              wallet_id: walletId,
-              transaction_type: WalletTransactionType.TOP_UP,
-              amount,
-              balance_before: balanceBefore,
-              balance_after: balanceAfter,
-              description: 'Wallet top-up',
-              status: WalletTransactionStatus.COMPLETED,
-            })
-            .select()
-            .single();
+      const transaction = yield* Effect.gen(function* () {
+        const { data, error } = yield* Effect.tryPromise({
+          try: async () =>
+            await supabase
+              .from('wallet_transactions')
+              .insert({
+                wallet_id: walletId,
+                transaction_type: WalletTransactionType.TOP_UP,
+                amount,
+                balance_before: balanceBefore,
+                balance_after: balanceAfter,
+                description: 'Wallet top-up',
+                status: WalletTransactionStatus.COMPLETED,
+              })
+              .select()
+              .single(),
+          catch: error => error,
+        });
 
-          if (error) {
-            throw WalletError.transactionFailed(
-              'Failed to create top-up transaction',
-              error,
-            );
-          }
+        if (error) {
+          return yield* WalletError.transactionFailed(
+            'Failed to create top-up transaction',
+            error,
+          );
+        }
 
-          return data;
-        },
-        catch: error => WalletError.transactionFailed('Top-up failed', error),
+        return data;
       });
 
       // Update wallet balance
-      yield* Effect.tryPromise({
-        try: async () => {
-          const { error } = await supabase
-            .from('wallets')
-            .update({
-              balance: balanceAfter,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', walletId);
+      yield* Effect.gen(function* () {
+        const { error } = yield* Effect.tryPromise({
+          try: async () =>
+            await supabase
+              .from('wallets')
+              .update({
+                balance: balanceAfter,
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', walletId),
+          catch: error => error,
+        });
 
-          if (error) {
-            throw WalletError.transactionFailed(
-              'Failed to update wallet balance',
-              error,
-            );
-          }
-
-          return balanceAfter;
-        },
-        catch: error =>
-          WalletError.transactionFailed(
+        if (error) {
+          return yield* WalletError.transactionFailed(
             'Failed to update wallet balance',
             error,
-          ),
+          );
+        }
+
+        return balanceAfter;
       });
 
       return keysToCamel(transaction) as WalletTransaction;
@@ -396,30 +385,25 @@ export class WalletServiceEffect {
       }
 
       // Get current wallet balance
-      const wallet = yield* Effect.tryPromise({
-        try: async () => {
-          const { data, error } = await supabase
-            .from('wallets')
-            .select('balance')
-            .eq('id', walletId)
-            .single();
+      const wallet = yield* Effect.gen(function* () {
+        const { data, error } = yield* Effect.tryPromise({
+          try: async () =>
+            await supabase
+              .from('wallets')
+              .select('balance')
+              .eq('id', walletId)
+              .single(),
+          catch: error => error,
+        });
 
-          if (error) {
-            throw WalletError.transactionFailed(
-              'Failed to fetch wallet balance',
-              error,
-            );
-          }
+        if (error) {
+          return yield* WalletError.transactionFailed(
+            'Failed to fetch wallet balance',
+            error,
+          );
+        }
 
-          return data;
-        },
-        catch: error =>
-          error instanceof WalletError
-            ? error
-            : WalletError.transactionFailed(
-                'Failed to get wallet balance',
-                error,
-              ),
+        return data;
       });
 
       const balanceBefore = wallet.balance || 0;
@@ -436,60 +420,58 @@ export class WalletServiceEffect {
       const balanceAfter = balanceBefore - amount;
 
       // Create transaction
-      const transaction = yield* Effect.tryPromise({
-        try: async () => {
-          const { data, error } = await supabase
-            .from('wallet_transactions')
-            .insert({
-              wallet_id: walletId,
-              transaction_type: WalletTransactionType.PAYMENT,
-              amount: -amount, // Negative for deduction
-              balance_before: balanceBefore,
-              balance_after: balanceAfter,
-              description,
-              reference_id: bookingId,
-              status: WalletTransactionStatus.COMPLETED,
-            })
-            .select()
-            .single();
+      const transaction = yield* Effect.gen(function* () {
+        const { data, error } = yield* Effect.tryPromise({
+          try: async () =>
+            await supabase
+              .from('wallet_transactions')
+              .insert({
+                wallet_id: walletId,
+                transaction_type: WalletTransactionType.PAYMENT,
+                amount: -amount, // Negative for deduction
+                balance_before: balanceBefore,
+                balance_after: balanceAfter,
+                description,
+                reference_id: bookingId,
+                status: WalletTransactionStatus.COMPLETED,
+              })
+              .select()
+              .single(),
+          catch: error => error,
+        });
 
-          if (error) {
-            throw WalletError.transactionFailed(
-              'Failed to create payment transaction',
-              error,
-            );
-          }
+        if (error) {
+          return yield* WalletError.transactionFailed(
+            'Failed to create payment transaction',
+            error,
+          );
+        }
 
-          return data;
-        },
-        catch: error => WalletError.transactionFailed('Payment failed', error),
+        return data;
       });
 
       // Update wallet balance
-      yield* Effect.tryPromise({
-        try: async () => {
-          const { error } = await supabase
-            .from('wallets')
-            .update({
-              balance: balanceAfter,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', walletId);
+      yield* Effect.gen(function* () {
+        const { error } = yield* Effect.tryPromise({
+          try: async () =>
+            await supabase
+              .from('wallets')
+              .update({
+                balance: balanceAfter,
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', walletId),
+          catch: error => error,
+        });
 
-          if (error) {
-            throw WalletError.transactionFailed(
-              'Failed to update wallet balance',
-              error,
-            );
-          }
-
-          return balanceAfter;
-        },
-        catch: error =>
-          WalletError.transactionFailed(
+        if (error) {
+          return yield* WalletError.transactionFailed(
             'Failed to update wallet balance',
             error,
-          ),
+          );
+        }
+
+        return balanceAfter;
       });
 
       return keysToCamel(transaction) as WalletTransaction;
@@ -531,90 +513,83 @@ export class WalletServiceEffect {
       }
 
       // Get current wallet balance
-      const wallet = yield* Effect.tryPromise({
-        try: async () => {
-          const { data, error } = await supabase
-            .from('wallets')
-            .select('balance')
-            .eq('id', walletId)
-            .single();
+      const wallet = yield* Effect.gen(function* () {
+        const { data, error } = yield* Effect.tryPromise({
+          try: async () =>
+            await supabase
+              .from('wallets')
+              .select('balance')
+              .eq('id', walletId)
+              .single(),
+          catch: error => error,
+        });
 
-          if (error) {
-            throw WalletError.transactionFailed(
-              'Failed to fetch wallet balance',
-              error,
-            );
-          }
+        if (error) {
+          return yield* WalletError.transactionFailed(
+            'Failed to fetch wallet balance',
+            error,
+          );
+        }
 
-          return data;
-        },
-        catch: error =>
-          error instanceof WalletError
-            ? error
-            : WalletError.transactionFailed(
-                'Failed to get wallet balance',
-                error,
-              ),
+        return data;
       });
 
       const balanceBefore = wallet.balance || 0;
       const balanceAfter = balanceBefore + amount;
 
       // Create transaction
-      const transaction = yield* Effect.tryPromise({
-        try: async () => {
-          const { data, error } = await supabase
-            .from('wallet_transactions')
-            .insert({
-              wallet_id: walletId,
-              transaction_type: WalletTransactionType.REFUND,
-              amount,
-              balance_before: balanceBefore,
-              balance_after: balanceAfter,
-              description: 'Booking refund',
-              reference_id: bookingId,
-              status: WalletTransactionStatus.COMPLETED,
-            })
-            .select()
-            .single();
+      const transaction = yield* Effect.gen(function* () {
+        const { data, error } = yield* Effect.tryPromise({
+          try: async () =>
+            await supabase
+              .from('wallet_transactions')
+              .insert({
+                wallet_id: walletId,
+                transaction_type: WalletTransactionType.REFUND,
+                amount,
+                balance_before: balanceBefore,
+                balance_after: balanceAfter,
+                description: 'Booking refund',
+                reference_id: bookingId,
+                status: WalletTransactionStatus.COMPLETED,
+              })
+              .select()
+              .single(),
+          catch: error => error,
+        });
 
-          if (error) {
-            throw WalletError.transactionFailed(
-              'Failed to create refund transaction',
-              error,
-            );
-          }
+        if (error) {
+          return yield* WalletError.transactionFailed(
+            'Failed to create refund transaction',
+            error,
+          );
+        }
 
-          return data;
-        },
-        catch: error => WalletError.transactionFailed('Refund failed', error),
+        return data;
       });
 
       // Update wallet balance
-      yield* Effect.tryPromise({
-        try: async () => {
-          const { error } = await supabase
-            .from('wallets')
-            .update({
-              balance: balanceAfter,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', walletId);
+      yield* Effect.gen(function* () {
+        const { error } = yield* Effect.tryPromise({
+          try: async () =>
+            await supabase
+              .from('wallets')
+              .update({
+                balance: balanceAfter,
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', walletId),
+          catch: error => error,
+        });
 
-          if (error) {
-            throw WalletError.transactionFailed(
-              'Failed to update wallet balance',
-              error,
-            );
-          }
-
-          return balanceAfter;
-        },
-        catch: error =>
-          WalletError.transactionFailed(
+        if (error) {
+          return yield* WalletError.transactionFailed(
             'Failed to update wallet balance',
             error,
-          ),
+          );
+        }
+
+        return balanceAfter;
       });
 
       return keysToCamel(transaction) as WalletTransaction;

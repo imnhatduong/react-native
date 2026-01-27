@@ -50,7 +50,7 @@ export class CinemaServiceEffect {
       });
 
       if (error) {
-        throw CinemaError.loadFailed('Failed to fetch cinemas', error);
+        return yield* CinemaError.loadFailed('Failed to fetch cinemas', error);
       }
 
       if (!data || data.length === 0) {
@@ -93,9 +93,9 @@ export class CinemaServiceEffect {
 
       if (error) {
         if (error.code === 'PGRST116') {
-          throw CinemaError.notFound(cinemaId);
+          return yield* CinemaError.notFound(cinemaId);
         }
-        throw CinemaError.loadFailed('Failed to fetch cinema details', error);
+        return yield* CinemaError.loadFailed('Failed to fetch cinema details', error);
       }
 
       return keysToCamel(data) as Cinema;
@@ -135,7 +135,7 @@ export class CinemaServiceEffect {
       });
 
       if (error) {
-        throw CinemaError.fetchByCityFailed(city, error);
+        return yield* CinemaError.fetchByCityFailed(city, error);
       }
 
       if (!data || data.length === 0) {

@@ -53,74 +53,71 @@ export class BookingsServiceEffect {
    * Get bookings for a user
    */
   static getBookings(userId: string, status?: string) {
-    return Effect.tryPromise({
-      try: async () => {
-        let query = supabase
-          .from('bookings')
-          .select(
-            `
+    return Effect.gen(function* () {
+      let query = supabase
+        .from('bookings')
+        .select(
+          `
+          id,
+          user_id,
+          showtime_id,
+          booking_number,
+          total_seats,
+          seat_numbers,
+          subtotal,
+          discount_amount,
+          total_amount,
+          payment_method,
+          payment_status,
+          booking_status,
+          expires_at,
+          created_at,
+          updated_at,
+          showtime:showtimes!inner(
             id,
-            user_id,
-            showtime_id,
-            booking_number,
-            total_seats,
-            seat_numbers,
-            subtotal,
-            discount_amount,
-            total_amount,
-            payment_method,
-            payment_status,
-            booking_status,
-            expires_at,
-            created_at,
-            updated_at,
-            showtime:showtimes!inner(
+            show_date,
+            show_time,
+            end_time,
+            price,
+            movie:movies!inner(
               id,
-              show_date,
-              show_time,
-              end_time,
-              price,
-              movie:movies!inner(
-                id,
-                title,
-                poster_url,
-                genre,
-                duration_minutes,
-                rating
-              ),
-              cinema_hall:cinema_halls!inner(
+              title,
+              poster_url,
+              genre,
+              duration_minutes,
+              rating
+            ),
+            cinema_hall:cinema_halls!inner(
+              id,
+              name,
+              hall_type,
+              cinema:cinemas!inner(
                 id,
                 name,
-                hall_type,
-                cinema:cinemas!inner(
-                  id,
-                  name,
-                  city,
-                  address
-                )
+                city,
+                address
               )
             )
-          `,
           )
-          .eq('user_id', userId)
-          .order('created_at', { ascending: false });
+        `,
+        )
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false });
 
-        if (status) {
-          query = query.eq('booking_status', status);
-        }
+      if (status) {
+        query = query.eq('booking_status', status);
+      }
 
-        const { data, error } = await query;
+      const { data, error } = yield* Effect.tryPromise({
+        try: async () => await query,
+        catch: () => BookingError.networkError('Failed to fetch bookings'),
+      });
 
-        if (error) {
-          throw BookingError.networkError(error);
-        }
+      if (error) {
+        return yield* BookingError.networkError(error);
+      }
 
-        return keysToCamel(data || []) as Booking[];
-      },
-      catch: error =>
-        error instanceof BookingError
-          ? error
-          : BookingError.networkError(error),
+      return keysToCamel(data || []) as Booking[];
     });
   }
 
@@ -142,40 +139,39 @@ export class BookingsServiceEffect {
    * Get booking by ID
    */
   static getBookingById(bookingId: string) {
-    return Effect.tryPromise({
-      try: async () => {
-        const { data, error } = await supabase
-          .from('bookings')
-          .select(
-            `
-            *,
-            showtime:showtimes!inner(
+    return Effect.gen(function* () {
+      const { data, error } = yield* Effect.tryPromise({
+        try: async () => {
+          return await supabase
+            .from('bookings')
+            .select(
+              `
               *,
-              movie:movies!inner(*),
-              cinema_hall:cinema_halls!inner(
+              showtime:showtimes!inner(
                 *,
-                cinema:cinemas!inner(*)
-              )
-            ),
-            tickets:tickets(*)
-          `,
-          )
-          .eq('id', bookingId)
-          .single();
+                movie:movies!inner(*),
+                cinema_hall:cinema_halls!inner(
+                  *,
+                  cinema:cinemas!inner(*)
+                )
+              ),
+              tickets:tickets(*)
+            `,
+            )
+            .eq('id', bookingId)
+            .single();
+        },
+        catch: () => BookingError.networkError('Failed to fetch booking'),
+      });
 
-        if (error) {
-          if (error.code === 'PGRST116') {
-            throw BookingError.notFound(bookingId);
-          }
-          throw BookingError.networkError(error);
+      if (error) {
+        if (error.code === 'PGRST116') {
+          return yield* BookingError.notFound(bookingId);
         }
+        return yield* BookingError.networkError(error);
+      }
 
-        return keysToCamel(data) as Booking;
-      },
-      catch: error =>
-        error instanceof BookingError
-          ? error
-          : BookingError.networkError(error),
+      return keysToCamel(data) as Booking;
     });
   }
 
@@ -202,11 +198,10 @@ export class BookingsServiceEffect {
       const subtotal = data.totalAmount + (data.discountAmount || 0);
 
       // Call Edge Function instead of direct RPC
-      const booking = yield* Effect.tryPromise({
-        try: async () => {
-          const { data: responseData, error } = await supabase.functions.invoke(
-            'create-booking',
-            {
+      const booking = yield* Effect.gen(function* () {
+        const { data: responseData, error } = yield* Effect.tryPromise({
+          try: async () => {
+            return await supabase.functions.invoke('create-booking', {
               body: {
                 userId: data.userId,
                 walletId: data.walletId,
@@ -217,45 +212,45 @@ export class BookingsServiceEffect {
                 discountAmount: data.discountAmount || 0,
                 promoCodeId: data.promoCodeId,
               },
-            },
-          );
+            });
+          },
+          catch: (error) =>
+            BookingError.networkError(
+              error instanceof Error ? error.message : String(error),
+            ),
+        });
 
-          if (error) {
-            const errorMessage =
-              typeof error === 'object' && error !== null && 'message' in error
-                ? (error.message as string)
-                : String(error);
+        if (error) {
+          const errorMessage =
+            typeof error === 'object' && error !== null && 'message' in error
+              ? (error.message as string)
+              : String(error);
 
-            if (errorMessage.includes('Insufficient wallet balance')) {
-              throw BookingError.paymentFailed(
-                'Insufficient wallet balance',
-                error,
-              );
-            } else if (errorMessage.includes('Wallet not found')) {
-              throw BookingError.paymentFailed(
-                'Wallet not found or inactive',
-                error,
-              );
-            } else if (errorMessage.includes('Seats no longer available')) {
-              throw BookingError.seatsNotAvailable(data.seats);
-            } else if (errorMessage.includes('Showtime not found')) {
-              throw BookingError.showtimeNotFound(data.showtimeId);
-            } else if (errorMessage.includes('already started')) {
-              throw BookingError.showtimeAlreadyStarted();
-            } else {
-              throw BookingError.paymentFailed(
-                errorMessage || 'Booking creation failed',
-                error,
-              );
-            }
+          if (errorMessage.includes('Insufficient wallet balance')) {
+            return yield* BookingError.paymentFailed(
+              'Insufficient wallet balance',
+              error,
+            );
+          } else if (errorMessage.includes('Wallet not found')) {
+            return yield* BookingError.paymentFailed(
+              'Wallet not found or inactive',
+              error,
+            );
+          } else if (errorMessage.includes('Seats no longer available')) {
+            return yield* BookingError.seatsNotAvailable(data.seats);
+          } else if (errorMessage.includes('Showtime not found')) {
+            return yield* BookingError.showtimeNotFound(data.showtimeId);
+          } else if (errorMessage.includes('already started')) {
+            return yield* BookingError.showtimeAlreadyStarted();
+          } else {
+            return yield* BookingError.paymentFailed(
+              errorMessage || 'Booking creation failed',
+              error,
+            );
           }
+        }
 
-          return responseData as Booking;
-        },
-        catch: error =>
-          error instanceof BookingError
-            ? error
-            : BookingError.paymentFailed('Failed to create booking', error),
+        return responseData as Booking;
       });
 
       return booking;
@@ -284,11 +279,11 @@ export class BookingsServiceEffect {
       const booking = yield* BookingsServiceEffect.getBookingById(bookingId);
 
       if (!booking) {
-        throw BookingError.notFound(bookingId);
+        return yield* BookingError.notFound(bookingId);
       }
 
       if (booking.bookingStatus === BookingStatus.CANCELLED) {
-        throw BookingError.alreadyCancelled(bookingId);
+        return yield* BookingError.alreadyCancelled(bookingId);
       }
 
       // Call stored procedure for atomic cancel + refund
@@ -301,17 +296,12 @@ export class BookingsServiceEffect {
 
           return result;
         },
-        catch: error =>
-          error instanceof BookingError
-            ? error
-            : BookingError.cancellationFailed(
-                'Failed to cancel booking',
-                error,
-              ),
+        catch: (error) =>
+          BookingError.cancellationFailed('Failed to cancel booking', error),
       });
 
       if (error) {
-        throw BookingError.cancellationFailed(
+        return yield* BookingError.cancellationFailed(
           error.message || 'Cancellation failed',
           error,
         );
@@ -357,17 +347,14 @@ export class BookingsServiceEffect {
 
           return result;
         },
-        catch: error =>
-          error instanceof BookingError
-            ? error
-            : BookingError.networkError(error),
+        catch: (error) => BookingError.networkError(error),
       });
 
       if (error) {
-        if (error.message.includes('already reserved')) {
-          throw BookingError.seatsNotAvailable(seats);
+        if (error.message?.includes('already reserved')) {
+          return yield* BookingError.seatsNotAvailable(seats);
         }
-        throw BookingError.networkError(error);
+        return yield* BookingError.networkError(error);
       }
 
       return keysToCamel(data) as SeatReservation;
@@ -394,20 +381,22 @@ export class BookingsServiceEffect {
    * Release seat reservation
    */
   static releaseSeats(reservationId: string) {
-    return Effect.tryPromise({
-      try: async () => {
-        const { error } = await supabase
-          .from('seat_reservations')
-          .update({ status: SeatReservationStatus.RELEASED })
-          .eq('id', reservationId);
+    return Effect.gen(function* () {
+      const { error } = yield* Effect.tryPromise({
+        try: async () => {
+          return await supabase
+            .from('seat_reservations')
+            .update({ status: SeatReservationStatus.RELEASED })
+            .eq('id', reservationId);
+        },
+        catch: (error) => BookingError.networkError(error),
+      });
 
-        if (error) {
-          throw BookingError.networkError(error);
-        }
+      if (error) {
+        return yield* BookingError.networkError(error);
+      }
 
-        return { success: true };
-      },
-      catch: error => BookingError.networkError(error),
+      return { success: true };
     });
   }
 
@@ -420,64 +409,61 @@ export class BookingsServiceEffect {
     page = PAGINATION.PAGE_OFFSET,
     limit = PAGINATION.PAGE_LIMIT,
   ) {
-    return Effect.tryPromise({
-      try: async () => {
-        let query = supabase
-          .from('bookings')
-          .select(
-            `
+    return Effect.gen(function* () {
+      let query = supabase
+        .from('bookings')
+        .select(
+          `
+          id,
+          booking_number,
+          total_seats,
+          seat_numbers,
+          total_amount,
+          booking_status,
+          payment_status,
+          created_at,
+          showtime:showtimes!inner(
             id,
-            booking_number,
-            total_seats,
-            seat_numbers,
-            total_amount,
-            booking_status,
-            payment_status,
-            created_at,
-            showtime:showtimes!inner(
+            show_date,
+            show_time,
+            price,
+            movie:movies!inner(
               id,
-              show_date,
-              show_time,
-              price,
-              movie:movies!inner(
-                id,
-                title,
-                poster_url,
-                genre,
-                duration_minutes
-              ),
-              cinema_hall:cinema_halls!inner(
+              title,
+              poster_url,
+              genre,
+              duration_minutes
+            ),
+            cinema_hall:cinema_halls!inner(
+              id,
+              name,
+              cinema:cinemas!inner(
                 id,
                 name,
-                cinema:cinemas!inner(
-                  id,
-                  name,
-                  city
-                )
+                city
               )
             )
-          `,
           )
-          .eq('user_id', userId)
-          .order('created_at', { ascending: false })
-          .range(page * limit, (page + 1) * limit - 1);
+        `,
+        )
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .range(page * limit, (page + 1) * limit - 1);
 
-        if (status) {
-          query = query.eq('booking_status', status);
-        }
+      if (status) {
+        query = query.eq('booking_status', status);
+      }
 
-        const { data, error } = await query;
+      const { data, error } = yield* Effect.tryPromise({
+        try: async () => await query,
+        catch: () => BookingError.networkError('Failed to fetch paginated bookings'),
+      });
 
-        if (error) {
-          throw BookingError.networkError(error);
-        }
+      if (error) {
+        return yield* BookingError.networkError(error);
+      }
 
-        return keysToCamel(data || []) as Booking[];
-      },
-      catch: error =>
-        error instanceof BookingError
-          ? error
-          : BookingError.networkError(error),
+      return keysToCamel(data || []) as Booking[];
     });
   }
 
