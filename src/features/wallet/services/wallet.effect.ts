@@ -10,7 +10,7 @@
  * @see https://effect.website/docs/essentials/EffectGen
  */
 
-import { Effect, pipe } from 'effect';
+import { Effect, Either, pipe } from 'effect';
 
 // Supabase
 import { supabase } from '@/services/supabase/client';
@@ -673,10 +673,7 @@ export class WalletServiceEffect {
             .range(page * limit, (page + 1) * limit - 1);
 
           if (error) {
-            throw WalletError.transactionFailed(
-              'Failed to fetch paginated transactions',
-              error,
-            );
+            return Promise.reject(error);
           }
 
           return data || [];
@@ -688,70 +685,72 @@ export class WalletServiceEffect {
           ),
       });
 
-      // Enrich with booking data
-      // Limit concurrency to prevent overwhelming the database
-      const enrichedTransactions = yield* Effect.all(
-        (transactions || []).map(transaction =>
-          Effect.tryPromise({
-            try: async () => {
-              if (transaction.reference_id) {
-                try {
-                  const { data: booking } = await supabase
-                    .from('bookings')
-                    .select(
-                      `
-                      id,
-                      booking_number,
-                      total_seats,
-                      seat_numbers,
-                      showtime:showtimes!inner(
-                        id,
-                        show_date,
-                        show_time,
-                        movie:movies!inner(
-                          id,
-                          title,
-                          poster_url,
-                          genre,
-                          duration_minutes
-                        ),
-                        cinema_hall:cinema_halls!inner(
-                          id,
-                          name,
-                          cinema:cinemas!inner(
-                            id,
-                            name,
-                            city
-                          )
-                        )
-                      )
-                    `,
-                    )
-                    .eq('id', transaction.reference_id)
-                    .single();
-
-                  return { ...transaction, booking: booking || null };
-                } catch {
+      const enrichedEither = yield* Effect.all(
+        transactions.map(transaction =>
+          Effect.either(
+            Effect.tryPromise({
+              try: async () => {
+                if (!transaction.reference_id) {
                   return { ...transaction, booking: null };
                 }
-              }
 
-              return { ...transaction, booking: null };
-            },
-            catch: () => ({
-              ...transaction,
-              booking: null,
+                const { data: booking } = await supabase
+                  .from('bookings')
+                  .select(
+                    `
+                  id,
+                  booking_number,
+                  total_seats,
+                  seat_numbers,
+                  showtime:showtimes!inner(
+                    id,
+                    show_date,
+                    show_time,
+                    movie:movies!inner(
+                      id,
+                      title,
+                      poster_url,
+                      genre,
+                      duration_minutes
+                    ),
+                    cinema_hall:cinema_halls!inner(
+                      id,
+                      name,
+                      cinema:cinemas!inner(
+                        id,
+                        name,
+                        city
+                      )
+                    )
+                  )
+                `,
+                  )
+                  .eq('id', transaction.reference_id)
+                  .single();
+
+                return { ...transaction, booking: booking ?? null };
+              },
+              catch: error =>
+                WalletError.transactionFailed(
+                  'Failed to get paginated transactions',
+                  error,
+                ),
             }),
-          }),
-        ),
-        { concurrency: 5 }, // Limit to 5 concurrent booking fetches
-      ).pipe(
-        // Catch any errors and convert to WalletError, but return the transactions we got
-        Effect.catchAll(() =>
-          Effect.succeed(
-            keysToCamel(transactions || []) as WalletTransaction[],
           ),
         ),
+        { concurrency: 5 },
+      );
+
+      const enrichedTransactions = enrichedEither.map((either, index) =>
+        Either.match(either, {
+          onRight: value => value,
+          onLeft: error => {
+            return {
+              ...transactions[index],
+              booking: null,
+            };
+          },
+        }),
       );
 
       return keysToCamel(enrichedTransactions) as WalletTransaction[];
